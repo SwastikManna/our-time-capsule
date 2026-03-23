@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Dancing+Script:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -41,13 +41,18 @@
     --lavender: 270 40% 82%;
     --blush: 340 50% 92%;
     --warm-gold: 38 70% 68%;
+    --peach: 20 80% 80%;
+    --soft-pink: 330 50% 88%;
 
     --font-display: 'Playfair Display', serif;
+    --font-script: 'Dancing Script', cursive;
     --font-body: 'Nunito', sans-serif;
 
     --shadow-soft: 0 4px 20px -4px hsl(340 40% 70% / 0.2);
     --shadow-card: 0 8px 30px -8px hsl(340 40% 70% / 0.15);
     --shadow-elevated: 0 16px 40px -12px hsl(340 40% 70% / 0.25);
+    --shadow-glow: 0 0 20px hsl(340 60% 65% / 0.3);
+    --shadow-glow-lg: 0 0 40px hsl(340 60% 65% / 0.4);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -68,6 +73,7 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -80,6 +86,12 @@
     background: linear-gradient(135deg, hsl(var(--rose)) 0%, hsl(var(--lavender)) 50%, hsl(var(--cream)) 100%);
   }
 
+  .romantic-gradient-animated {
+    background: linear-gradient(135deg, hsl(var(--rose)) 0%, hsl(var(--lavender)) 25%, hsl(var(--peach)) 50%, hsl(var(--cream)) 75%, hsl(var(--rose)) 100%);
+    background-size: 300% 300%;
+    animation: gradient-shift 12s ease infinite;
+  }
+
   .text-gradient-romantic {
     background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--lavender)) 100%);
     -webkit-background-clip: text;
@@ -87,9 +99,113 @@
     background-clip: text;
   }
 
+  .text-gradient-warm {
+    background: linear-gradient(135deg, hsl(var(--warm-gold)) 0%, hsl(var(--rose)) 50%, hsl(var(--primary)) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+  }
+
   .glass-card {
-    background: hsl(0 0% 100% / 0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid hsl(var(--border));
+    background: hsl(0 0% 100% / 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  .glass-card-strong {
+    background: hsl(0 0% 100% / 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid hsl(var(--border) / 0.6);
+    box-shadow: var(--shadow-card), inset 0 1px 0 hsl(0 0% 100% / 0.5);
+  }
+
+  .glass-dark {
+    background: hsl(340 20% 10% / 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid hsl(0 0% 100% / 0.1);
+  }
+
+  .glow-hover {
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .glow-hover:hover {
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+
+  .glow-hover-lg:hover {
+    box-shadow: var(--shadow-glow-lg);
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--blush)) 50%, hsl(var(--muted)) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  /* Scrollbar styling for timeline */
+  .romantic-scrollbar::-webkit-scrollbar {
+    height: 6px;
+  }
+  .romantic-scrollbar::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 3px;
+  }
+  .romantic-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.4);
+    border-radius: 3px;
+  }
+  .romantic-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.6);
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(2deg); }
+  66% { transform: translateY(-4px) rotate(-1deg); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.15); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+  60% { transform: scale(1); }
+}
+
+@keyframes drift-up {
+  0% {
+    opacity: 0;
+    transform: translateY(100%) rotate(0deg) scale(0.5);
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100vh) rotate(45deg) scale(1);
   }
 }
