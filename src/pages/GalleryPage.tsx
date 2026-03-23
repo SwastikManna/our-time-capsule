@@ -1,26 +1,36 @@
-import { Heart } from "lucide-react";
+import { useState } from "react";
+import { Heart, Play } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import { useEvents, useDeleteEvent } from "@/hooks/useEvents";
-import EventCard from "@/components/EventCard";
+import { format } from "date-fns";
+import { Edit2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
+import EventDetailModal from "@/components/EventDetailModal";
+import Slideshow from "@/components/Slideshow";
+import type { Event } from "@/hooks/useEvents";
 
 export default function GalleryPage() {
   const { data: events, isLoading } = useEvents();
   const deleteEvent = useDeleteEvent();
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [showSlideshow, setShowSlideshow] = useState(false);
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
     if (confirm("Delete this memory?")) {
-      deleteEvent.mutate(id, {
-        onSuccess: () => toast.success("Memory deleted"),
-      });
+      deleteEvent.mutate(id, { onSuccess: () => toast.success("Memory deleted") });
     }
   };
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Heart className="w-8 h-8 text-primary animate-pulse" />
+      <div className="container mx-auto px-4 py-10">
+        <h1 className="font-display text-3xl font-bold text-gradient-romantic mb-10 text-center">Memory Gallery</h1>
+        <LoadingSkeleton variant="gallery" />
       </div>
     );
   }
@@ -30,23 +40,100 @@ export default function GalleryPage() {
       <div className="text-center py-20 space-y-4">
         <Heart className="w-12 h-12 text-muted-foreground mx-auto" />
         <p className="text-muted-foreground">No memories yet.</p>
-        <Button asChild variant="romantic">
-          <Link to="/add">Add Memory</Link>
-        </Button>
+        <Button asChild variant="romantic"><Link to="/add">Add Memory</Link></Button>
       </div>
     );
   }
 
+  // Pinterest-style column layout
+  const columns: Event[][] = [[], [], []];
+  events.forEach((event, i) => {
+    columns[i % 3].push(event);
+  });
+
   return (
     <div className="container mx-auto px-4 py-10">
-      <h1 className="font-display text-3xl font-bold text-gradient-romantic mb-10 text-center">
-        Memory Gallery
-      </h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {events.map((event, i) => (
-          <EventCard key={event.id} event={event} onDelete={handleDelete} index={i} />
+      <div className="flex items-center justify-between mb-10">
+        <div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-gradient-romantic">Memory Gallery</h1>
+          <p className="font-script text-lg text-muted-foreground mt-1">Our beautiful collection</p>
+        </div>
+        <Button variant="romantic" onClick={() => setShowSlideshow(true)} className="gap-2">
+          <Play className="w-4 h-4" /> Slideshow
+        </Button>
+      </div>
+
+      {/* Pinterest-style masonry */}
+      <div className="flex gap-5">
+        {columns.map((col, colIdx) => (
+          <div key={colIdx} className="flex-1 space-y-5">
+            {col.map((event, i) => {
+              const coverImage = event.images?.[0]?.url;
+              const hasMultiple = event.images?.length > 1;
+
+              return (
+                <motion.div
+                  key={event.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-30px" }}
+                  transition={{ delay: (colIdx * 0.1) + (i * 0.08), duration: 0.5 }}
+                  whileHover={{ y: -4 }}
+                  className="glass-card-strong rounded-2xl overflow-hidden cursor-pointer glow-hover group"
+                  onClick={() => setSelectedEvent(event)}
+                >
+                  {coverImage && (
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={coverImage}
+                        alt={event.title}
+                        className="w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        style={{ aspectRatio: `${3 + (i % 2)}/${3}` }}
+                      />
+                      {hasMultiple && (
+                        <div className="absolute top-2 right-2 bg-foreground/40 text-primary-foreground text-xs px-2 py-0.5 rounded-full backdrop-blur">
+                          {event.images.length}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div className="p-4 space-y-2">
+                    <p className="font-script text-xs text-muted-foreground">
+                      {format(new Date(event.event_date), "MMMM d, yyyy")}
+                    </p>
+                    <h3 className="font-display text-base font-semibold leading-tight">{event.title}</h3>
+                    {event.description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2">{event.description}</p>
+                    )}
+                    {event.tags && event.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {event.tags.map((tag) => (
+                          <Badge key={tag} variant="secondary" className="rounded-full text-[10px] px-2">{tag}</Badge>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex gap-1 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button asChild variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                        <Link to={`/edit/${event.id}`}><Edit2 className="w-3 h-3" /></Link>
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={(e) => handleDelete(event.id, e)} className="text-destructive hover:text-destructive">
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         ))}
       </div>
+
+      <AnimatePresence>
+        {selectedEvent && <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {showSlideshow && events && <Slideshow events={events} onClose={() => setShowSlideshow(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
