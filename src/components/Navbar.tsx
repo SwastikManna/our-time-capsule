@@ -1,7 +1,8 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Heart, Plus, Clock, LayoutGrid, Home } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import MoodSelector from "@/components/MoodSelector";
 
 const links = [
   { to: "/", label: "Home", icon: Home },
@@ -11,45 +12,45 @@ const links = [
 ];
 
 export default function Navbar() {
-  const { pathname } = useLocation();
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
 
   return (
     <nav className="sticky top-0 z-50 glass-card-strong border-b">
-      <div className="container mx-auto flex items-center justify-between h-16 px-4">
+      <div className="container mx-auto flex items-center justify-between h-14 px-4">
         <Link to="/" className="flex items-center gap-2 group">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
-            <Heart className="w-6 h-6 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(340 60% 65% / 0.4))" }} />
+            <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(340 60% 65% / 0.4))" }} />
           </motion.div>
-          <span className="font-display text-xl font-semibold text-foreground hidden sm:inline">
+          <span className="font-display text-lg font-semibold text-foreground hidden sm:inline">
             Our Time Capsule
           </span>
-          <span className="font-script text-lg text-primary sm:hidden">OTC</span>
+          <span className="font-script text-base text-primary sm:hidden">OTC</span>
         </Link>
         <div className="flex items-center gap-0.5">
           {links.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className={cn(
-                "relative flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300",
-                pathname === to
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {pathname === to && (
-                <motion.div
-                  layoutId="nav-active"
-                  className="absolute inset-0 bg-primary/10 rounded-full"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <Icon className="w-4 h-4 relative z-10" />
-              <span className="hidden sm:inline relative z-10">{label}</span>
-            </Link>
+            <NavItem key={to} to={to} label={label} Icon={Icon} />
           ))}
+          <MoodSelector />
         </div>
       </div>
     </nav>
+  );
+}
+
+function NavItem({ to, label, Icon }: { to: string; label: string; Icon: React.ComponentType<{ className?: string }> }) {
+  // Use useLocation via a simpler check
+  const isActive = typeof window !== "undefined" && window.location.pathname === to;
+
+  return (
+    <Link
+      to={to}
+      className={cn(
+        "relative flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300",
+        isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+      )}
+    >
+      <Icon className="w-4 h-4 relative z-10" />
+      <span className="hidden sm:inline relative z-10">{label}</span>
+    </Link>
   );
 }
