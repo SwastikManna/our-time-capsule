@@ -8,34 +8,24 @@
   :root {
     --background: 30 50% 97%;
     --foreground: 340 20% 20%;
-
     --card: 0 0% 100%;
     --card-foreground: 340 20% 20%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 340 20% 20%;
-
     --primary: 340 60% 65%;
     --primary-foreground: 0 0% 100%;
-
     --secondary: 270 30% 90%;
     --secondary-foreground: 270 30% 30%;
-
     --muted: 30 30% 93%;
     --muted-foreground: 340 10% 45%;
-
     --accent: 270 40% 85%;
     --accent-foreground: 270 40% 25%;
-
     --destructive: 0 70% 55%;
     --destructive-foreground: 0 0% 100%;
-
     --border: 340 25% 88%;
     --input: 340 25% 88%;
     --ring: 340 60% 65%;
-
     --radius: 1rem;
-
     --rose: 350 70% 72%;
     --cream: 35 60% 95%;
     --lavender: 270 40% 82%;
@@ -43,17 +33,14 @@
     --warm-gold: 38 70% 68%;
     --peach: 20 80% 80%;
     --soft-pink: 330 50% 88%;
-
     --font-display: 'Playfair Display', serif;
     --font-script: 'Dancing Script', cursive;
     --font-body: 'Nunito', sans-serif;
-
     --shadow-soft: 0 4px 20px -4px hsl(340 40% 70% / 0.2);
     --shadow-card: 0 8px 30px -8px hsl(340 40% 70% / 0.15);
     --shadow-elevated: 0 16px 40px -12px hsl(340 40% 70% / 0.25);
     --shadow-glow: 0 0 20px hsl(340 60% 65% / 0.3);
     --shadow-glow-lg: 0 0 40px hsl(340 60% 65% / 0.4);
-
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -63,19 +50,82 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
+  /* Golden Memories theme */
+  .theme-golden {
+    --background: 38 50% 96%;
+    --foreground: 30 30% 15%;
+    --card: 38 40% 99%;
+    --card-foreground: 30 30% 15%;
+    --primary: 38 75% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 30 40% 90%;
+    --secondary-foreground: 30 40% 25%;
+    --muted: 38 30% 92%;
+    --muted-foreground: 30 15% 45%;
+    --accent: 25 50% 85%;
+    --accent-foreground: 25 50% 25%;
+    --border: 38 30% 87%;
+    --input: 38 30% 87%;
+    --ring: 38 75% 55%;
+    --rose: 25 70% 65%;
+    --cream: 38 60% 95%;
+    --lavender: 30 40% 80%;
+    --warm-gold: 38 80% 58%;
+    --peach: 20 70% 78%;
+    --shadow-soft: 0 4px 20px -4px hsl(38 60% 50% / 0.2);
+    --shadow-card: 0 8px 30px -8px hsl(38 60% 50% / 0.15);
+    --shadow-elevated: 0 16px 40px -12px hsl(38 60% 50% / 0.25);
+    --shadow-glow: 0 0 20px hsl(38 75% 55% / 0.3);
+    --shadow-glow-lg: 0 0 40px hsl(38 75% 55% / 0.4);
+  }
+
+  /* Night Nostalgia theme */
+  .theme-night {
+    --background: 260 20% 10%;
+    --foreground: 260 10% 90%;
+    --card: 260 20% 14%;
+    --card-foreground: 260 10% 90%;
+    --popover: 260 20% 14%;
+    --popover-foreground: 260 10% 90%;
+    --primary: 330 50% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 260 20% 20%;
+    --secondary-foreground: 260 10% 80%;
+    --muted: 260 15% 18%;
+    --muted-foreground: 260 10% 55%;
+    --accent: 280 30% 25%;
+    --accent-foreground: 280 20% 80%;
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 260 15% 22%;
+    --input: 260 15% 22%;
+    --ring: 330 50% 60%;
+    --rose: 330 50% 55%;
+    --cream: 260 10% 20%;
+    --lavender: 280 25% 40%;
+    --blush: 330 30% 25%;
+    --warm-gold: 38 50% 50%;
+    --peach: 20 40% 40%;
+    --soft-pink: 330 25% 30%;
+    --shadow-soft: 0 4px 20px -4px hsl(330 40% 40% / 0.3);
+    --shadow-card: 0 8px 30px -8px hsl(330 40% 40% / 0.25);
+    --shadow-elevated: 0 16px 40px -12px hsl(330 40% 40% / 0.35);
+    --shadow-glow: 0 0 20px hsl(330 50% 60% / 0.3);
+    --shadow-glow-lg: 0 0 40px hsl(330 50% 60% / 0.4);
+  }
 }
 
 @layer base {
   * {
     @apply border-border;
   }
-
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
     overflow-x: hidden;
+    transition: background-color 0.5s ease, color 0.5s ease;
   }
-
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
   }
@@ -85,74 +135,57 @@
   .romantic-gradient {
     background: linear-gradient(135deg, hsl(var(--rose)) 0%, hsl(var(--lavender)) 50%, hsl(var(--cream)) 100%);
   }
-
   .romantic-gradient-animated {
     background: linear-gradient(135deg, hsl(var(--rose)) 0%, hsl(var(--lavender)) 25%, hsl(var(--peach)) 50%, hsl(var(--cream)) 75%, hsl(var(--rose)) 100%);
     background-size: 300% 300%;
     animation: gradient-shift 12s ease infinite;
   }
-
   .text-gradient-romantic {
     background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--lavender)) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-
   .text-gradient-warm {
     background: linear-gradient(135deg, hsl(var(--warm-gold)) 0%, hsl(var(--rose)) 50%, hsl(var(--primary)) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-
   .font-script {
     font-family: var(--font-script);
   }
-
   .glass-card {
-    background: hsl(0 0% 100% / 0.6);
+    background: hsl(var(--card) / 0.6);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid hsl(var(--border) / 0.5);
   }
-
   .glass-card-strong {
-    background: hsl(0 0% 100% / 0.75);
+    background: hsl(var(--card) / 0.75);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid hsl(var(--border) / 0.6);
-    box-shadow: var(--shadow-card), inset 0 1px 0 hsl(0 0% 100% / 0.5);
+    box-shadow: var(--shadow-card), inset 0 1px 0 hsl(var(--card) / 0.5);
   }
-
   .glass-dark {
-    background: hsl(340 20% 10% / 0.6);
+    background: hsl(260 20% 10% / 0.7);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid hsl(0 0% 100% / 0.1);
   }
-
   .glow-hover {
     transition: box-shadow 0.3s ease, transform 0.3s ease;
   }
-
   .glow-hover:hover {
     box-shadow: var(--shadow-glow);
     transform: translateY(-2px);
   }
-
-  .glow-hover-lg:hover {
-    box-shadow: var(--shadow-glow-lg);
-    transform: translateY(-4px) scale(1.02);
-  }
-
   .skeleton-shimmer {
     background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--blush)) 50%, hsl(var(--muted)) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
   }
-
-  /* Scrollbar styling for timeline */
   .romantic-scrollbar::-webkit-scrollbar {
     height: 6px;
   }
@@ -179,31 +212,13 @@
   100% { background-position: 200% 0; }
 }
 
-@keyframes float-gentle {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  33% { transform: translateY(-8px) rotate(2deg); }
-  66% { transform: translateY(-4px) rotate(-1deg); }
-}
-
-@keyframes heartbeat {
-  0%, 100% { transform: scale(1); }
-  15% { transform: scale(1.15); }
-  30% { transform: scale(1); }
-  45% { transform: scale(1.08); }
-  60% { transform: scale(1); }
-}
-
 @keyframes drift-up {
   0% {
     opacity: 0;
     transform: translateY(100%) rotate(0deg) scale(0.5);
   }
-  10% {
-    opacity: 0.8;
-  }
-  90% {
-    opacity: 0.3;
-  }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.3; }
   100% {
     opacity: 0;
     transform: translateY(-100vh) rotate(45deg) scale(1);
