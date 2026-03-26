@@ -19,7 +19,7 @@ export default function Navbar() {
       <div className="container mx-auto flex items-center justify-between h-14 px-4">
         <Link to="/" className="flex items-center gap-2 group">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
-            <Heart className="w-5 h-5 text-warm-gold fill-warm-gold" style={{ filter: "drop-shadow(0 0 6px hsl(38 70% 68% / 0.5))" }} />
+            <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))" }} />
           </motion.div>
           <span className="font-display text-lg font-semibold text-foreground hidden sm:inline">
             Our Time Capsule
