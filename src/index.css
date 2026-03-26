@@ -7,7 +7,7 @@
 @layer base {
   :root {
     --background: 30 50% 97%;
-    --foreground: 340 20% 20%;
+    --foreground: 340 25% 12%;
     --card: 0 0% 100%;
     --card-foreground: 340 20% 20%;
     --popover: 0 0% 100%;
@@ -17,7 +17,7 @@
     --secondary: 270 30% 90%;
     --secondary-foreground: 270 30% 30%;
     --muted: 30 30% 93%;
-    --muted-foreground: 340 10% 45%;
+    --muted-foreground: 340 15% 35%;
     --accent: 270 40% 85%;
     --accent-foreground: 270 40% 25%;
     --destructive: 0 70% 55%;
@@ -54,15 +54,15 @@
   /* Golden Memories theme */
   .theme-golden {
     --background: 38 50% 96%;
-    --foreground: 30 30% 15%;
+    --foreground: 30 35% 10%;
     --card: 38 40% 99%;
-    --card-foreground: 30 30% 15%;
+    --card-foreground: 30 35% 10%;
     --primary: 38 75% 55%;
     --primary-foreground: 0 0% 100%;
     --secondary: 30 40% 90%;
     --secondary-foreground: 30 40% 25%;
     --muted: 38 30% 92%;
-    --muted-foreground: 30 15% 45%;
+    --muted-foreground: 30 20% 32%;
     --accent: 25 50% 85%;
     --accent-foreground: 25 50% 25%;
     --border: 38 30% 87%;
