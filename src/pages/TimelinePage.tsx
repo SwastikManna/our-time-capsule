@@ -1,45 +1,53 @@
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Calendar, ChevronLeft, ChevronRight, Play, Heart, Edit2, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Heart, ChevronLeft, ChevronRight, Play, Edit2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { useEvents, useDeleteEvent } from "@/hooks/useEvents";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { AnimatePresence } from "framer-motion";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
-import EventDetailModal from "@/components/EventDetailModal";
 import Slideshow from "@/components/Slideshow";
-import TagFilter, { useTagFilter } from "@/components/TagFilter";
-import DateNavigator from "@/components/DateNavigator";
 import type { Event } from "@/hooks/useEvents";
 
 export default function TimelinePage() {
   const { data: events, isLoading } = useEvents();
   const deleteEvent = useDeleteEvent();
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(0);
   const [showSlideshow, setShowSlideshow] = useState(false);
-  const [slideshowStart, setSlideshowStart] = useState(0);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const timelineRef = useRef<HTMLDivElement>(null);
 
-  const { allTags, selectedTags, setSelectedTags, filteredEvents } = useTagFilter(events);
+  const sortedEvents = events ?? [];
+  const activeEvent = sortedEvents[activeIndex] ?? null;
+  const progress = sortedEvents.length > 1 ? ((activeIndex) / (sortedEvents.length - 1)) * 100 : 100;
 
-  // Apply date filter
-  const displayEvents = (filteredEvents ?? []).filter((e) => {
-    if (!selectedDate) return true;
-    return e.event_date === format(selectedDate, "yyyy-MM-dd");
-  });
+  // Reset image index on event change
+  useEffect(() => { setImageIndex(0); }, [activeIndex]);
+
+  // Auto-center active dot
+  useEffect(() => {
+    if (!timelineRef.current) return;
+    const dot = timelineRef.current.querySelector(`[data-dot="${activeIndex}"]`) as HTMLElement;
+    if (dot) {
+      dot.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [activeIndex]);
+
+  const goTo = useCallback((idx: number) => {
+    if (idx >= 0 && idx < sortedEvents.length) setActiveIndex(idx);
+  }, [sortedEvents.length]);
 
   const handleDelete = (id: string) => {
     if (confirm("Delete this memory?")) {
-      deleteEvent.mutate(id, { onSuccess: () => toast.success("Memory deleted") });
+      deleteEvent.mutate(id, {
+        onSuccess: () => {
+          toast.success("Memory deleted");
+          if (activeIndex >= sortedEvents.length - 1) setActiveIndex(Math.max(0, activeIndex - 1));
+        },
+      });
     }
-  };
-
-  const scroll = (dir: "left" | "right") => {
-    scrollRef.current?.scrollBy({ left: dir === "left" ? -400 : 400, behavior: "smooth" });
   };
 
   if (isLoading) {
@@ -51,7 +59,7 @@ export default function TimelinePage() {
     );
   }
 
-  if (!events?.length) {
+  if (!sortedEvents.length) {
     return (
       <div className="text-center py-20 space-y-4">
         <Heart className="w-12 h-12 text-muted-foreground mx-auto" />
@@ -61,207 +69,364 @@ export default function TimelinePage() {
     );
   }
 
+  const coverImage = activeEvent?.images?.[imageIndex]?.url ?? activeEvent?.images?.[0]?.url;
+  const bgImage = activeEvent?.images?.[0]?.url;
+
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] py-10">
-      <div className="container mx-auto px-4 mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-gradient-romantic">Our Timeline</h1>
-            <p className="font-script text-lg text-muted-foreground mt-1">A journey through our memories</p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <DateNavigator events={events} onDateSelect={setSelectedDate} selectedDate={selectedDate} />
-            <TagFilter allTags={allTags} selectedTags={selectedTags} onTagsChange={setSelectedTags} />
+    <div className="relative w-full h-[calc(100vh-3.5rem)] overflow-hidden select-none">
+      {/* ── Blurred cinematic background ── */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={bgImage ?? "empty"}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.2 }}
+          className="absolute inset-0 z-0"
+        >
+          {bgImage ? (
+            <img
+              src={bgImage}
+              alt=""
+              className="w-full h-full object-cover scale-110 blur-2xl brightness-50"
+            />
+          ) : (
+            <div className="w-full h-full romantic-gradient-animated opacity-40" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/40 to-foreground/20" />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* ── Floating particles ── */}
+      <div className="absolute inset-0 z-[1] pointer-events-none overflow-hidden">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full bg-warm-gold/20"
+            style={{
+              width: 4 + Math.random() * 6,
+              height: 4 + Math.random() * 6,
+              left: `${10 + Math.random() * 80}%`,
+              top: `${10 + Math.random() * 80}%`,
+            }}
+            animate={{
+              y: [0, -40, 0],
+              opacity: [0.2, 0.6, 0.2],
+            }}
+            transition={{
+              duration: 5 + Math.random() * 4,
+              repeat: Infinity,
+              delay: i * 0.8,
+              ease: "easeInOut",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* ── Progress bar ── */}
+      <div className="absolute top-0 left-0 right-0 z-20">
+        <Progress value={progress} className="h-1 rounded-none bg-muted/20 [&>div]:bg-warm-gold" />
+      </div>
+
+      {/* ── Main cinematic content ── */}
+      <div className="relative z-10 flex flex-col h-full">
+        {/* Top bar */}
+        <div className="flex items-center justify-between px-6 pt-4 pb-2">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-primary-foreground drop-shadow-lg">
+            Our Timeline
+          </h1>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-primary-foreground/60 font-body">
+              {activeIndex + 1} / {sortedEvents.length}
+            </span>
             <Button
-              variant="romantic"
+              variant="ghost"
               size="sm"
-              onClick={() => { setSlideshowStart(0); setShowSlideshow(true); }}
-              className="gap-1.5 rounded-full"
+              onClick={() => setShowSlideshow(true)}
+              className="text-primary-foreground/80 hover:text-primary-foreground gap-1.5"
             >
               <Play className="w-3.5 h-3.5" /> Slideshow
             </Button>
           </div>
         </div>
-      </div>
 
-      {/* Horizontal Cascade Timeline */}
-      {displayEvents.length > 0 && (
-        <div className="relative group mb-12">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => scroll("left")}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-card/80 backdrop-blur shadow-card opacity-0 group-hover:opacity-100 transition-opacity"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => scroll("right")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-card/80 backdrop-blur shadow-card opacity-0 group-hover:opacity-100 transition-opacity"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </Button>
+        {/* Split-screen: Image left, details right */}
+        <div className="flex-1 flex flex-col lg:flex-row gap-4 px-4 sm:px-6 pb-4 min-h-0">
+          {/* LEFT — Image display */}
+          <div className="relative flex-1 lg:flex-[1.3] rounded-2xl overflow-hidden min-h-[200px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activeEvent?.id}-${imageIndex}`}
+                initial={{ opacity: 0, scale: 1.05 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.8 }}
+                className="absolute inset-0"
+              >
+                {coverImage ? (
+                  <motion.img
+                    src={coverImage}
+                    alt={activeEvent?.title}
+                    className="w-full h-full object-cover rounded-2xl"
+                    animate={{ scale: [1, 1.06] }}
+                    transition={{ duration: 12, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+                  />
+                ) : (
+                  <div className="w-full h-full romantic-gradient flex items-center justify-center rounded-2xl">
+                    <span className="font-script text-5xl text-primary-foreground">♡</span>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-6 overflow-x-auto px-8 pb-6 pt-2 romantic-scrollbar scroll-smooth"
-            style={{ scrollSnapType: "x mandatory" }}
-          >
-            {displayEvents.map((event, i) => (
-              <CascadeCard
-                key={event.id}
-                event={event}
-                index={i}
-                onClick={() => setSelectedEvent(event)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+            {/* Image overlay gradient */}
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-foreground/30 via-transparent to-transparent pointer-events-none" />
 
-      {/* Vertical timeline */}
-      <div className="container mx-auto px-4 max-w-3xl">
-        {displayEvents.length === 0 ? (
-          <div className="text-center py-12 space-y-3">
-            <Heart className="w-10 h-10 text-muted-foreground mx-auto" />
-            <p className="text-muted-foreground">No memories match your filters</p>
-            <Button variant="outline" size="sm" onClick={() => { setSelectedTags([]); setSelectedDate(undefined); }}>
-              Clear filters
-            </Button>
-          </div>
-        ) : (
-          <>
-            <h2 className="font-display text-2xl font-semibold text-foreground mb-8 text-center">
-              <span className="font-script text-primary">Every moment</span> matters
-            </h2>
-
-            <div className="relative">
-              <div className="absolute left-6 top-0 bottom-0 w-0.5 romantic-gradient rounded-full" />
-
-              <div className="space-y-8">
-                {displayEvents.map((event, i) => (
-                  <motion.div
-                    key={event.id}
-                    initial={{ opacity: 0, x: -30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ delay: i * 0.05, duration: 0.5 }}
-                    className="relative pl-16"
-                  >
-                    <div className="absolute left-[14px] top-5 w-5 h-5 rounded-full bg-primary shadow-glow border-4 border-background" />
-
-                    <div
-                      className="glass-card-strong rounded-2xl p-5 space-y-3 cursor-pointer glow-hover"
-                      onClick={() => setSelectedEvent(event)}
-                    >
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span className="font-script text-sm">{format(new Date(event.event_date), "MMMM d, yyyy")}</span>
-                      </div>
-                      <h3 className="font-display text-lg font-semibold">{event.title}</h3>
-                      {event.description && (
-                        <p className="text-sm text-muted-foreground line-clamp-2">{event.description}</p>
-                      )}
-                      {event.images?.length > 0 && (
-                        <div className="flex gap-2 overflow-x-auto pb-1">
-                          {event.images.slice(0, 4).map((img) => (
-                            <img key={img.id} src={img.url} alt="" className="h-16 w-16 rounded-xl object-cover flex-shrink-0" loading="lazy" />
-                          ))}
-                          {event.images.length > 4 && (
-                            <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center text-sm text-muted-foreground flex-shrink-0">
-                              +{event.images.length - 4}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {event.tags && event.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {event.tags.map((tag) => (
-                            <Badge key={tag} variant="secondary" className="rounded-full text-xs">{tag}</Badge>
-                          ))}
-                        </div>
-                      )}
-                      <div className="flex gap-2 pt-1">
-                        <Button asChild variant="ghost" size="sm" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-                          <Link to={`/edit/${event.id}`}><Edit2 className="w-3.5 h-3.5" /> Edit</Link>
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleDelete(event.id); }} className="text-destructive hover:text-destructive">
-                          <Trash2 className="w-3.5 h-3.5" /> Delete
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
+            {/* Image carousel dots */}
+            {activeEvent && activeEvent.images?.length > 1 && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+                {activeEvent.images.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setImageIndex(idx)}
+                    className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                      idx === imageIndex
+                        ? "bg-warm-gold scale-125 shadow-glow"
+                        : "bg-primary-foreground/40 hover:bg-primary-foreground/60"
+                    }`}
+                  />
                 ))}
               </div>
+            )}
+
+            {/* Image nav arrows */}
+            {activeEvent && activeEvent.images?.length > 1 && (
+              <>
+                <button
+                  onClick={() => setImageIndex(i => (i > 0 ? i - 1 : activeEvent.images.length - 1))}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-foreground/30 backdrop-blur flex items-center justify-center text-primary-foreground/80 hover:bg-foreground/50 transition z-10"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setImageIndex(i => (i < activeEvent.images.length - 1 ? i + 1 : 0))}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-foreground/30 backdrop-blur flex items-center justify-center text-primary-foreground/80 hover:bg-foreground/50 transition z-10"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* RIGHT — Glassmorphism detail panel */}
+          <AnimatePresence mode="wait">
+            {activeEvent && (
+              <motion.div
+                key={activeEvent.id}
+                initial={{ opacity: 0, x: 60 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -40 }}
+                transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                className="flex-1 lg:max-w-md flex flex-col rounded-2xl cinematic-glass p-6 sm:p-8 overflow-y-auto"
+              >
+                {/* Date label */}
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 }}
+                  className="font-script text-warm-gold text-sm tracking-wide mb-1"
+                >
+                  {format(new Date(activeEvent.event_date), "EEEE, MMMM d, yyyy")}
+                </motion.p>
+
+                {/* Title */}
+                <motion.h2
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.25 }}
+                  className="font-display text-2xl sm:text-3xl font-bold text-primary-foreground mb-4 leading-tight"
+                  style={{ textShadow: "0 2px 12px rgba(0,0,0,0.3)" }}
+                >
+                  {activeEvent.title}
+                </motion.h2>
+
+                {/* Heartbeat divider */}
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.35, duration: 0.6 }}
+                  className="h-0.5 w-16 bg-warm-gold/60 rounded-full mb-4 origin-left"
+                />
+
+                {/* Description */}
+                {activeEvent.description && (
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="text-primary-foreground/80 font-body text-sm leading-relaxed mb-6 flex-1"
+                  >
+                    {activeEvent.description}
+                  </motion.p>
+                )}
+
+                {/* Tags */}
+                {activeEvent.tags && activeEvent.tags.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                    className="flex flex-wrap gap-2 mb-6"
+                  >
+                    {activeEvent.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs px-3 py-1 rounded-full bg-warm-gold/20 text-warm-gold border border-warm-gold/30 font-body"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </motion.div>
+                )}
+
+                {/* Actions */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.55 }}
+                  className="flex gap-3 mt-auto pt-4"
+                >
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                  >
+                    <Link to={`/edit/${activeEvent.id}`}>
+                      <Edit2 className="w-4 h-4 mr-1.5" /> Edit
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(activeEvent.id)}
+                    className="text-destructive/70 hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="w-4 h-4 mr-1.5" /> Delete
+                  </Button>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* ── Horizontal timeline bar ── */}
+        <div className="relative px-4 sm:px-8 pb-6 pt-2">
+          {/* Nav arrows */}
+          <button
+            onClick={() => goTo(activeIndex - 1)}
+            disabled={activeIndex === 0}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-foreground/20 backdrop-blur flex items-center justify-center text-primary-foreground/70 hover:bg-foreground/40 disabled:opacity-20 transition"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => goTo(activeIndex + 1)}
+            disabled={activeIndex === sortedEvents.length - 1}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-foreground/20 backdrop-blur flex items-center justify-center text-primary-foreground/70 hover:bg-foreground/40 disabled:opacity-20 transition"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          <div
+            ref={timelineRef}
+            className="overflow-x-auto romantic-scrollbar scroll-smooth"
+          >
+            <div className="relative flex items-center min-w-max px-8 py-4">
+              {/* The line */}
+              <div className="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-px bg-primary-foreground/20" />
+
+              {/* Progress fill */}
+              <div
+                className="absolute left-8 top-1/2 -translate-y-1/2 h-px bg-warm-gold/60 transition-all duration-700 ease-out"
+                style={{
+                  width: sortedEvents.length > 1
+                    ? `${(activeIndex / (sortedEvents.length - 1)) * 100}%`
+                    : "100%",
+                  maxWidth: "calc(100% - 4rem)",
+                }}
+              />
+
+              {/* Dots */}
+              <div className="relative flex items-center gap-12 sm:gap-16">
+                {sortedEvents.map((event, i) => {
+                  const isActive = i === activeIndex;
+                  const distance = Math.abs(i - activeIndex);
+                  const opacity = isActive ? 1 : distance <= 2 ? 0.6 : 0.25;
+
+                  return (
+                    <button
+                      key={event.id}
+                      data-dot={i}
+                      onClick={() => goTo(i)}
+                      className="relative flex flex-col items-center gap-2 group"
+                      style={{ opacity }}
+                    >
+                      {/* Dot */}
+                      <motion.div
+                        animate={{
+                          scale: isActive ? 1.4 : 1,
+                          boxShadow: isActive
+                            ? "0 0 16px hsl(38 80% 58% / 0.6), 0 0 32px hsl(38 80% 58% / 0.3)"
+                            : "none",
+                        }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                        className={`w-4 h-4 rounded-full border-2 transition-colors duration-300 ${
+                          isActive
+                            ? "bg-warm-gold border-warm-gold"
+                            : "bg-primary-foreground/20 border-primary-foreground/30 group-hover:bg-primary-foreground/40"
+                        }`}
+                      />
+                      {/* Pulse ring on active */}
+                      {isActive && (
+                        <motion.div
+                          className="absolute top-0 w-4 h-4 rounded-full border-2 border-warm-gold/50"
+                          animate={{ scale: [1, 2.2], opacity: [0.6, 0] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+                        />
+                      )}
+                      {/* Label */}
+                      <span
+                        className={`text-[10px] font-body whitespace-nowrap transition-colors ${
+                          isActive ? "text-warm-gold font-semibold" : "text-primary-foreground/40"
+                        }`}
+                      >
+                        {format(new Date(event.event_date), "MMM d")}
+                      </span>
+                      {isActive && (
+                        <motion.span
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="text-[9px] text-primary-foreground/50 font-body max-w-[80px] truncate"
+                        >
+                          {event.title}
+                        </motion.span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </>
-        )}
+          </div>
+        </div>
       </div>
 
+      {/* ── Slideshow ── */}
       <AnimatePresence>
-        {selectedEvent && <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
-      </AnimatePresence>
-      <AnimatePresence>
-        {showSlideshow && displayEvents.length > 0 && (
-          <Slideshow events={displayEvents} startIndex={slideshowStart} onClose={() => setShowSlideshow(false)} />
+        {showSlideshow && sortedEvents.length > 0 && (
+          <Slideshow events={sortedEvents} startIndex={activeIndex} onClose={() => setShowSlideshow(false)} />
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-function CascadeCard({ event, index, onClick }: { event: Event; index: number; onClick: () => void }) {
-  const coverImage = event.images?.[0]?.url;
-  const isEven = index % 2 === 0;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: isEven ? 30 : -30, scale: 0.9 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.08, type: "spring", stiffness: 200 }}
-      whileHover={{ y: -8, scale: 1.03 }}
-      className={`min-w-[260px] sm:min-w-[300px] flex-shrink-0 cursor-pointer ${isEven ? "mt-0" : "mt-12"}`}
-      style={{ scrollSnapAlign: "start" }}
-      onClick={onClick}
-    >
-      <div className="glass-card-strong rounded-2xl overflow-hidden shadow-card hover:shadow-glow-lg transition-all duration-500">
-        {coverImage ? (
-          <div className="relative aspect-[3/2] overflow-hidden">
-            <img src={coverImage} alt={event.title} className="w-full h-full object-cover" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent" />
-            <div className="absolute bottom-3 left-4 right-4">
-              <h3 className="font-display text-base font-bold text-primary-foreground drop-shadow-lg">{event.title}</h3>
-              <p className="font-script text-sm text-primary-foreground/80">{format(new Date(event.event_date), "MMM d, yyyy")}</p>
-            </div>
-            {event.images.length > 1 && (
-              <div className="absolute top-2 right-2 bg-foreground/40 text-primary-foreground text-xs px-2 py-0.5 rounded-full backdrop-blur">
-                {event.images.length} photos
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="aspect-[3/2] romantic-gradient flex items-center justify-center">
-            <div className="text-center">
-              <span className="font-script text-3xl text-primary-foreground">♡</span>
-              <h3 className="font-display text-base font-bold text-primary-foreground mt-2">{event.title}</h3>
-              <p className="font-script text-sm text-primary-foreground/80">{format(new Date(event.event_date), "MMM d, yyyy")}</p>
-            </div>
-          </div>
-        )}
-        <div className="p-3 space-y-1.5">
-          {event.description && <p className="text-xs text-muted-foreground line-clamp-2">{event.description}</p>}
-          {event.tags && event.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {event.tags.slice(0, 3).map((tag) => (
-                <Badge key={tag} variant="secondary" className="rounded-full text-[10px] px-2">{tag}</Badge>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </motion.div>
   );
 }
