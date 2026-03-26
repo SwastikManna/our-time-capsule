@@ -38,7 +38,7 @@ export default function Index() {
           width={1920}
           height={1080}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-foreground/50 to-foreground/30" />
 
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -61,7 +61,7 @@ export default function Index() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="font-display text-5xl sm:text-7xl font-bold text-gradient-romantic leading-tight"
+            className="font-display text-5xl sm:text-7xl font-bold text-primary-foreground leading-tight drop-shadow-lg"
           >
             Our Time Capsule
           </motion.h1>
@@ -70,7 +70,7 @@ export default function Index() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
-            className="font-script text-xl sm:text-2xl text-primary"
+            className="font-script text-xl sm:text-2xl text-primary-foreground/90 drop-shadow-md"
           >
             "{quote}"
           </motion.p>
@@ -80,7 +80,7 @@ export default function Index() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
-              className="text-sm text-muted-foreground flex items-center justify-center gap-1.5"
+              className="text-sm text-primary-foreground/70 flex items-center justify-center gap-1.5 drop-shadow"
             >
               <Sparkles className="w-4 h-4 text-warm-gold" />
               {count} {count === 1 ? "memory" : "memories"} waiting inside

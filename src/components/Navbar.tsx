@@ -15,7 +15,7 @@ export default function Navbar() {
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
 
   return (
-    <nav className="sticky top-0 z-50 glass-card-strong border-b">
+    <nav className="sticky top-0 z-50 navbar-themed border-b">
       <div className="container mx-auto flex items-center justify-between h-14 px-4">
         <Link to="/" className="flex items-center gap-2 group">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
