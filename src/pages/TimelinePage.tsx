@@ -321,7 +321,7 @@ export default function TimelinePage() {
         </div>
 
         {/* ── Horizontal timeline bar ── */}
-        <div className="relative px-4 sm:px-8 pb-6 pt-2">
+        <div className="relative px-4 sm:px-8 pb-6 pt-4 bg-gradient-to-t from-foreground/80 via-foreground/50 to-transparent rounded-t-2xl">
           {/* Nav arrows */}
           <button
             onClick={() => goTo(activeIndex - 1)}
@@ -375,16 +375,16 @@ export default function TimelinePage() {
                       {/* Dot */}
                       <motion.div
                         animate={{
-                          scale: isActive ? 1.4 : 1,
+                          scale: isActive ? 1.8 : 1,
                           boxShadow: isActive
-                            ? "0 0 16px hsl(38 80% 58% / 0.6), 0 0 32px hsl(38 80% 58% / 0.3)"
+                            ? "0 0 20px hsl(38 80% 58% / 0.7), 0 0 40px hsl(38 80% 58% / 0.35), 0 0 60px hsl(38 80% 58% / 0.15)"
                             : "none",
                         }}
-                        transition={{ type: "spring", stiffness: 300 }}
+                        transition={{ type: "spring", stiffness: 260, damping: 20 }}
                         className={`w-4 h-4 rounded-full border-2 transition-colors duration-300 ${
                           isActive
                             ? "bg-warm-gold border-warm-gold"
-                            : "bg-primary-foreground/20 border-primary-foreground/30 group-hover:bg-primary-foreground/40"
+                            : "bg-primary-foreground/30 border-primary-foreground/40 group-hover:bg-primary-foreground/50"
                         }`}
                       />
                       {/* Pulse ring on active */}
@@ -397,8 +397,8 @@ export default function TimelinePage() {
                       )}
                       {/* Label */}
                       <span
-                        className={`text-[10px] font-body whitespace-nowrap transition-colors ${
-                          isActive ? "text-warm-gold font-semibold" : "text-primary-foreground/40"
+                        className={`font-body whitespace-nowrap transition-all duration-300 ${
+                          isActive ? "text-warm-gold font-extrabold text-sm drop-shadow-[0_0_8px_hsl(38_80%_58%/0.5)]" : "text-primary-foreground/50 text-[10px]"
                         }`}
                       >
                         {format(new Date(event.event_date), "MMM d")}
@@ -407,7 +407,7 @@ export default function TimelinePage() {
                         <motion.span
                           initial={{ opacity: 0, y: 4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-[9px] text-primary-foreground/50 font-body max-w-[80px] truncate"
+                          className="text-xs text-primary-foreground/70 font-body font-semibold max-w-[100px] truncate"
                         >
                           {event.title}
                         </motion.span>
