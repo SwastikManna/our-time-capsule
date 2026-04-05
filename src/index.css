@@ -83,9 +83,9 @@
   /* Night Nostalgia theme */
   .theme-night {
     --background: 260 20% 10%;
-    --foreground: 260 10% 90%;
+    --foreground: 220 30% 75%;
     --card: 260 20% 14%;
-    --card-foreground: 260 10% 90%;
+    --card-foreground: 220 25% 78%;
     --popover: 260 20% 14%;
     --popover-foreground: 260 10% 90%;
     --primary: 330 50% 60%;
