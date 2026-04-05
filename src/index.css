@@ -232,7 +232,9 @@
 
 /* Night palette timeline bar — dark background instead of light foreground wash */
 .theme-night .timeline-bar-bg {
-  background: linear-gradient(to top, hsl(260 20% 6% / 0.9), hsl(260 20% 8% / 0.6), transparent) !important;
+  background: linear-gradient(to top, hsl(260 20% 4% / 0.95), hsl(260 20% 6% / 0.85), hsl(260 20% 8% / 0.5), transparent) !important;
+  padding-top: 2.5rem !important;
+  margin-top: -1.5rem;
 }
 
 @keyframes gradient-shift {
