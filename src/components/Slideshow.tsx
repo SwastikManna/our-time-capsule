@@ -12,12 +12,9 @@ interface SlideshowProps {
 }
 
 export default function Slideshow({ events, startIndex = 0, onClose }: SlideshowProps) {
-  const [currentIndex, setCurrentIndex] = useState(startIndex);
   const [autoPlay, setAutoPlay] = useState(true);
   const [direction, setDirection] = useState(1);
   const touchStart = useRef<number | null>(null);
-
-  const event = events[currentIndex];
 
   // Flatten all images across events for slideshow
   const allSlides = events.flatMap((e) =>
@@ -47,10 +44,10 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
     setSlideIndex((prev) => (prev - 1 + allSlides.length) % allSlides.length);
   }, [allSlides.length]);
 
-  // Auto-play
+  // Auto-play — 8 seconds per slide
   useEffect(() => {
     if (!autoPlay) return;
-    const timer = setInterval(goNext, 5000);
+    const timer = setInterval(goNext, 8000);
     return () => clearInterval(timer);
   }, [autoPlay, goNext]);
 
@@ -100,15 +97,15 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
       onTouchEnd={handleTouchEnd}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/90 backdrop-blur-md" onClick={onClose} />
+      <div className="absolute inset-0 bg-foreground/95 backdrop-blur-xl" onClick={onClose} />
 
       {/* Controls */}
-      <div className="absolute top-4 right-4 z-10 flex gap-2">
+      <div className="absolute top-6 right-6 z-10 flex gap-3">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setAutoPlay((p) => !p)}
-          className="text-primary-foreground hover:bg-primary-foreground/10"
+          className="text-primary-foreground hover:bg-primary-foreground/10 h-10 w-10"
         >
           {autoPlay ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
         </Button>
@@ -116,7 +113,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="text-primary-foreground hover:bg-primary-foreground/10"
+          className="text-primary-foreground hover:bg-primary-foreground/10 h-10 w-10"
         >
           <X className="w-5 h-5" />
         </Button>
@@ -127,7 +124,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
         variant="ghost"
         size="icon"
         onClick={goPrev}
-        className="absolute left-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-12 w-12"
+        className="absolute left-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-14 w-14"
       >
         <ChevronLeft className="w-8 h-8" />
       </Button>
@@ -135,13 +132,13 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
         variant="ghost"
         size="icon"
         onClick={goNext}
-        className="absolute right-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-12 w-12"
+        className="absolute right-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-14 w-14"
       >
         <ChevronRight className="w-8 h-8" />
       </Button>
 
-      {/* Main content */}
-      <div className="relative z-10 w-full max-w-4xl mx-4 flex flex-col items-center">
+      {/* Main content — side-by-side layout */}
+      <div className="relative z-10 w-full max-w-6xl mx-6 h-[80vh] flex flex-col">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={slideIndex}
@@ -151,44 +148,63 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
             animate="center"
             exit="exit"
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full flex flex-col items-center"
+            className="w-full h-full flex flex-col lg:flex-row items-center gap-6 lg:gap-10"
           >
-            {currentSlide?.url ? (
-              <img
-                src={currentSlide.url}
-                alt={currentSlide.event.title}
-                className="max-h-[65vh] max-w-full object-contain rounded-2xl shadow-glow-lg"
-              />
-            ) : (
-              <div className="h-[40vh] w-full max-w-lg romantic-gradient rounded-2xl flex items-center justify-center">
-                <span className="font-script text-3xl text-primary-foreground">♡</span>
-              </div>
-            )}
+            {/* Image — left side */}
+            <div className="flex-1 lg:flex-[1.2] h-full flex items-center justify-center min-h-0">
+              {currentSlide?.url ? (
+                <img
+                  src={currentSlide.url}
+                  alt={currentSlide.event.title}
+                  className="max-h-full max-w-full object-contain rounded-2xl shadow-glow-lg"
+                />
+              ) : (
+                <div className="h-[50vh] w-full max-w-lg romantic-gradient rounded-2xl flex items-center justify-center">
+                  <span className="font-script text-5xl text-primary-foreground">♡</span>
+                </div>
+              )}
+            </div>
 
-            <div className="mt-6 text-center">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary-foreground">
+            {/* Text — right side */}
+            <div className="flex-1 flex flex-col justify-center lg:pr-8 text-center lg:text-left max-h-full overflow-y-auto">
+              <p className="font-script text-warm-gold text-lg lg:text-xl mb-2">
+                {format(new Date(currentSlide?.event.event_date), "EEEE, MMMM d, yyyy")}
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary-foreground leading-tight mb-4"
+                style={{ textShadow: "0 2px 16px rgba(0,0,0,0.3)" }}
+              >
                 {currentSlide?.event.title}
               </h2>
-              <p className="font-script text-lg text-primary-foreground/70 mt-1">
-                {format(new Date(currentSlide?.event.event_date), "MMMM d, yyyy")}
-              </p>
+              <div className="h-0.5 w-16 bg-warm-gold/50 rounded-full mb-5 mx-auto lg:mx-0" />
               {currentSlide?.event.description && (
-                <p className="text-primary-foreground/60 text-sm mt-3 max-w-md mx-auto line-clamp-2">
+                <p className="text-primary-foreground/75 font-body text-base lg:text-lg leading-relaxed mb-6">
                   {currentSlide.event.description}
                 </p>
+              )}
+              {currentSlide?.event.tags && currentSlide.event.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+                  {currentSlide.event.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-xs px-3 py-1 rounded-full bg-warm-gold/20 text-warm-gold border border-warm-gold/30 font-body"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
           </motion.div>
         </AnimatePresence>
 
         {/* Progress dots */}
-        <div className="flex gap-1.5 mt-6">
+        <div className="flex gap-1.5 justify-center mt-auto pt-4">
           {allSlides.map((_, i) => (
             <button
               key={i}
               onClick={() => { setDirection(i > slideIndex ? 1 : -1); setSlideIndex(i); }}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === slideIndex ? "w-6 bg-primary" : "w-1.5 bg-primary-foreground/30"
+                i === slideIndex ? "w-6 bg-warm-gold" : "w-1.5 bg-primary-foreground/30"
               }`}
             />
           ))}
