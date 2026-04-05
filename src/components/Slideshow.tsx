@@ -148,7 +148,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
             animate="center"
             exit="exit"
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full h-full flex flex-col lg:flex-row items-center gap-6 lg:gap-10"
+            className="w-full h-full flex flex-col lg:flex-row items-center gap-6 lg:gap-10 bg-black/50 backdrop-blur-md rounded-3xl p-6 lg:p-10 border border-white/10 shadow-2xl"
           >
             {/* Image — left side */}
             <div className="flex-1 lg:flex-[1.2] h-full flex items-center justify-center min-h-0">
