@@ -230,6 +230,11 @@
   box-shadow: 0 8px 30px -8px hsl(330 40% 40% / 0.25), inset 0 1px 0 hsl(260 10% 20% / 0.5);
 }
 
+/* Night palette timeline bar — dark background instead of light foreground wash */
+.theme-night .timeline-bar-bg {
+  background: linear-gradient(to top, hsl(260 20% 6% / 0.9), hsl(260 20% 8% / 0.6), transparent) !important;
+}
+
 @keyframes gradient-shift {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }

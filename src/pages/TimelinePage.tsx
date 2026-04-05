@@ -321,7 +321,7 @@ export default function TimelinePage() {
         </div>
 
         {/* ── Horizontal timeline bar ── */}
-        <div className="relative px-4 sm:px-8 pb-6 pt-4 bg-gradient-to-t from-foreground/80 via-foreground/50 to-transparent rounded-t-2xl">
+        <div className="relative px-4 sm:px-8 pb-6 pt-4 bg-gradient-to-t from-foreground/80 via-foreground/50 to-transparent rounded-t-2xl timeline-bar-bg">
           {/* Nav arrows */}
           <button
             onClick={() => goTo(activeIndex - 1)}
