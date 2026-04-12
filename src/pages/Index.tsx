@@ -29,7 +29,7 @@ export default function Index() {
   // Hero / landing view
   if (!entered) {
     return (
-      <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center overflow-hidden">
+      <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center overflow-hidden floral-bg-deep floral-vignette">
         {/* Background image */}
         <img
           src={heroBg}
@@ -108,10 +108,10 @@ export default function Index() {
 
   // Inner home view
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden">
+    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden floral-bg-romantic floral-vignette">
       {/* Decorative gradient orbs */}
-      <div className="absolute top-20 left-10 w-72 h-72 rounded-full bg-primary/10 blur-[100px] animate-float-gentle pointer-events-none" />
-      <div className="absolute bottom-20 right-10 w-64 h-64 rounded-full bg-lavender/20 blur-[80px] animate-float pointer-events-none" />
+      <div className="floral-glow top-20 left-10 w-72 h-72 bg-primary/10" />
+      <div className="floral-glow bottom-20 right-10 w-64 h-64 bg-lavender/20" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}

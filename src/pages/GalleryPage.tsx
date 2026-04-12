@@ -56,7 +56,7 @@ export default function GalleryPage() {
   });
 
   return (
-    <div className="container mx-auto px-4 py-10">
+    <div className="container mx-auto px-4 py-10 relative floral-bg-lavender floral-vignette min-h-[calc(100vh-3.5rem)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-gradient-romantic">Memory Gallery</h1>
