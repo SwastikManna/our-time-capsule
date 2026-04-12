@@ -270,3 +270,146 @@
     0 8px 32px hsl(0 0% 0% / 0.3),
     inset 0 1px 0 hsl(38 70% 68% / 0.08);
 }
+
+/* ═══════════════════════════════════════════
+   FLORAL BACKGROUND SYSTEM
+   ═══════════════════════════════════════════ */
+
+/* SVG floral pattern – roses & petals (line-art style) */
+@keyframes floral-drift {
+  0%   { background-position: 0% 0%, 50% 50%, 0 0; }
+  50%  { background-position: 3% 2%, 47% 53%, 0 0; }
+  100% { background-position: 0% 0%, 50% 50%, 0 0; }
+}
+
+@keyframes floral-drift-alt {
+  0%   { background-position: 0% 0%, 100% 0%, 0 0; }
+  50%  { background-position: 2% 3%, 97% 4%, 0 0; }
+  100% { background-position: 0% 0%, 100% 0%, 0 0; }
+}
+
+@keyframes soft-glow-pulse {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.7; }
+}
+
+/* Rose line-art SVG as data URI */
+:root {
+  --floral-rose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d4849a' stroke-width='0.8' opacity='0.12'%3E%3Cellipse cx='100' cy='80' rx='30' ry='25' transform='rotate(-15 100 80)'/%3E%3Cellipse cx='100' cy='80' rx='25' ry='20' transform='rotate(20 100 80)'/%3E%3Cellipse cx='100' cy='80' rx='20' ry='18' transform='rotate(-40 100 80)'/%3E%3Cellipse cx='100' cy='80' rx='15' ry='12' transform='rotate(45 100 80)'/%3E%3Cellipse cx='100' cy='80' rx='10' ry='8'/%3E%3Cpath d='M100 105 Q95 130 85 155 Q90 140 100 135 Q110 140 115 155 Q105 130 100 105Z'/%3E%3Cpath d='M85 155 Q75 150 65 145' /%3E%3Cpath d='M115 155 Q125 150 135 145' /%3E%3C/g%3E%3Cg fill='none' stroke='%23d4849a' stroke-width='0.5' opacity='0.08'%3E%3Ccircle cx='40' cy='160' r='4'/%3E%3Ccircle cx='45' cy='155' r='3'/%3E%3Ccircle cx='160' cy='40' r='5'/%3E%3Ccircle cx='155' cy='35' r='3'/%3E%3Ccircle cx='30' cy='30' r='3'/%3E%3Ccircle cx='170' cy='170' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  --floral-vine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23b8a9c9' stroke-width='0.7' opacity='0.1'%3E%3Cpath d='M0 150 Q50 120 100 150 T200 150 T300 150'/%3E%3Cpath d='M0 200 Q75 170 150 200 T300 200'/%3E%3Ccircle cx='100' cy='145' r='8'/%3E%3Ccircle cx='105' cy='142' r='6'/%3E%3Ccircle cx='200' cy='145' r='7'/%3E%3Ccircle cx='195' cy='148' r='5'/%3E%3Cpath d='M90 145 Q85 130 80 120'/%3E%3Cpath d='M110 142 Q115 128 120 118'/%3E%3Cpath d='M80 120 Q75 118 72 122' /%3E%3Cpath d='M120 118 Q125 115 128 119' /%3E%3C/g%3E%3Cg fill='none' stroke='%23b8a9c9' stroke-width='0.4' opacity='0.06'%3E%3Cpath d='M20 50 Q40 30 60 50 T100 50'/%3E%3Cpath d='M200 250 Q220 230 240 250 T280 250'/%3E%3C/g%3E%3C/svg%3E");
+  --floral-petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'%3E%3Cg fill='%23d4849a' opacity='0.05'%3E%3Cellipse cx='60' cy='60' rx='12' ry='6' transform='rotate(30 60 60)'/%3E%3Cellipse cx='190' cy='80' rx='10' ry='5' transform='rotate(-20 190 80)'/%3E%3Cellipse cx='80' cy='190' rx='14' ry='6' transform='rotate(60 80 190)'/%3E%3Cellipse cx='200' cy='200' rx='11' ry='5' transform='rotate(-45 200 200)'/%3E%3Cellipse cx='125' cy='125' rx='8' ry='4' transform='rotate(15 125 125)'/%3E%3C/g%3E%3Cg fill='%23c9a0dc' opacity='0.04'%3E%3Cellipse cx='30' cy='140' rx='9' ry='4' transform='rotate(70 30 140)'/%3E%3Cellipse cx='220' cy='40' rx='10' ry='5' transform='rotate(-35 220 40)'/%3E%3Cellipse cx='140' cy='220' rx='12' ry='5' transform='rotate(25 140 220)'/%3E%3C/g%3E%3C/svg%3E");
+  --grain-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* ── ROMANTIC / LOVE (pink rose) ── */
+.floral-bg-romantic {
+  position: relative;
+}
+.floral-bg-romantic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    var(--floral-rose),
+    var(--floral-petals),
+    var(--grain-texture);
+  background-size: 200px 200px, 250px 250px, 256px 256px;
+  animation: floral-drift 16s ease-in-out infinite;
+  mix-blend-mode: soft-light;
+}
+
+/* ── LAVENDER / EMOTIONAL ── */
+.floral-bg-lavender {
+  position: relative;
+}
+.floral-bg-lavender::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    var(--floral-vine),
+    var(--floral-petals),
+    var(--grain-texture);
+  background-size: 300px 300px, 250px 250px, 256px 256px;
+  animation: floral-drift-alt 20s ease-in-out infinite;
+  mix-blend-mode: soft-light;
+}
+
+/* ── WARM / MEMORY (peach tones) ── */
+.floral-bg-warm {
+  position: relative;
+}
+.floral-bg-warm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    var(--floral-rose),
+    var(--floral-vine),
+    var(--grain-texture);
+  background-size: 220px 220px, 280px 280px, 256px 256px;
+  animation: floral-drift 18s ease-in-out infinite;
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+/* ── DEEP / INTENSE ── */
+.floral-bg-deep {
+  position: relative;
+}
+.floral-bg-deep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    var(--floral-rose),
+    var(--floral-petals),
+    var(--grain-texture);
+  background-size: 180px 180px, 250px 250px, 256px 256px;
+  animation: floral-drift-alt 14s ease-in-out infinite;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+/* Vignette overlay utility */
+.floral-vignette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, hsl(var(--background) / 0.4) 100%);
+}
+
+/* Soft glow orb */
+.floral-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: soft-glow-pulse 12s ease-in-out infinite;
+  filter: blur(80px);
+}
+
+/* Night theme floral adjustments – lighter strokes on dark bg */
+.theme-night .floral-bg-romantic::before,
+.theme-night .floral-bg-lavender::before,
+.theme-night .floral-bg-warm::before,
+.theme-night .floral-bg-deep::before {
+  mix-blend-mode: screen;
+  opacity: 0.3;
+}
+
+/* Golden theme floral adjustments */
+.theme-golden .floral-bg-romantic::before,
+.theme-golden .floral-bg-warm::before {
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+}
