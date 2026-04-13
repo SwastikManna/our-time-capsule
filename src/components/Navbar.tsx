@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
-import { Heart, Plus, Clock, LayoutGrid, Home } from "lucide-react";
+import { Heart, Plus, Clock, LayoutGrid, Home, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import MoodSelector from "@/components/MoodSelector";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 const links = [
   { to: "/", label: "Home", icon: Home },
@@ -13,6 +16,17 @@ const links = [
 
 export default function Navbar() {
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast.success("Signed out");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not sign out";
+      toast.error(message);
+    }
+  };
 
   return (
     <nav className="sticky top-0 z-50 navbar-themed border-b">
@@ -26,11 +40,20 @@ export default function Navbar() {
           </span>
           <span className="font-script text-base text-primary sm:hidden">OTC</span>
         </Link>
-        <div className="flex items-center gap-0.5">
-          {links.map(({ to, label, icon: Icon }) => (
-            <NavItem key={to} to={to} label={label} Icon={Icon} />
-          ))}
-          <MoodSelector />
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5">
+            {links.map(({ to, label, icon: Icon }) => (
+              <NavItem key={to} to={to} label={label} Icon={Icon} />
+            ))}
+            <MoodSelector />
+          </div>
+          <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground max-w-[180px] truncate">
+            <span className="truncate">{user?.email}</span>
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => void handleSignOut()} className="rounded-full gap-1.5">
+            <LogOut className="w-4 h-4" />
+            <span className="hidden sm:inline">Sign Out</span>
+          </Button>
         </div>
       </div>
     </nav>
