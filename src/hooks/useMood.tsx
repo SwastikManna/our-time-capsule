@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-type MoodTheme = "soft-love" | "golden-memories" | "night-nostalgia";
+type MoodTheme = "soft-love" | "golden-memories" | "night-nostalgia" | "crimson-velvet";
 
 interface MoodContextType {
   mood: MoodTheme;
@@ -18,6 +18,7 @@ const moodClasses: Record<MoodTheme, string> = {
   "soft-love": "",
   "golden-memories": "theme-golden",
   "night-nostalgia": "theme-night",
+  "crimson-velvet": "theme-crimson",
 };
 
 export function MoodProvider({ children }: { children: ReactNode }) {
@@ -28,7 +29,7 @@ export function MoodProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("timecapsule-mood", mood);
     const root = document.documentElement;
-    root.classList.remove("theme-golden", "theme-night");
+    root.classList.remove("theme-golden", "theme-night", "theme-crimson");
     const cls = moodClasses[mood];
     if (cls) root.classList.add(cls);
   }, [mood]);

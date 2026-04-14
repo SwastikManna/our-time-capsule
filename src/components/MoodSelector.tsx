@@ -5,9 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
 const moods = [
-  { id: "soft-love" as const, label: "Soft Love", emoji: "🌸", desc: "Pink & lavender tones" },
-  { id: "golden-memories" as const, label: "Golden Memories", emoji: "🌅", desc: "Warm & amber glow" },
-  { id: "night-nostalgia" as const, label: "Night Nostalgia", emoji: "🌙", desc: "Dark romantic mood" },
+  { id: "soft-love" as const, label: "Soft Love", swatch: "bg-rose-300", desc: "Pink & lavender tones" },
+  { id: "golden-memories" as const, label: "Golden Memories", swatch: "bg-amber-400", desc: "Warm & amber glow" },
+  { id: "night-nostalgia" as const, label: "Night Nostalgia", swatch: "bg-indigo-500", desc: "Dark romantic mood" },
+  { id: "crimson-velvet" as const, label: "Crimson Velvet", swatch: "bg-red-700", desc: "Deep red candlelight mood" },
 ];
 
 export default function MoodSelector() {
@@ -37,14 +38,17 @@ export default function MoodSelector() {
             {moods.map((m) => (
               <button
                 key={m.id}
-                onClick={() => { setMood(m.id); setOpen(false); }}
+                onClick={() => {
+                  setMood(m.id);
+                  setOpen(false);
+                }}
                 className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
                   mood === m.id
                     ? "bg-primary/10 text-primary"
                     : "hover:bg-muted text-foreground"
                 }`}
               >
-                <span className="text-lg">{m.emoji}</span>
+                <span className={`w-4 h-4 rounded-full border border-white/50 shadow-sm ${m.swatch}`} />
                 <div>
                   <p className="font-medium">{m.label}</p>
                   <p className="text-[10px] text-muted-foreground">{m.desc}</p>

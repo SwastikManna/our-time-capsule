@@ -9,7 +9,7 @@ export default function AddEventPage() {
   const createEvent = useCreateEvent();
 
   return (
-    <div className="container mx-auto px-4 py-10 relative floral-bg-warm floral-vignette min-h-[calc(100vh-3.5rem)]">
+    <div className="container mx-auto px-4 py-10 relative floral-bg-warm floral-vignette page-theme-bg min-h-[calc(100vh-3.5rem)]">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

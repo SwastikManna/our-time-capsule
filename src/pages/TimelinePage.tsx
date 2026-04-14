@@ -73,7 +73,7 @@ export default function TimelinePage() {
   const bgImage = activeEvent?.images?.[0]?.url;
 
   return (
-    <div className="relative w-full h-[calc(100vh-3.5rem)] overflow-hidden select-none">
+    <div className="relative w-full h-[calc(100vh-3.5rem)] overflow-hidden select-none timeline-theme-shell">
       {/* ── Blurred cinematic background ── */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -85,11 +85,14 @@ export default function TimelinePage() {
           className="absolute inset-0 z-0"
         >
           {bgImage ? (
-            <img
-              src={bgImage}
-              alt=""
-              className="w-full h-full object-cover scale-110 blur-2xl brightness-50"
-            />
+            <>
+              <img
+                src={bgImage}
+                alt=""
+                className="w-full h-full object-cover scale-110 blur-2xl brightness-50"
+              />
+              <div className="absolute inset-0 timeline-theme-colorwash" />
+            </>
           ) : (
             <div className="w-full h-full timeline-theme-bg" />
           )}

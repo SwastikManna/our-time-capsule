@@ -108,7 +108,7 @@ export default function Index() {
 
   // Inner home view
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden floral-bg-romantic floral-vignette">
+    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden floral-bg-romantic floral-vignette page-theme-bg">
       {/* Decorative gradient orbs */}
       <div className="floral-glow top-20 left-10 w-72 h-72 bg-primary/10" />
       <div className="floral-glow bottom-20 right-10 w-64 h-64 bg-lavender/20" />
