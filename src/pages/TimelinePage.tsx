@@ -91,9 +91,9 @@ export default function TimelinePage() {
               className="w-full h-full object-cover scale-110 blur-2xl brightness-50"
             />
           ) : (
-            <div className="w-full h-full romantic-gradient-animated opacity-40" />
+            <div className="w-full h-full timeline-theme-bg" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/40 to-foreground/20" />
+          <div className="absolute inset-0 timeline-theme-scrim" />
         </motion.div>
       </AnimatePresence>
 
@@ -300,7 +300,7 @@ export default function TimelinePage() {
                     asChild
                     variant="ghost"
                     size="sm"
-                    className="text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                    className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/12 border border-primary-foreground/10"
                   >
                     <Link to={`/edit/${activeEvent.id}`}>
                       <Edit2 className="w-4 h-4 mr-1.5" /> Edit
@@ -310,7 +310,7 @@ export default function TimelinePage() {
                     variant="ghost"
                     size="sm"
                     onClick={() => handleDelete(activeEvent.id)}
-                    className="text-destructive/70 hover:text-destructive hover:bg-destructive/10"
+                    className="border border-destructive/35 bg-destructive/12 text-destructive-foreground hover:bg-destructive/22 hover:text-destructive-foreground shadow-[0_0_0_1px_hsl(var(--destructive)/0.08)]"
                   >
                     <Trash2 className="w-4 h-4 mr-1.5" /> Delete
                   </Button>

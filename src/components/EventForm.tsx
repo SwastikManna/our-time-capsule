@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { X, ImagePlus, Sparkles } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
+
+interface EventDraft {
+  title: string;
+  description: string;
+  eventDate: string;
+  tags: string[];
+  tagInput: string;
+}
 
 interface EventFormProps {
   initialData?: Event;
@@ -19,9 +27,10 @@ interface EventFormProps {
     removedImageIds: string[];
   }) => void;
   isLoading?: boolean;
+  draftStorageKey?: string;
 }
 
-export default function EventForm({ initialData, onSubmit, isLoading }: EventFormProps) {
+export default function EventForm({ initialData, onSubmit, isLoading, draftStorageKey }: EventFormProps) {
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
   const [eventDate, setEventDate] = useState(initialData?.event_date ?? "");
@@ -30,9 +39,56 @@ export default function EventForm({ initialData, onSubmit, isLoading }: EventFor
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
+  const [restoredDraft, setRestoredDraft] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const existingImages = initialData?.images?.filter((img) => !removedImageIds.includes(img.id)) ?? [];
+
+  useEffect(() => {
+    if (!draftStorageKey || initialData) return;
+
+    const rawDraft = localStorage.getItem(draftStorageKey);
+    if (!rawDraft) return;
+
+    try {
+      const draft = JSON.parse(rawDraft) as Partial<EventDraft>;
+      setTitle(draft.title ?? "");
+      setDescription(draft.description ?? "");
+      setEventDate(draft.eventDate ?? "");
+      setTags(draft.tags ?? []);
+      setTagInput(draft.tagInput ?? "");
+      setRestoredDraft(true);
+    } catch (error) {
+      console.error("Could not restore memory draft", error);
+    }
+  }, [draftStorageKey, initialData]);
+
+  useEffect(() => {
+    if (!draftStorageKey || initialData) return;
+
+    const draft: EventDraft = {
+      title,
+      description,
+      eventDate,
+      tags,
+      tagInput,
+    };
+
+    const hasContent = !!(
+      draft.title.trim() ||
+      draft.description.trim() ||
+      draft.eventDate ||
+      draft.tags.length ||
+      draft.tagInput.trim()
+    );
+
+    if (!hasContent) {
+      localStorage.removeItem(draftStorageKey);
+      return;
+    }
+
+    localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+  }, [description, draftStorageKey, eventDate, initialData, tagInput, tags, title]);
 
   const addTag = () => {
     const t = tagInput.trim().toLowerCase();
@@ -57,12 +113,21 @@ export default function EventForm({ initialData, onSubmit, isLoading }: EventFor
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (draftStorageKey && !initialData) {
+      localStorage.removeItem(draftStorageKey);
+    }
     onSubmit({ title, description, event_date: eventDate, tags, files, removedImageIds });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl mx-auto">
       <div className="glass-card-strong rounded-3xl p-6 sm:p-8 space-y-6">
+        {restoredDraft && (
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
+            Restored your saved draft. If your phone refreshed while picking photos, just reselect the images and keep going.
+          </div>
+        )}
+
         <div className="space-y-2">
           <Label htmlFor="title" className="font-display text-lg">Title</Label>
           <Input

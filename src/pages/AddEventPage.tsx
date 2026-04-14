@@ -29,6 +29,7 @@ export default function AddEventPage() {
       >
         <EventForm
           isLoading={createEvent.isPending}
+          draftStorageKey="time-capsule-new-memory-draft"
           onSubmit={({ title, description, event_date, tags, files }) => {
             createEvent.mutate(
               { event: { title, description, event_date, tags }, files },

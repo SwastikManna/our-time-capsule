@@ -69,7 +69,9 @@ function NavItem({ to, label, Icon }: { to: string; label: string; Icon: React.C
       to={to}
       className={cn(
         "relative flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300",
-        isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+        isActive
+          ? "bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.9)] ring-1 ring-primary/35"
+          : "text-muted-foreground hover:text-foreground hover:bg-foreground/6"
       )}
     >
       <Icon className="w-4 h-4 relative z-10" />

@@ -207,27 +207,57 @@
     -webkit-backdrop-filter: blur(24px);
     box-shadow: var(--shadow-soft);
   }
+  .timeline-theme-bg {
+    background:
+      radial-gradient(circle at 15% 20%, hsl(var(--primary) / 0.28), transparent 30%),
+      radial-gradient(circle at 82% 18%, hsl(var(--lavender) / 0.22), transparent 28%),
+      radial-gradient(circle at 50% 78%, hsl(var(--warm-gold) / 0.18), transparent 34%),
+      linear-gradient(135deg, hsl(var(--foreground) / 0.96) 0%, hsl(var(--foreground) / 0.82) 45%, hsl(var(--background) / 0.42) 100%);
+  }
+  .timeline-theme-scrim {
+    background: linear-gradient(
+      to top,
+      hsl(var(--foreground) / 0.88),
+      hsl(var(--foreground) / 0.52),
+      hsl(var(--foreground) / 0.22)
+    );
+  }
 }
 
 /* Default pink palette navbar */
 :root .navbar-themed {
-  background: hsl(340 60% 92% / 0.8);
-  border-color: hsl(340 40% 85% / 0.5);
+  background:
+    linear-gradient(135deg, hsl(345 82% 95% / 0.95), hsl(325 70% 91% / 0.88)),
+    hsl(340 60% 92% / 0.8);
+  border-color: hsl(340 56% 80% / 0.75);
+  box-shadow:
+    0 10px 28px -12px hsl(340 55% 58% / 0.35),
+    inset 0 1px 0 hsl(0 0% 100% / 0.55);
 }
 
 /* Golden palette navbar — orange hue */
 .theme-golden .navbar-themed {
-  background: hsl(25 70% 88% / 0.85);
-  border-color: hsl(25 60% 75% / 0.5);
+  background:
+    linear-gradient(135deg, hsl(42 95% 90% / 0.95), hsl(26 85% 82% / 0.9)),
+    hsl(25 70% 88% / 0.85);
+  border-color: hsl(34 72% 64% / 0.7);
+  box-shadow:
+    0 10px 28px -12px hsl(35 80% 52% / 0.35),
+    inset 0 1px 0 hsl(50 100% 97% / 0.45);
 }
 
 /* Night palette navbar — keep original glass-card-strong style */
 .theme-night .navbar-themed {
-  background: hsl(260 20% 14% / 0.75);
+  background:
+    linear-gradient(135deg, hsl(258 28% 18% / 0.94), hsl(226 32% 16% / 0.88)),
+    hsl(260 20% 14% / 0.75);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-color: hsl(260 15% 25% / 0.6);
-  box-shadow: 0 8px 30px -8px hsl(330 40% 40% / 0.25), inset 0 1px 0 hsl(260 10% 20% / 0.5);
+  border-color: hsl(318 34% 46% / 0.35);
+  box-shadow:
+    0 12px 30px -12px hsl(235 45% 6% / 0.65),
+    0 0 0 1px hsl(318 42% 36% / 0.18),
+    inset 0 1px 0 hsl(258 20% 26% / 0.55);
 }
 
 /* Night palette timeline bar — dark background instead of light foreground wash */
@@ -262,13 +292,15 @@
 
 /* Cinematic glass panel */
 .cinematic-glass {
-  background: hsl(260 20% 8% / 0.55);
+  background:
+    linear-gradient(155deg, hsl(var(--card) / 0.34), hsl(var(--foreground) / 0.44)),
+    hsl(var(--foreground) / 0.34);
   backdrop-filter: blur(28px) saturate(1.3);
   -webkit-backdrop-filter: blur(28px) saturate(1.3);
-  border: 1px solid hsl(38 70% 68% / 0.12);
+  border: 1px solid hsl(var(--primary) / 0.18);
   box-shadow:
     0 8px 32px hsl(0 0% 0% / 0.3),
-    inset 0 1px 0 hsl(38 70% 68% / 0.08);
+    inset 0 1px 0 hsl(var(--card) / 0.18);
 }
 
 /* ═══════════════════════════════════════════
@@ -412,4 +444,38 @@
 .theme-golden .floral-bg-warm::before {
   mix-blend-mode: overlay;
   opacity: 0.6;
+}
+
+.theme-golden .timeline-theme-bg {
+  background:
+    radial-gradient(circle at 16% 18%, hsl(42 92% 66% / 0.28), transparent 30%),
+    radial-gradient(circle at 78% 22%, hsl(22 86% 68% / 0.22), transparent 24%),
+    radial-gradient(circle at 52% 84%, hsl(34 85% 56% / 0.18), transparent 30%),
+    linear-gradient(135deg, hsl(32 46% 14% / 0.96) 0%, hsl(28 40% 18% / 0.86) 40%, hsl(38 52% 30% / 0.44) 100%);
+}
+
+.theme-golden .timeline-theme-scrim {
+  background: linear-gradient(
+    to top,
+    hsl(28 40% 10% / 0.88),
+    hsl(30 40% 18% / 0.52),
+    hsl(40 45% 28% / 0.18)
+  );
+}
+
+.theme-night .timeline-theme-bg {
+  background:
+    radial-gradient(circle at 20% 20%, hsl(320 62% 58% / 0.2), transparent 26%),
+    radial-gradient(circle at 82% 18%, hsl(234 50% 46% / 0.2), transparent 26%),
+    radial-gradient(circle at 52% 80%, hsl(277 42% 44% / 0.16), transparent 30%),
+    linear-gradient(135deg, hsl(246 34% 9% / 0.98) 0%, hsl(258 30% 12% / 0.9) 48%, hsl(222 28% 16% / 0.56) 100%);
+}
+
+.theme-night .timeline-theme-scrim {
+  background: linear-gradient(
+    to top,
+    hsl(246 38% 6% / 0.9),
+    hsl(252 28% 10% / 0.58),
+    hsl(230 24% 16% / 0.24)
+  );
 }
