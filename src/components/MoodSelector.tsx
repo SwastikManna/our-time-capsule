@@ -1,4 +1,4 @@
-import { Moon, Palette, Rose, Sparkles, SunMedium } from "lucide-react";
+import { Heart, Moon, Palette, Sparkles, SunMedium } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMood } from "@/hooks/useMood";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,7 +9,7 @@ const moods = [
     id: "soft-love" as const,
     label: "Soft Love",
     desc: "Bright pink romance",
-    icon: Rose,
+    icon: Heart,
     iconClass: "text-pink-400",
   },
   {
