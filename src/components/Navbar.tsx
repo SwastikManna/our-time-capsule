@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Heart, Plus, Clock, LayoutGrid, Home, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -15,8 +15,8 @@ const links = [
 ];
 
 export default function Navbar() {
-  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
   const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
 
   const handleSignOut = async () => {
     try {
@@ -43,7 +43,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5">
             {links.map(({ to, label, icon: Icon }) => (
-              <NavItem key={to} to={to} label={label} Icon={Icon} />
+              <NavItem key={to} to={to} label={label} Icon={Icon} pathname={pathname} />
             ))}
             <MoodSelector />
           </div>
@@ -60,9 +60,18 @@ export default function Navbar() {
   );
 }
 
-function NavItem({ to, label, Icon }: { to: string; label: string; Icon: React.ComponentType<{ className?: string }> }) {
-  // Use useLocation via a simpler check
-  const isActive = typeof window !== "undefined" && window.location.pathname === to;
+function NavItem({
+  to,
+  label,
+  Icon,
+  pathname,
+}: {
+  to: string;
+  label: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  pathname: string;
+}) {
+  const isActive = pathname === to;
 
   return (
     <Link
