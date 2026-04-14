@@ -222,6 +222,13 @@
       hsl(var(--foreground) / 0.22)
     );
   }
+  .gallery-theme-bg {
+    background:
+      radial-gradient(circle at 12% 16%, hsl(var(--primary) / 0.12), transparent 24%),
+      radial-gradient(circle at 82% 20%, hsl(var(--lavender) / 0.14), transparent 26%),
+      radial-gradient(circle at 72% 76%, hsl(var(--warm-gold) / 0.1), transparent 24%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--cream) / 0.78) 100%);
+  }
 }
 
 /* Default pink palette navbar */
@@ -478,4 +485,20 @@
     hsl(252 28% 10% / 0.58),
     hsl(230 24% 16% / 0.24)
   );
+}
+
+.theme-golden .gallery-theme-bg {
+  background:
+    radial-gradient(circle at 14% 16%, hsl(38 92% 64% / 0.16), transparent 25%),
+    radial-gradient(circle at 84% 18%, hsl(24 88% 70% / 0.16), transparent 26%),
+    radial-gradient(circle at 78% 78%, hsl(42 86% 58% / 0.12), transparent 24%),
+    linear-gradient(180deg, hsl(38 72% 95%) 0%, hsl(34 72% 89%) 100%);
+}
+
+.theme-night .gallery-theme-bg {
+  background:
+    radial-gradient(circle at 18% 14%, hsl(320 62% 58% / 0.12), transparent 22%),
+    radial-gradient(circle at 82% 18%, hsl(234 50% 46% / 0.14), transparent 24%),
+    radial-gradient(circle at 76% 80%, hsl(277 42% 44% / 0.12), transparent 24%),
+    linear-gradient(180deg, hsl(252 26% 12%) 0%, hsl(260 20% 10%) 100%);
 }
