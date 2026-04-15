@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEvent, useUpdateEvent } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
 import EventForm from "@/components/EventForm";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +9,7 @@ import { motion } from "framer-motion";
 export default function EditEventPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { activeCapsule } = useAuth();
   const { data: event, isLoading } = useEvent(id);
   const updateEvent = useUpdateEvent();
 
@@ -65,7 +67,7 @@ export default function EditEventPage() {
               {
                 onSuccess: () => {
                   toast.success("Memory updated ♡");
-                  navigate("/timeline");
+                  navigate(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/capsules");
                 },
                 onError: (err) => toast.error(err.message),
               }

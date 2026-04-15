@@ -3,9 +3,11 @@ import { useCreateEvent } from "@/hooks/useEvents";
 import EventForm from "@/components/EventForm";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function AddEventPage() {
   const navigate = useNavigate();
+  const { activeCapsule } = useAuth();
   const createEvent = useCreateEvent();
 
   return (
@@ -49,7 +51,7 @@ export default function AddEventPage() {
               {
                 onSuccess: () => {
                   toast.success("Memory saved ♡");
-                  navigate("/timeline");
+                  navigate(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/capsules");
                 },
                 onError: (err) => toast.error(err.message),
               }

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, Plus, Clock, LayoutGrid, Home, Settings } from "lucide-react";
+import { Heart, Plus, Clock, LayoutGrid, Home, Settings, Layers3 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import MoodSelector from "@/components/MoodSelector";
@@ -10,10 +10,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
 
 const links = [
-  { to: "/", label: "Home", icon: Home },
-  { to: "/timeline", label: "Timeline", icon: Clock },
-  { to: "/gallery", label: "Gallery", icon: LayoutGrid },
-  { to: "/add", label: "Add Memory", icon: Plus },
+  { route: "home", label: "Home", icon: Home },
+  { route: "timeline", label: "Timeline", icon: Clock },
+  { route: "gallery", label: "Gallery", icon: LayoutGrid },
+  { route: "add", label: "Add Memory", icon: Plus },
 ];
 
 function readColorMap(value: unknown) {
@@ -25,10 +25,10 @@ function readColorMap(value: unknown) {
 }
 
 function routeToPage(pathname: string): EditablePage {
-  if (pathname.startsWith("/timeline")) return "timeline";
-  if (pathname.startsWith("/gallery")) return "gallery";
-  if (pathname.startsWith("/add") || pathname.startsWith("/edit")) return "add";
-  if (pathname.startsWith("/settings")) return "settings";
+  if (pathname.includes("/timeline")) return "timeline";
+  if (pathname.includes("/gallery")) return "gallery";
+  if (pathname.includes("/add") || pathname.includes("/edit/")) return "add";
+  if (pathname.includes("/settings")) return "settings";
   return "home";
 }
 
@@ -36,6 +36,7 @@ export default function Navbar() {
   const { activeCapsule } = useAuth();
   const { mood } = useMood();
   const { pathname } = useLocation();
+  const capsuleBase = activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/capsules";
   const page = routeToPage(pathname);
   const pageNavbarColors = readColorMap(activeCapsule?.custom_page_navbar_colors);
   const pageNavbarColor =
@@ -57,7 +58,7 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 navbar-themed border-b" style={navStyle}>
       <div className="container mx-auto flex items-center justify-between h-14 px-4">
-        <Link to="/" className="flex items-center gap-2 group">
+        <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/capsules"} className="flex items-center gap-2 group">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
             <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))" }} />
           </motion.div>
@@ -68,8 +69,16 @@ export default function Navbar() {
         </Link>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5">
-            {links.map(({ to, label, icon: Icon }) => (
-              <NavItem key={to} to={to} label={label} Icon={Icon} pathname={pathname} navbarTextColor={pageNavbarTextColor} />
+            {links.map(({ route, label, icon: Icon }) => (
+              <NavItem
+                key={route}
+                to={`${capsuleBase}/${route}`}
+                route={route}
+                label={label}
+                Icon={Icon}
+                pathname={pathname}
+                navbarTextColor={pageNavbarTextColor}
+              />
             ))}
           </div>
           {activeCapsule && (
@@ -86,6 +95,14 @@ export default function Navbar() {
             </div>
           )}
           <MoodSelector textColor={pageNavbarTextColor} />
+          <Link
+            to="/app/capsules"
+            className="hidden md:flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/6 transition-colors"
+            style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
+          >
+            <Layers3 className="w-4 h-4" />
+            My Capsules
+          </Link>
           <SettingsPill pathname={pathname} navbarTextColor={pageNavbarTextColor} />
         </div>
       </div>
@@ -94,13 +111,13 @@ export default function Navbar() {
 }
 
 function SettingsPill({ pathname, navbarTextColor }: { pathname: string; navbarTextColor: string | null }) {
-  const isActive = pathname === "/settings";
+  const isActive = pathname.endsWith("/settings");
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Link
-          to="/settings"
+          to={pathname.includes("/capsule/") ? pathname.replace(/\/(home|timeline|gallery|add|edit\/[^/]+|customize|settings)$/, "/settings") : "/app/settings"}
           className={cn(
             "group relative flex items-center overflow-hidden rounded-full transition-all duration-300",
             isActive
@@ -129,18 +146,23 @@ function SettingsPill({ pathname, navbarTextColor }: { pathname: string; navbarT
 
 function NavItem({
   to,
+  route,
   label,
   Icon,
   pathname,
   navbarTextColor,
 }: {
   to: string;
+  route: string;
   label: string;
   Icon: React.ComponentType<{ className?: string }>;
   pathname: string;
   navbarTextColor: string | null;
 }) {
-  const isActive = pathname === to;
+  const isActive =
+    route === "home"
+      ? pathname.endsWith("/home")
+      : pathname.includes(`/${route}`);
 
   return (
     <Link

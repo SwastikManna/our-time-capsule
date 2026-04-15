@@ -73,7 +73,7 @@ export default function TimelinePage() {
       <div className="text-center py-20 space-y-4">
         <Heart className="w-12 h-12 text-muted-foreground mx-auto" />
         <p className="text-muted-foreground">No memories yet. Create your first one!</p>
-        <Button asChild variant="romantic"><Link to="/add">Add Memory</Link></Button>
+        <Button asChild variant="romantic"><Link to={activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/capsules"}>Add Memory</Link></Button>
       </div>
     );
   }
@@ -326,7 +326,7 @@ export default function TimelinePage() {
                     size="sm"
                     className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/12 border border-primary-foreground/10"
                   >
-                    <Link to={`/edit/${activeEvent.id}`}>
+                    <Link to={activeCapsule ? `/capsule/${activeCapsule.id}/edit/${activeEvent.id}` : "/app/capsules"}>
                       <Edit2 className="w-4 h-4 mr-1.5" /> Edit
                     </Link>
                   </Button>

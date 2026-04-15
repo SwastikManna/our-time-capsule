@@ -90,6 +90,8 @@ export type Database = {
           custom_page_backgrounds: Json | null
           custom_page_background_image_paths: Json | null
           custom_page_background_images: Json | null
+          custom_page_surface_colors: Json | null
+          custom_page_surface_opacities: Json | null
           custom_page_navbar_text_colors: Json | null
           custom_page_navbar_colors: Json | null
           custom_page_text_colors: Json | null
@@ -121,6 +123,8 @@ export type Database = {
           custom_page_backgrounds?: Json | null
           custom_page_background_image_paths?: Json | null
           custom_page_background_images?: Json | null
+          custom_page_surface_colors?: Json | null
+          custom_page_surface_opacities?: Json | null
           custom_page_navbar_text_colors?: Json | null
           custom_page_navbar_colors?: Json | null
           custom_page_text_colors?: Json | null
@@ -152,6 +156,8 @@ export type Database = {
           custom_page_backgrounds?: Json | null
           custom_page_background_image_paths?: Json | null
           custom_page_background_images?: Json | null
+          custom_page_surface_colors?: Json | null
+          custom_page_surface_opacities?: Json | null
           custom_page_navbar_text_colors?: Json | null
           custom_page_navbar_colors?: Json | null
           custom_page_text_colors?: Json | null
@@ -250,24 +256,42 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
+          bio: string | null
           created_at: string
+          date_of_birth: string | null
           display_name: string | null
           email: string
+          full_name: string | null
           id: string
+          phone: string | null
+          username: string | null
           updated_at: string
         }
         Insert: {
+          avatar_url?: string | null
+          bio?: string | null
           created_at?: string
+          date_of_birth?: string | null
           display_name?: string | null
           email: string
+          full_name?: string | null
           id: string
+          phone?: string | null
+          username?: string | null
           updated_at?: string
         }
         Update: {
+          avatar_url?: string | null
+          bio?: string | null
           created_at?: string
+          date_of_birth?: string | null
           display_name?: string | null
           email?: string
+          full_name?: string | null
           id?: string
+          phone?: string | null
+          username?: string | null
           updated_at?: string
         }
         Relationships: []

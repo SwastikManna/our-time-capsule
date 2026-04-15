@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -31,6 +31,8 @@ type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
 type PageColorMap = Record<EditablePage, string>;
 type PageImageMap = Record<EditablePage, string>;
 type PageOpacityMap = Record<EditablePage, number>;
+type PageSurfaceMap = Record<EditablePage, string>;
+type PageSurfaceOpacityMap = Record<EditablePage, number>;
 
 type SavedThemeSet = {
   name: string;
@@ -41,8 +43,11 @@ type SavedThemeSet = {
   pageBackgrounds: PageColorMap;
   pageTextColors: PageColorMap;
   pageBackgroundImages: PageImageMap;
+  pageBackgroundImagePaths?: PageImageMap;
   backgroundOpacity?: number;
   pageBackgroundOpacities: PageOpacityMap;
+  pageSurfaceColors?: PageSurfaceMap;
+  pageSurfaceOpacities?: PageSurfaceOpacityMap;
   heroTitleColor: string;
   heroBrightness: number;
   heroImageOpacity: number;
@@ -121,6 +126,30 @@ function isPageColorMap(value: unknown): value is PageColorMap {
   );
 }
 
+function createEmptyPageImageMap(): PageImageMap {
+  return { home: "", timeline: "", gallery: "", add: "", settings: "" };
+}
+
+function createUniformPageColorMap(value: string): PageColorMap {
+  return { home: value, timeline: value, gallery: value, add: value, settings: value };
+}
+
+function createUniformPageOpacityMap(value: number): PageOpacityMap {
+  return { home: value, timeline: value, gallery: value, add: value, settings: value };
+}
+
+function clonePageColorMap(map: PageColorMap): PageColorMap {
+  return { ...map };
+}
+
+function clonePageImageMap(map: PageImageMap): PageImageMap {
+  return { ...map };
+}
+
+function clonePageOpacityMap(map: PageOpacityMap): PageOpacityMap {
+  return { ...map };
+}
+
 function readLoosePageMap(value: unknown): Partial<PageImageMap> {
   if (!value || typeof value !== "object") return {};
   const obj = value as Record<string, unknown>;
@@ -156,6 +185,9 @@ function readThemeSets(value: unknown): SavedThemeSet[] {
       isPageColorMap(row.pageBackgrounds) &&
       isPageColorMap(row.pageTextColors) &&
       isPageColorMap(row.pageBackgroundImages) &&
+      (row.pageSurfaceColors === undefined || isPageColorMap(row.pageSurfaceColors)) &&
+      (row.pageSurfaceOpacities === undefined || isPageOpacityMap(row.pageSurfaceOpacities)) &&
+      (row.pageBackgroundImagePaths === undefined || isPageColorMap(row.pageBackgroundImagePaths)) &&
       (row.pageNavbarColors === undefined || isPageColorMap(row.pageNavbarColors)) &&
       (row.pageNavbarTextColors === undefined || isPageColorMap(row.pageNavbarTextColors)) &&
       (row.pageBackgroundOpacities === undefined || isPageOpacityMap(row.pageBackgroundOpacities))
@@ -183,83 +215,55 @@ export default function CustomizePage() {
       : mood;
   const themeDefaults = getThemeDefaults(baselineMood, activeCapsule.type);
   const defaultHeroImage = activeCapsule.type === "group" ? groupHeroBg : heroBg;
-  const fallbackBg = activeCapsule.custom_background_color ?? themeDefaults.background;
-  const fallbackText = activeCapsule.custom_text_color ?? themeDefaults.text;
-  const fallbackNavbar = activeCapsule.custom_navbar_color ?? themeDefaults.navbar;
-  const fallbackNavbarText = activeCapsule.custom_navbar_text_color ?? themeDefaults.navbarText;
-  const fallbackOpacity = activeCapsule.custom_background_opacity ?? 0.68;
-  const looseImageUrls = readLoosePageMap(activeCapsule.custom_page_background_images);
-  const looseImagePaths = readLoosePageMap(activeCapsule.custom_page_background_image_paths);
+  const isEditingSavedCustom = mood === "custom";
+  const fallbackBg = isEditingSavedCustom
+    ? activeCapsule.custom_background_color ?? themeDefaults.background
+    : themeDefaults.background;
+  const fallbackText = isEditingSavedCustom
+    ? activeCapsule.custom_text_color ?? themeDefaults.text
+    : themeDefaults.text;
+  const fallbackNavbar = isEditingSavedCustom
+    ? activeCapsule.custom_navbar_color ?? themeDefaults.navbar
+    : themeDefaults.navbar;
+  const fallbackNavbarText = isEditingSavedCustom
+    ? activeCapsule.custom_navbar_text_color ?? themeDefaults.navbarText
+    : themeDefaults.navbarText;
+  const fallbackOpacity = isEditingSavedCustom
+    ? activeCapsule.custom_background_opacity ?? 0.68
+    : 0.68;
+  const looseImageUrls = isEditingSavedCustom
+    ? readLoosePageMap(activeCapsule.custom_page_background_images)
+    : {};
+  const looseImagePaths = isEditingSavedCustom
+    ? readLoosePageMap(activeCapsule.custom_page_background_image_paths)
+    : {};
 
   const [selectedPage, setSelectedPage] = useState<EditablePage>("home");
-  const [pageNavbarColors, setPageNavbarColors] = useState<PageColorMap>({
-    home: isPageColorMap(activeCapsule.custom_page_navbar_colors)
-      ? activeCapsule.custom_page_navbar_colors.home
-      : fallbackNavbar,
-    timeline: isPageColorMap(activeCapsule.custom_page_navbar_colors)
-      ? activeCapsule.custom_page_navbar_colors.timeline
-      : fallbackNavbar,
-    gallery: isPageColorMap(activeCapsule.custom_page_navbar_colors)
-      ? activeCapsule.custom_page_navbar_colors.gallery
-      : fallbackNavbar,
-    add: isPageColorMap(activeCapsule.custom_page_navbar_colors)
-      ? activeCapsule.custom_page_navbar_colors.add
-      : fallbackNavbar,
-    settings: isPageColorMap(activeCapsule.custom_page_navbar_colors)
-      ? activeCapsule.custom_page_navbar_colors.settings
-      : fallbackNavbar,
-  });
-  const [pageNavbarTextColors, setPageNavbarTextColors] = useState<PageColorMap>({
-    home: isPageColorMap(activeCapsule.custom_page_navbar_text_colors)
-      ? activeCapsule.custom_page_navbar_text_colors.home
-      : fallbackNavbarText,
-    timeline: isPageColorMap(activeCapsule.custom_page_navbar_text_colors)
-      ? activeCapsule.custom_page_navbar_text_colors.timeline
-      : fallbackNavbarText,
-    gallery: isPageColorMap(activeCapsule.custom_page_navbar_text_colors)
-      ? activeCapsule.custom_page_navbar_text_colors.gallery
-      : fallbackNavbarText,
-    add: isPageColorMap(activeCapsule.custom_page_navbar_text_colors)
-      ? activeCapsule.custom_page_navbar_text_colors.add
-      : fallbackNavbarText,
-    settings: isPageColorMap(activeCapsule.custom_page_navbar_text_colors)
-      ? activeCapsule.custom_page_navbar_text_colors.settings
-      : fallbackNavbarText,
-  });
-  const [pageBackgrounds, setPageBackgrounds] = useState<PageColorMap>({
-    home: isPageColorMap(activeCapsule.custom_page_backgrounds)
-      ? activeCapsule.custom_page_backgrounds.home
-      : fallbackBg,
-    timeline: isPageColorMap(activeCapsule.custom_page_backgrounds)
-      ? activeCapsule.custom_page_backgrounds.timeline
-      : fallbackBg,
-    gallery: isPageColorMap(activeCapsule.custom_page_backgrounds)
-      ? activeCapsule.custom_page_backgrounds.gallery
-      : fallbackBg,
-    add: isPageColorMap(activeCapsule.custom_page_backgrounds)
-      ? activeCapsule.custom_page_backgrounds.add
-      : fallbackBg,
-    settings: isPageColorMap(activeCapsule.custom_page_backgrounds)
-      ? activeCapsule.custom_page_backgrounds.settings
-      : fallbackBg,
-  });
-  const [pageTextColors, setPageTextColors] = useState<PageColorMap>({
-    home: isPageColorMap(activeCapsule.custom_page_text_colors)
-      ? activeCapsule.custom_page_text_colors.home
-      : fallbackText,
-    timeline: isPageColorMap(activeCapsule.custom_page_text_colors)
-      ? activeCapsule.custom_page_text_colors.timeline
-      : fallbackText,
-    gallery: isPageColorMap(activeCapsule.custom_page_text_colors)
-      ? activeCapsule.custom_page_text_colors.gallery
-      : fallbackText,
-    add: isPageColorMap(activeCapsule.custom_page_text_colors)
-      ? activeCapsule.custom_page_text_colors.add
-      : fallbackText,
-    settings: isPageColorMap(activeCapsule.custom_page_text_colors)
-      ? activeCapsule.custom_page_text_colors.settings
-      : fallbackText,
-  });
+  const [pageNavbarColors, setPageNavbarColors] = useState<PageColorMap>(
+    isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_navbar_colors)
+      ? activeCapsule.custom_page_navbar_colors
+      : createUniformPageColorMap(fallbackNavbar)
+  );
+  const [pageNavbarTextColors, setPageNavbarTextColors] = useState<PageColorMap>(
+    isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_navbar_text_colors)
+      ? activeCapsule.custom_page_navbar_text_colors
+      : createUniformPageColorMap(fallbackNavbarText)
+  );
+  const [pageBackgrounds, setPageBackgrounds] = useState<PageColorMap>(
+    isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_backgrounds)
+      ? activeCapsule.custom_page_backgrounds
+      : createUniformPageColorMap(fallbackBg)
+  );
+  const [pageSurfaceColors, setPageSurfaceColors] = useState<PageSurfaceMap>(
+    isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_surface_colors)
+      ? activeCapsule.custom_page_surface_colors
+      : createUniformPageColorMap(fallbackBg)
+  );
+  const [pageTextColors, setPageTextColors] = useState<PageColorMap>(
+    isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_text_colors)
+      ? activeCapsule.custom_page_text_colors
+      : createUniformPageColorMap(fallbackText)
+  );
   const [pageImageUrls, setPageImageUrls] = useState<PageImageMap>({
     home: looseImageUrls.home ?? "",
     timeline: looseImageUrls.timeline ?? "",
@@ -275,37 +279,30 @@ export default function CustomizePage() {
     settings: looseImagePaths.settings ?? "",
   });
   const [pageImageFiles, setPageImageFiles] = useState<Partial<Record<EditablePage, File>>>({});
-  const [pageBackgroundOpacities, setPageBackgroundOpacities] = useState<PageOpacityMap>({
-    home: isPageOpacityMap(activeCapsule.custom_page_background_opacities)
-      ? activeCapsule.custom_page_background_opacities.home
-      : fallbackOpacity,
-    timeline: isPageOpacityMap(activeCapsule.custom_page_background_opacities)
-      ? activeCapsule.custom_page_background_opacities.timeline
-      : fallbackOpacity,
-    gallery: isPageOpacityMap(activeCapsule.custom_page_background_opacities)
-      ? activeCapsule.custom_page_background_opacities.gallery
-      : fallbackOpacity,
-    add: isPageOpacityMap(activeCapsule.custom_page_background_opacities)
-      ? activeCapsule.custom_page_background_opacities.add
-      : fallbackOpacity,
-    settings: isPageOpacityMap(activeCapsule.custom_page_background_opacities)
-      ? activeCapsule.custom_page_background_opacities.settings
-      : fallbackOpacity,
-  });
+  const [pageBackgroundOpacities, setPageBackgroundOpacities] = useState<PageOpacityMap>(
+    isEditingSavedCustom && isPageOpacityMap(activeCapsule.custom_page_background_opacities)
+      ? activeCapsule.custom_page_background_opacities
+      : createUniformPageOpacityMap(fallbackOpacity)
+  );
+  const [pageSurfaceOpacities, setPageSurfaceOpacities] = useState<PageSurfaceOpacityMap>(
+    isEditingSavedCustom && isPageOpacityMap(activeCapsule.custom_page_surface_opacities)
+      ? activeCapsule.custom_page_surface_opacities
+      : createUniformPageOpacityMap(0.55)
+  );
   const [heroTitleColor, setHeroTitleColor] = useState(
-    activeCapsule.custom_hero_title_color ?? themeDefaults.heroTitle
+    isEditingSavedCustom ? activeCapsule.custom_hero_title_color ?? themeDefaults.heroTitle : themeDefaults.heroTitle
   );
   const [heroBrightness, setHeroBrightness] = useState(
-    activeCapsule.custom_hero_brightness ?? 1
+    isEditingSavedCustom ? activeCapsule.custom_hero_brightness ?? 1 : 1
   );
   const [heroImageOpacity, setHeroImageOpacity] = useState(
-    activeCapsule.custom_hero_overlay_opacity ?? 0.62
+    isEditingSavedCustom ? activeCapsule.custom_hero_overlay_opacity ?? 0.62 : 0.62
   );
   const [heroMistOpacity, setHeroMistOpacity] = useState(
-    activeCapsule.custom_hero_mist_opacity ?? themeDefaults.heroMist
+    isEditingSavedCustom ? activeCapsule.custom_hero_mist_opacity ?? themeDefaults.heroMist : themeDefaults.heroMist
   );
   const [highlightColor, setHighlightColor] = useState(
-    activeCapsule.custom_highlight_color ?? themeDefaults.highlight
+    isEditingSavedCustom ? activeCapsule.custom_highlight_color ?? themeDefaults.highlight : themeDefaults.highlight
   );
   const [isSaving, setIsSaving] = useState(false);
   const [themeName, setThemeName] = useState("");
@@ -315,6 +312,7 @@ export default function CustomizePage() {
   const [selectedThemeName, setSelectedThemeName] = useState(
     activeCapsule.active_custom_theme_name ?? "__none__"
   );
+  const hasSyncedSelectedThemeOnLoad = useRef(false);
 
   const pageFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -326,20 +324,43 @@ export default function CustomizePage() {
       ),
     [fallbackOpacity, pageBackgroundOpacities, pageBackgrounds, selectedPage]
   );
+  const chromeNavbarColor = fallbackNavbar;
+  const chromeNavbarTextColor = fallbackNavbarText;
+  const chromeBackgroundColor = fallbackBg;
+  const chromeBackgroundOpacity = fallbackOpacity;
+  const studioTint = useMemo(
+    () => hexToRgba(chromeBackgroundColor, Math.min(Math.max(chromeBackgroundOpacity * 0.42, 0.2), 0.46)),
+    [chromeBackgroundColor, chromeBackgroundOpacity]
+  );
+  const studioCardTint = useMemo(
+    () => hexToRgba(chromeBackgroundColor, Math.min(Math.max(chromeBackgroundOpacity * 0.54, 0.28), 0.58)),
+    [chromeBackgroundColor, chromeBackgroundOpacity]
+  );
   const uiPanelTint = useMemo(
-    () => hexToRgba(pageBackgrounds[selectedPage], 0.24),
-    [pageBackgrounds, selectedPage]
+    () => studioTint,
+    [studioTint]
   );
   const uiCardTint = useMemo(
-    () => hexToRgba(pageBackgrounds[selectedPage], 0.34),
-    [pageBackgrounds, selectedPage]
+    () => studioCardTint,
+    [studioCardTint]
+  );
+  const previewPanelTint = useMemo(
+    () =>
+      hexToRgba(
+        pageSurfaceColors[selectedPage],
+        Math.min(Math.max(pageSurfaceOpacities[selectedPage] ?? 0.55, 0.08), 1)
+      ),
+    [pageSurfaceColors, pageSurfaceOpacities, selectedPage]
   );
   const isUiDark = useMemo(
-    () => getHexLuminance(pageBackgrounds[selectedPage]) < 0.45,
-    [pageBackgrounds, selectedPage]
+    () => getHexLuminance(chromeBackgroundColor) < 0.45,
+    [chromeBackgroundColor]
   );
   const uiTextPrimary = isUiDark ? "rgba(255, 244, 248, 0.96)" : "rgba(44, 20, 31, 0.96)";
   const uiTextMuted = isUiDark ? "rgba(255, 226, 236, 0.82)" : "rgba(74, 40, 56, 0.82)";
+  const uiControlBg = isUiDark ? "rgba(40, 18, 28, 0.88)" : "rgba(255, 247, 251, 0.96)";
+  const uiControlBorder = isUiDark ? "rgba(255, 176, 204, 0.45)" : "rgba(140, 66, 96, 0.35)";
+  const uiControlText = isUiDark ? "rgba(255, 244, 248, 0.98)" : "rgba(43, 23, 32, 0.98)";
 
   const heroOverlay = useMemo(
     () =>
@@ -366,6 +387,80 @@ export default function CustomizePage() {
     });
   };
 
+  const createCurrentThemeSnapshot = (name: string): SavedThemeSet => ({
+    name,
+    createdAt: new Date().toISOString(),
+    navbarColor: pageNavbarColors.home,
+    pageNavbarColors: clonePageColorMap(pageNavbarColors),
+    pageNavbarTextColors: clonePageColorMap(pageNavbarTextColors),
+    pageBackgrounds: clonePageColorMap(pageBackgrounds),
+    pageSurfaceColors: clonePageColorMap(pageSurfaceColors),
+    pageTextColors: clonePageColorMap(pageTextColors),
+    pageBackgroundImages: clonePageImageMap(pageImageUrls),
+    pageBackgroundImagePaths: clonePageImageMap(pageImagePaths),
+    backgroundOpacity: pageBackgroundOpacities.home,
+    pageBackgroundOpacities: clonePageOpacityMap(pageBackgroundOpacities),
+    pageSurfaceOpacities: clonePageOpacityMap(pageSurfaceOpacities),
+    heroTitleColor,
+    heroBrightness,
+    heroImageOpacity,
+    heroMistOpacity,
+    highlightColor,
+  });
+
+  const normalizeThemeSet = (theme: SavedThemeSet): SavedThemeSet => ({
+    ...theme,
+    pageNavbarColors: isPageColorMap(theme.pageNavbarColors)
+      ? clonePageColorMap(theme.pageNavbarColors)
+      : createUniformPageColorMap(theme.navbarColor ?? fallbackNavbar),
+    pageNavbarTextColors: isPageColorMap(theme.pageNavbarTextColors)
+      ? clonePageColorMap(theme.pageNavbarTextColors)
+      : createUniformPageColorMap(fallbackNavbarText),
+    pageBackgrounds: isPageColorMap(theme.pageBackgrounds)
+      ? clonePageColorMap(theme.pageBackgrounds)
+      : createUniformPageColorMap(fallbackBg),
+    pageSurfaceColors: isPageColorMap(theme.pageSurfaceColors)
+      ? clonePageColorMap(theme.pageSurfaceColors)
+      : createUniformPageColorMap(fallbackBg),
+    pageTextColors: isPageColorMap(theme.pageTextColors)
+      ? clonePageColorMap(theme.pageTextColors)
+      : createUniformPageColorMap(fallbackText),
+    pageBackgroundImages: isPageColorMap(theme.pageBackgroundImages)
+      ? clonePageImageMap(theme.pageBackgroundImages)
+      : createEmptyPageImageMap(),
+    pageBackgroundImagePaths: isPageColorMap(theme.pageBackgroundImagePaths)
+      ? clonePageImageMap(theme.pageBackgroundImagePaths)
+      : createEmptyPageImageMap(),
+    pageBackgroundOpacities: isPageOpacityMap(theme.pageBackgroundOpacities)
+      ? clonePageOpacityMap(theme.pageBackgroundOpacities)
+      : createUniformPageOpacityMap(theme.backgroundOpacity ?? fallbackOpacity),
+    pageSurfaceOpacities: isPageOpacityMap(theme.pageSurfaceOpacities)
+      ? clonePageOpacityMap(theme.pageSurfaceOpacities)
+      : createUniformPageOpacityMap(0.55),
+    heroMistOpacity: theme.heroMistOpacity ?? themeDefaults.heroMist,
+    highlightColor: theme.highlightColor ?? themeDefaults.highlight,
+  });
+
+  const applyNormalizedThemeToState = (normalized: SavedThemeSet, showToast: boolean) => {
+    setPageNavbarColors(clonePageColorMap(normalized.pageNavbarColors));
+    setPageNavbarTextColors(clonePageColorMap(normalized.pageNavbarTextColors ?? createUniformPageColorMap(fallbackNavbarText)));
+    setPageBackgrounds(clonePageColorMap(normalized.pageBackgrounds));
+    setPageSurfaceColors(clonePageColorMap(normalized.pageSurfaceColors ?? createUniformPageColorMap(fallbackBg)));
+    setPageTextColors(clonePageColorMap(normalized.pageTextColors));
+    setPageImageUrls(clonePageImageMap(normalized.pageBackgroundImages));
+    setPageImagePaths(clonePageImageMap(normalized.pageBackgroundImagePaths ?? createEmptyPageImageMap()));
+    setPageImageFiles({});
+    setPageBackgroundOpacities(clonePageOpacityMap(normalized.pageBackgroundOpacities));
+    setPageSurfaceOpacities(clonePageOpacityMap(normalized.pageSurfaceOpacities ?? createUniformPageOpacityMap(0.55)));
+    setHeroTitleColor(normalized.heroTitleColor);
+    setHeroBrightness(normalized.heroBrightness);
+    setHeroImageOpacity(normalized.heroImageOpacity);
+    setHeroMistOpacity(normalized.heroMistOpacity ?? themeDefaults.heroMist);
+    setHighlightColor(normalized.highlightColor ?? themeDefaults.highlight);
+    setSelectedThemeName(normalized.name);
+    if (showToast) toast.success(`Applied "${normalized.name}" preview`);
+  };
+
   const applyThemeSet = (name: string) => {
     if (name === "__none__") {
       setSelectedThemeName("__none__");
@@ -373,111 +468,64 @@ export default function CustomizePage() {
     }
     const found = savedThemes.find((theme) => theme.name === name);
     if (!found) return;
-    const resolvedNavbarColors = found.pageNavbarColors ?? {
-      home: found.navbarColor ?? fallbackNavbar,
-      timeline: found.navbarColor ?? fallbackNavbar,
-      gallery: found.navbarColor ?? fallbackNavbar,
-      add: found.navbarColor ?? fallbackNavbar,
-      settings: found.navbarColor ?? fallbackNavbar,
-    };
-    const resolvedBackgroundOpacities = found.pageBackgroundOpacities ?? {
-      home: found.backgroundOpacity ?? fallbackOpacity,
-      timeline: found.backgroundOpacity ?? fallbackOpacity,
-      gallery: found.backgroundOpacity ?? fallbackOpacity,
-      add: found.backgroundOpacity ?? fallbackOpacity,
-      settings: found.backgroundOpacity ?? fallbackOpacity,
-    };
-    const resolvedNavbarTextColors = found.pageNavbarTextColors ?? {
-      home: fallbackNavbarText,
-      timeline: fallbackNavbarText,
-      gallery: fallbackNavbarText,
-      add: fallbackNavbarText,
-      settings: fallbackNavbarText,
-    };
-
-    setPageNavbarColors(resolvedNavbarColors);
-    setPageNavbarTextColors(resolvedNavbarTextColors);
-    setPageBackgrounds(found.pageBackgrounds);
-    setPageTextColors(found.pageTextColors);
-    setPageImageUrls(found.pageBackgroundImages);
-    setPageBackgroundOpacities(resolvedBackgroundOpacities);
-    setHeroTitleColor(found.heroTitleColor);
-    setHeroBrightness(found.heroBrightness);
-    setHeroImageOpacity(found.heroImageOpacity);
-    setHeroMistOpacity(found.heroMistOpacity ?? themeDefaults.heroMist);
-    setHighlightColor(found.highlightColor ?? themeDefaults.highlight);
-    setSelectedThemeName(found.name);
-    toast.success(`Applied "${found.name}" preview`);
+    const normalized = normalizeThemeSet(found);
+    applyNormalizedThemeToState(normalized, true);
   };
 
-  const saveThemeSet = () => {
+  useEffect(() => {
+    if (hasSyncedSelectedThemeOnLoad.current) return;
+    hasSyncedSelectedThemeOnLoad.current = true;
+
+    if (selectedThemeName === "__none__") return;
+    const found = savedThemes.find((theme) => theme.name === selectedThemeName);
+    if (!found) return;
+    const normalized = normalizeThemeSet(found);
+    applyNormalizedThemeToState(normalized, false);
+  }, [selectedThemeName, savedThemes]);
+
+  const saveThemeSet = async () => {
     const trimmed = themeName.trim();
     if (!trimmed) {
       toast.error("Add a theme name first");
       return;
     }
-    const nextTheme: SavedThemeSet = {
-      name: trimmed,
-      createdAt: new Date().toISOString(),
-      navbarColor: pageNavbarColors.home,
-      pageNavbarColors,
-      pageNavbarTextColors,
-      pageBackgrounds,
-      pageTextColors,
-      pageBackgroundImages: pageImageUrls,
-      backgroundOpacity: pageBackgroundOpacities.home,
-      pageBackgroundOpacities,
-      heroTitleColor,
-      heroBrightness,
-      heroImageOpacity,
-      heroMistOpacity,
-      highlightColor,
-    };
-    const filtered = savedThemes.filter((theme) => theme.name !== trimmed);
-    setSavedThemes([nextTheme, ...filtered].slice(0, 20));
-    setSelectedThemeName(trimmed);
-    setThemeName("");
-    toast.success(`Saved theme set "${trimmed}"`);
+    if (Object.keys(pageImageFiles).length > 0) {
+      toast.error("Apply image uploads first, then save a theme set.");
+      return;
+    }
+    const nextTheme = createCurrentThemeSnapshot(trimmed);
+    const filtered = savedThemes.filter((theme) => theme.name !== trimmed).map(normalizeThemeSet);
+    const nextThemes = [normalizeThemeSet(nextTheme), ...filtered].slice(0, 20);
+    try {
+      const { error } = await supabase
+        .from("capsules")
+        .update({
+          custom_themes: nextThemes,
+          active_custom_theme_name: trimmed,
+        })
+        .eq("id", activeCapsule.id);
+      if (error) throw error;
+      setSavedThemes(nextThemes);
+      setSelectedThemeName(trimmed);
+      setThemeName("");
+      await refreshCapsules();
+      toast.success(`Saved theme set "${trimmed}"`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not persist theme set");
+    }
   };
 
   const resetDefaults = () => {
-    setPageNavbarColors({
-      home: themeDefaults.navbar,
-      timeline: themeDefaults.navbar,
-      gallery: themeDefaults.navbar,
-      add: themeDefaults.navbar,
-      settings: themeDefaults.navbar,
-    });
-    setPageBackgrounds({
-      home: themeDefaults.background,
-      timeline: themeDefaults.background,
-      gallery: themeDefaults.background,
-      add: themeDefaults.background,
-      settings: themeDefaults.background,
-    });
-    setPageTextColors({
-      home: themeDefaults.text,
-      timeline: themeDefaults.text,
-      gallery: themeDefaults.text,
-      add: themeDefaults.text,
-      settings: themeDefaults.text,
-    });
-    setPageNavbarTextColors({
-      home: themeDefaults.navbarText,
-      timeline: themeDefaults.navbarText,
-      gallery: themeDefaults.navbarText,
-      add: themeDefaults.navbarText,
-      settings: themeDefaults.navbarText,
-    });
-    setPageImageUrls({ home: "", timeline: "", gallery: "", add: "", settings: "" });
+    setPageNavbarColors(createUniformPageColorMap(themeDefaults.navbar));
+    setPageBackgrounds(createUniformPageColorMap(themeDefaults.background));
+    setPageSurfaceColors(createUniformPageColorMap(themeDefaults.background));
+    setPageTextColors(createUniformPageColorMap(themeDefaults.text));
+    setPageNavbarTextColors(createUniformPageColorMap(themeDefaults.navbarText));
+    setPageImageUrls(createEmptyPageImageMap());
+    setPageImagePaths(createEmptyPageImageMap());
     setPageImageFiles({});
-    setPageBackgroundOpacities({
-      home: 0.68,
-      timeline: 0.68,
-      gallery: 0.68,
-      add: 0.68,
-      settings: 0.68,
-    });
+    setPageBackgroundOpacities(createUniformPageOpacityMap(0.68));
+    setPageSurfaceOpacities(createUniformPageOpacityMap(0.55));
     setHeroTitleColor(themeDefaults.heroTitle);
     setHeroBrightness(1);
     setHeroImageOpacity(0.62);
@@ -502,14 +550,16 @@ export default function CustomizePage() {
         custom_hero_overlay_opacity: Math.min(Math.max(heroImageOpacity, 0), 1),
         custom_hero_mist_opacity: Math.min(Math.max(heroMistOpacity, 0), 1),
         custom_highlight_color: highlightColor,
-        custom_page_navbar_colors: { ...pageNavbarColors },
-        custom_page_navbar_text_colors: { ...pageNavbarTextColors },
-        custom_page_backgrounds: { ...pageBackgrounds },
-        custom_page_background_opacities: { ...pageBackgroundOpacities },
-        custom_page_text_colors: { ...pageTextColors },
-        custom_page_background_images: { ...pageImageUrls },
-        custom_page_background_image_paths: { ...pageImagePaths },
-        custom_themes: savedThemes,
+        custom_page_navbar_colors: clonePageColorMap(pageNavbarColors),
+        custom_page_navbar_text_colors: clonePageColorMap(pageNavbarTextColors),
+        custom_page_backgrounds: clonePageColorMap(pageBackgrounds),
+        custom_page_background_opacities: clonePageOpacityMap(pageBackgroundOpacities),
+        custom_page_surface_colors: clonePageColorMap(pageSurfaceColors),
+        custom_page_surface_opacities: clonePageOpacityMap(pageSurfaceOpacities),
+        custom_page_text_colors: clonePageColorMap(pageTextColors),
+        custom_page_background_images: clonePageImageMap(pageImageUrls),
+        custom_page_background_image_paths: clonePageImageMap(pageImagePaths),
+        custom_themes: savedThemes.map(normalizeThemeSet),
         active_custom_theme_name: selectedThemeName === "__none__" ? null : selectedThemeName,
         hero_image_path: activeCapsule.hero_image_path,
         hero_image_url: activeCapsule.hero_image_url,
@@ -539,12 +589,32 @@ export default function CustomizePage() {
         }
       }
 
+      const snapshotForSelectedTheme: SavedThemeSet = normalizeThemeSet({
+        ...createCurrentThemeSnapshot(selectedThemeName === "__none__" ? "" : selectedThemeName),
+        pageBackgroundImages: clonePageImageMap(patch.custom_page_background_images),
+        pageBackgroundImagePaths: clonePageImageMap(patch.custom_page_background_image_paths),
+      });
+      const normalizedThemes =
+        selectedThemeName === "__none__"
+          ? savedThemes.map(normalizeThemeSet)
+          : [
+              snapshotForSelectedTheme,
+              ...savedThemes
+                .filter((theme) => theme.name !== selectedThemeName)
+                .map(normalizeThemeSet),
+            ].slice(0, 20);
+      patch.custom_themes = normalizedThemes;
+
       const { error } = await supabase.from("capsules").update(patch).eq("id", activeCapsule.id);
       if (error) throw error;
+      setSavedThemes(normalizedThemes);
+      setPageImageUrls({ ...patch.custom_page_background_images });
+      setPageImagePaths({ ...patch.custom_page_background_image_paths });
+      setPageImageFiles({});
       await refreshCapsules();
       setMood("custom");
       toast.success("Customization saved across your capsule");
-      navigate("/");
+      navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/capsules");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save customization");
     } finally {
@@ -573,6 +643,8 @@ export default function CustomizePage() {
           custom_page_navbar_text_colors: null,
           custom_page_backgrounds: null,
           custom_page_background_opacities: null,
+          custom_page_surface_colors: null,
+          custom_page_surface_opacities: null,
           custom_page_text_colors: null,
           custom_page_background_images: null,
           custom_page_background_image_paths: null,
@@ -583,7 +655,7 @@ export default function CustomizePage() {
       if (error) throw error;
       await refreshCapsules();
       toast.success("Capsule styling reset to default");
-      navigate("/");
+      navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/capsules");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not reset capsule style");
     } finally {
@@ -592,11 +664,11 @@ export default function CustomizePage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-10 relative overflow-hidden floral-vignette page-theme-bg">
+    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-10 relative overflow-hidden floral-vignette page-theme-bg custom-page-customize">
       <div className="container mx-auto max-w-7xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-primary/80">Capsule Studio</p>
+            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: uiTextMuted }}>Capsule Studio</p>
             <h1 className="font-display text-4xl font-bold" style={{ color: uiTextPrimary }}>
               Page-by-Page Customization
             </h1>
@@ -617,7 +689,7 @@ export default function CustomizePage() {
             className="glass-card-strong rounded-3xl p-4 space-y-2 h-fit"
             style={{
               background: uiPanelTint,
-              borderColor: `${pageNavbarColors[selectedPage]}66`,
+              borderColor: `${chromeNavbarColor}66`,
               color: uiTextPrimary,
             }}
           >
@@ -635,12 +707,12 @@ export default function CustomizePage() {
                 style={
                   selectedPage === page.id
                     ? {
-                        background: hexToRgba(pageNavbarColors[selectedPage], 0.2),
-                        borderColor: `${pageNavbarColors[selectedPage]}88`,
+                        background: hexToRgba(chromeNavbarColor, 0.2),
+                        borderColor: `${chromeNavbarColor}88`,
                       }
                     : {
                         background: uiCardTint,
-                        borderColor: `${pageNavbarColors[selectedPage]}55`,
+                        borderColor: `${chromeNavbarColor}55`,
                       }
                 }
               >
@@ -654,14 +726,14 @@ export default function CustomizePage() {
             className="glass-card-strong rounded-3xl p-4"
             style={{
               background: uiPanelTint,
-              borderColor: `${pageNavbarColors[selectedPage]}66`,
+              borderColor: `${chromeNavbarColor}66`,
               color: uiTextPrimary,
             }}
           >
             <div className="rounded-2xl overflow-hidden border border-border/55">
               <div
                 className="h-12 px-4 flex items-center justify-between"
-                style={{ background: pageNavbarColors[selectedPage], color: pageNavbarTextColors[selectedPage] }}
+                style={{ background: chromeNavbarColor, color: chromeNavbarTextColor }}
               >
                 <div className="font-display text-lg">Our Time Capsule</div>
                 <div className="text-xs uppercase tracking-[0.18em] opacity-90">{selectedPage} live preview</div>
@@ -717,9 +789,13 @@ export default function CustomizePage() {
                     backgroundColor: pageBackgrounds[selectedPage],
                   }}
                 >
-                    <div
+                  <div
                       className="rounded-2xl border p-5"
-                      style={{ borderColor: `${pageNavbarColors[selectedPage]}88` }}
+                      style={{
+                        borderColor: `${pageNavbarColors[selectedPage]}88`,
+                        background: previewPanelTint,
+                        backdropFilter: "blur(10px)",
+                      }}
                     >
                     <p className="font-display text-4xl capitalize">{selectedPage}</p>
                     <p className="text-base mt-2">Focused preview for this page only.</p>
@@ -727,14 +803,22 @@ export default function CustomizePage() {
                   <div className="mt-4 grid sm:grid-cols-2 gap-3">
                     <div
                       className="rounded-xl border p-4"
-                      style={{ borderColor: `${pageNavbarColors[selectedPage]}66` }}
+                      style={{
+                        borderColor: `${pageNavbarColors[selectedPage]}66`,
+                        background: previewPanelTint,
+                        backdropFilter: "blur(8px)",
+                      }}
                     >
                       <Sparkles className="w-4 h-4 mb-2" />
                       Primary surface
                     </div>
                     <div
                       className="rounded-xl border p-4"
-                      style={{ borderColor: `${pageNavbarColors[selectedPage]}66` }}
+                      style={{
+                        borderColor: `${pageNavbarColors[selectedPage]}66`,
+                        background: previewPanelTint,
+                        backdropFilter: "blur(8px)",
+                      }}
                     >
                       <Palette className="w-4 h-4 mb-2" />
                       Secondary surface
@@ -747,26 +831,39 @@ export default function CustomizePage() {
 
           <section
             className="glass-card-strong rounded-3xl p-5 max-h-[calc(100vh-10rem)] flex flex-col"
-            style={{
+              style={{
               background: uiPanelTint,
-              borderColor: `${pageNavbarColors[selectedPage]}66`,
+              borderColor: `${chromeNavbarColor}66`,
               color: uiTextPrimary,
             }}
           >
             <div className="space-y-5 overflow-y-auto pr-1">
             <div
               className="space-y-3 rounded-2xl border p-4"
-              style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: uiCardTint }}
+              style={{ borderColor: `${chromeNavbarColor}66`, background: uiCardTint }}
             >
               <Label>Saved Custom Theme Sets</Label>
               <Select value={selectedThemeName} onValueChange={(value) => applyThemeSet(value)}>
-                <SelectTrigger className="rounded-xl">
+                <SelectTrigger
+                  className="rounded-xl"
+                  style={{
+                    backgroundColor: uiControlBg,
+                    borderColor: uiControlBorder,
+                    color: uiControlText,
+                  }}
+                >
                   <SelectValue placeholder="Pick a saved set" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">None</SelectItem>
+                <SelectContent
+                  style={{
+                    backgroundColor: uiControlBg,
+                    borderColor: uiControlBorder,
+                    color: uiControlText,
+                  }}
+                >
+                  <SelectItem value="__none__" style={{ color: uiControlText }}>None</SelectItem>
                   {savedThemes.map((theme) => (
-                    <SelectItem key={theme.name} value={theme.name}>
+                    <SelectItem key={theme.name} value={theme.name} style={{ color: uiControlText }}>
                       {theme.name}
                     </SelectItem>
                   ))}
@@ -778,9 +875,23 @@ export default function CustomizePage() {
                   onChange={(event) => setThemeName(event.target.value)}
                   placeholder="Name this customization set"
                   className="rounded-full"
-                  style={{ color: uiTextPrimary }}
+                  style={{
+                    color: uiControlText,
+                    backgroundColor: uiControlBg,
+                    borderColor: uiControlBorder,
+                  }}
                 />
-                <Button type="button" variant="outline" className="rounded-full" onClick={saveThemeSet}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={saveThemeSet}
+                  style={{
+                    color: uiControlText,
+                    backgroundColor: uiControlBg,
+                    borderColor: uiControlBorder,
+                  }}
+                >
                   <Save className="w-4 h-4" />
                   Save
                 </Button>
@@ -789,7 +900,7 @@ export default function CustomizePage() {
 
             <div
               className="space-y-4 rounded-2xl border p-4"
-              style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: uiCardTint }}
+              style={{ borderColor: `${chromeNavbarColor}66`, background: uiCardTint }}
             >
               <p className="text-[10px] uppercase tracking-[0.2em]" style={{ color: uiTextMuted }}>
                 Theme Core
@@ -865,6 +976,36 @@ export default function CustomizePage() {
               </div>
 
               <div className="space-y-2">
+                <Label>Box Surface Color</Label>
+                <Input
+                  type="color"
+                  value={pageSurfaceColors[selectedPage]}
+                  onChange={(e) =>
+                    setPageSurfaceColors((prev) => ({ ...prev, [selectedPage]: e.target.value }))
+                  }
+                  className="h-12 p-2 rounded-xl"
+                />
+              </div>
+
+              <div className="space-y-3">
+                <Label>
+                  Box Surface Opacity: {Math.round((pageSurfaceOpacities[selectedPage] ?? 0.55) * 100)}%
+                </Label>
+                <Slider
+                  min={0.08}
+                  max={1}
+                  step={0.01}
+                  value={[pageSurfaceOpacities[selectedPage] ?? 0.55]}
+                  onValueChange={(value) =>
+                    setPageSurfaceOpacities((prev) => ({
+                      ...prev,
+                      [selectedPage]: value[0] ?? 0.55,
+                    }))
+                  }
+                />
+              </div>
+
+              <div className="space-y-2">
                 <Label>Page Text Color</Label>
                 <Input
                   type="color"
@@ -892,6 +1033,11 @@ export default function CustomizePage() {
                     className="rounded-full flex-1"
                     onClick={() => pageFileInputRef.current?.click()}
                     disabled={!isCapsuleOwner}
+                    style={{
+                      color: uiControlText,
+                      backgroundColor: uiControlBg,
+                      borderColor: uiControlBorder,
+                    }}
                   >
                     <ImagePlus className="w-4 h-4" />
                     Set Page Image
@@ -902,6 +1048,11 @@ export default function CustomizePage() {
                     className="rounded-full"
                     onClick={clearSelectedPageImage}
                     disabled={!isCapsuleOwner}
+                    style={{
+                      color: uiControlText,
+                      backgroundColor: uiControlBg,
+                      borderColor: uiControlBorder,
+                    }}
                   >
                     Clear
                   </Button>
@@ -951,10 +1102,20 @@ export default function CustomizePage() {
 
             <div
               className="mt-4 pt-4 border-t sticky bottom-0"
-              style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: uiPanelTint }}
+              style={{ borderColor: `${chromeNavbarColor}66`, background: uiPanelTint }}
             >
               <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" className="rounded-full" onClick={resetDefaults}>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                onClick={resetDefaults}
+                style={{
+                  color: uiControlText,
+                  backgroundColor: uiControlBg,
+                  borderColor: uiControlBorder,
+                }}
+              >
                 <RefreshCcw className="w-4 h-4" />
                 Reset Preview Defaults
               </Button>

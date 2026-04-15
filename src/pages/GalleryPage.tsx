@@ -48,7 +48,7 @@ export default function GalleryPage() {
       <div className="text-center py-20 space-y-4">
         <Heart className="w-12 h-12 text-muted-foreground mx-auto" />
         <p className="text-muted-foreground">No memories yet.</p>
-        <Button asChild variant="romantic"><Link to="/add">Add Memory</Link></Button>
+        <Button asChild variant="romantic"><Link to={activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/capsules"}>Add Memory</Link></Button>
       </div>
     );
   }
@@ -150,7 +150,7 @@ export default function GalleryPage() {
                       )}
                       <div className="flex gap-1 pt-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button asChild variant="ghost" size="sm" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-                          <Link to={`/edit/${event.id}`}><Edit2 className="w-3 h-3" /></Link>
+                          <Link to={activeCapsule ? `/capsule/${activeCapsule.id}/edit/${event.id}` : "/app/capsules"}><Edit2 className="w-3 h-3" /></Link>
                         </Button>
                         <Button variant="ghost" size="sm" onClick={(e: React.MouseEvent) => handleDelete(event.id, e)} className="text-destructive hover:text-destructive">
                           <Trash2 className="w-3 h-3" />

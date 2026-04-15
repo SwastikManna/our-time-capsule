@@ -34,6 +34,12 @@ function getHomeBackgroundFromCapsule(raw: unknown): string | null {
   return typeof map.home === "string" && map.home.length > 0 ? map.home : null;
 }
 
+function getHomeTextColorFromCapsule(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object") return null;
+  const map = raw as Record<string, unknown>;
+  return typeof map.home === "string" && map.home.length > 0 ? map.home : null;
+}
+
 export default function Index() {
   const { data: events } = useEvents();
   const { activeCapsule } = useAuth();
@@ -44,6 +50,7 @@ export default function Index() {
   const isGroupCapsule = activeCapsule?.type === "group";
   const defaultHeroImage = isGroupCapsule ? groupHeroBg : heroBg;
   const homeCustomImage = getHomeBackgroundFromCapsule(activeCapsule?.custom_page_background_images);
+  const homeCustomTextColor = getHomeTextColorFromCapsule(activeCapsule?.custom_page_text_colors);
   const isCustomMood = mood === "custom";
   const heroImage = isCustomMood
     ? homeCustomImage || activeCapsule?.hero_image_url || defaultHeroImage
@@ -60,6 +67,9 @@ export default function Index() {
   const heroTitleColor = isCustomMood
     ? activeCapsule?.custom_hero_title_color ?? "hsl(var(--primary-foreground))"
     : "hsl(var(--primary-foreground))";
+  const heroSubtitleColor = isCustomMood
+    ? homeCustomTextColor ?? activeCapsule?.custom_text_color ?? "hsl(var(--primary-foreground))"
+    : "hsl(var(--primary-foreground))";
 
   const quoteSource = isGroupCapsule ? groupQuotes : coupleQuotes;
   const quote = useMemo(
@@ -74,13 +84,13 @@ export default function Index() {
     : "Your memories are safe here. Explore, add, and relive your beautiful moments together.";
   const HeroIcon = isGroupCapsule ? Users : Heart;
   const quoteStyle = {
-    color: heroTitleColor,
+    color: heroSubtitleColor,
     textShadow: "0 1px 8px rgba(255, 255, 255, 0.22)",
     background: "transparent",
     backdropFilter: "none",
   };
   const countStyle = {
-    color: heroTitleColor,
+    color: heroSubtitleColor,
     textShadow: "0 1px 8px rgba(255, 255, 255, 0.22)",
     background: "transparent",
     backdropFilter: "none",
@@ -226,21 +236,21 @@ export default function Index() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             {
-              to: "/add",
+              to: activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/capsules",
               icon: Plus,
               label: isGroupCapsule ? "Add Shared Memory" : "Add Memory",
               desc: isGroupCapsule ? "Capture a new chapter together" : "Capture a new moment",
               variant: "romantic" as const,
             },
             {
-              to: "/timeline",
+              to: activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/capsules",
               icon: Clock,
               label: isGroupCapsule ? "Shared Timeline" : "Timeline",
               desc: isGroupCapsule ? "See your group's story unfold" : "Journey through time",
               variant: "outline" as const,
             },
             {
-              to: "/gallery",
+              to: activeCapsule ? `/capsule/${activeCapsule.id}/gallery` : "/app/capsules",
               icon: LayoutGrid,
               label: isGroupCapsule ? "Shared Gallery" : "Gallery",
               desc: isGroupCapsule ? "Browse the capsule collection" : "Browse all memories",

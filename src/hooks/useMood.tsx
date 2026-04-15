@@ -139,6 +139,8 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     const pageBackgroundImages = readStringMap(activeCapsule?.custom_page_background_images);
     const pageNavbarColors = readColorMap(activeCapsule?.custom_page_navbar_colors);
     const pageBackgroundOpacities = readNumberMap(activeCapsule?.custom_page_background_opacities);
+    const pageSurfaceColors = readColorMap(activeCapsule?.custom_page_surface_colors);
+    const pageSurfaceOpacities = readNumberMap(activeCapsule?.custom_page_surface_opacities);
     const hasCustomTheme = mood === "custom" && Boolean(
       navbarColor ||
         backgroundColor ||
@@ -147,7 +149,9 @@ export function MoodProvider({ children }: { children: ReactNode }) {
         Object.keys(pageTextColors).length ||
         Object.keys(pageBackgroundImages).length ||
         Object.keys(pageNavbarColors).length ||
-        Object.keys(pageBackgroundOpacities).length
+        Object.keys(pageBackgroundOpacities).length ||
+        Object.keys(pageSurfaceColors).length ||
+        Object.keys(pageSurfaceOpacities).length
     );
 
     if (!hasCustomTheme) {
@@ -186,6 +190,21 @@ export function MoodProvider({ children }: { children: ReactNode }) {
       root.style.removeProperty("--capsule-page-timeline-tint");
       root.style.removeProperty("--capsule-page-add-tint");
       root.style.removeProperty("--capsule-page-settings-tint");
+      root.style.removeProperty("--capsule-page-home-surface");
+      root.style.removeProperty("--capsule-page-gallery-surface");
+      root.style.removeProperty("--capsule-page-timeline-surface");
+      root.style.removeProperty("--capsule-page-add-surface");
+      root.style.removeProperty("--capsule-page-settings-surface");
+      root.style.removeProperty("--capsule-page-home-surface-opacity");
+      root.style.removeProperty("--capsule-page-gallery-surface-opacity");
+      root.style.removeProperty("--capsule-page-timeline-surface-opacity");
+      root.style.removeProperty("--capsule-page-add-surface-opacity");
+      root.style.removeProperty("--capsule-page-settings-surface-opacity");
+      root.style.removeProperty("--capsule-page-home-surface-tint");
+      root.style.removeProperty("--capsule-page-gallery-surface-tint");
+      root.style.removeProperty("--capsule-page-timeline-surface-tint");
+      root.style.removeProperty("--capsule-page-add-surface-tint");
+      root.style.removeProperty("--capsule-page-settings-surface-tint");
       root.style.removeProperty("--capsule-highlight-color");
       root.style.removeProperty("--primary");
       root.style.removeProperty("--ring");
@@ -260,6 +279,36 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--capsule-page-add-tint", hexToRgba(pageBackgrounds.add ?? resolvedBackgroundColor, pageOpacityAdd));
     root.style.setProperty("--capsule-page-settings-tint", hexToRgba(pageBackgrounds.settings ?? resolvedBackgroundColor, pageOpacitySettings));
 
+    const surfaceHome = pageSurfaceColors.home ?? pageBackgrounds.home ?? resolvedBackgroundColor;
+    const surfaceGallery = pageSurfaceColors.gallery ?? pageBackgrounds.gallery ?? resolvedBackgroundColor;
+    const surfaceTimeline = pageSurfaceColors.timeline ?? pageBackgrounds.timeline ?? resolvedBackgroundColor;
+    const surfaceAdd = pageSurfaceColors.add ?? pageBackgrounds.add ?? resolvedBackgroundColor;
+    const surfaceSettings = pageSurfaceColors.settings ?? pageBackgrounds.settings ?? resolvedBackgroundColor;
+
+    const surfaceOpacityHome = Math.min(Math.max(pageSurfaceOpacities.home ?? 0.55, 0.08), 1);
+    const surfaceOpacityGallery = Math.min(Math.max(pageSurfaceOpacities.gallery ?? 0.55, 0.08), 1);
+    const surfaceOpacityTimeline = Math.min(Math.max(pageSurfaceOpacities.timeline ?? 0.55, 0.08), 1);
+    const surfaceOpacityAdd = Math.min(Math.max(pageSurfaceOpacities.add ?? 0.55, 0.08), 1);
+    const surfaceOpacitySettings = Math.min(Math.max(pageSurfaceOpacities.settings ?? 0.55, 0.08), 1);
+
+    root.style.setProperty("--capsule-page-home-surface", surfaceHome);
+    root.style.setProperty("--capsule-page-gallery-surface", surfaceGallery);
+    root.style.setProperty("--capsule-page-timeline-surface", surfaceTimeline);
+    root.style.setProperty("--capsule-page-add-surface", surfaceAdd);
+    root.style.setProperty("--capsule-page-settings-surface", surfaceSettings);
+
+    root.style.setProperty("--capsule-page-home-surface-opacity", `${surfaceOpacityHome}`);
+    root.style.setProperty("--capsule-page-gallery-surface-opacity", `${surfaceOpacityGallery}`);
+    root.style.setProperty("--capsule-page-timeline-surface-opacity", `${surfaceOpacityTimeline}`);
+    root.style.setProperty("--capsule-page-add-surface-opacity", `${surfaceOpacityAdd}`);
+    root.style.setProperty("--capsule-page-settings-surface-opacity", `${surfaceOpacitySettings}`);
+
+    root.style.setProperty("--capsule-page-home-surface-tint", hexToRgba(surfaceHome, surfaceOpacityHome));
+    root.style.setProperty("--capsule-page-gallery-surface-tint", hexToRgba(surfaceGallery, surfaceOpacityGallery));
+    root.style.setProperty("--capsule-page-timeline-surface-tint", hexToRgba(surfaceTimeline, surfaceOpacityTimeline));
+    root.style.setProperty("--capsule-page-add-surface-tint", hexToRgba(surfaceAdd, surfaceOpacityAdd));
+    root.style.setProperty("--capsule-page-settings-surface-tint", hexToRgba(surfaceSettings, surfaceOpacitySettings));
+
     root.style.setProperty("--capsule-page-home-navbar", pageNavbarColors.home ?? resolvedNavbarColor);
     root.style.setProperty("--capsule-page-gallery-navbar", pageNavbarColors.gallery ?? resolvedNavbarColor);
     root.style.setProperty("--capsule-page-timeline-navbar", pageNavbarColors.timeline ?? resolvedNavbarColor);
@@ -274,6 +323,8 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     activeCapsule?.custom_page_background_opacities,
     activeCapsule?.custom_page_backgrounds,
     activeCapsule?.custom_page_background_images,
+    activeCapsule?.custom_page_surface_colors,
+    activeCapsule?.custom_page_surface_opacities,
     activeCapsule?.custom_page_navbar_colors,
     activeCapsule?.custom_page_text_colors,
     activeCapsule?.custom_text_color,
