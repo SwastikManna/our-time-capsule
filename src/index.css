@@ -12,35 +12,35 @@
     --card-foreground: 340 20% 20%;
     --popover: 0 0% 100%;
     --popover-foreground: 340 20% 20%;
-    --primary: 340 60% 65%;
+    --primary: 336 82% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 270 30% 90%;
-    --secondary-foreground: 270 30% 30%;
+    --secondary: 324 54% 88%;
+    --secondary-foreground: 324 34% 28%;
     --muted: 30 30% 93%;
     --muted-foreground: 340 15% 35%;
-    --accent: 270 40% 85%;
-    --accent-foreground: 270 40% 25%;
+    --accent: 320 62% 84%;
+    --accent-foreground: 322 34% 24%;
     --destructive: 0 70% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 340 25% 88%;
-    --input: 340 25% 88%;
-    --ring: 340 60% 65%;
+    --border: 332 44% 82%;
+    --input: 332 44% 82%;
+    --ring: 336 82% 58%;
     --radius: 1rem;
-    --rose: 350 70% 72%;
+    --rose: 334 88% 62%;
     --cream: 35 60% 95%;
-    --lavender: 270 40% 82%;
-    --blush: 340 50% 92%;
+    --lavender: 312 54% 76%;
+    --blush: 334 76% 88%;
     --warm-gold: 38 70% 68%;
-    --peach: 20 80% 80%;
-    --soft-pink: 330 50% 88%;
+    --peach: 346 82% 80%;
+    --soft-pink: 326 74% 84%;
     --font-display: 'Playfair Display', serif;
     --font-script: 'Dancing Script', cursive;
     --font-body: 'Nunito', sans-serif;
-    --shadow-soft: 0 4px 20px -4px hsl(340 40% 70% / 0.2);
-    --shadow-card: 0 8px 30px -8px hsl(340 40% 70% / 0.15);
-    --shadow-elevated: 0 16px 40px -12px hsl(340 40% 70% / 0.25);
-    --shadow-glow: 0 0 20px hsl(340 60% 65% / 0.3);
-    --shadow-glow-lg: 0 0 40px hsl(340 60% 65% / 0.4);
+    --shadow-soft: 0 4px 20px -4px hsl(336 76% 52% / 0.24);
+    --shadow-card: 0 8px 30px -8px hsl(336 76% 52% / 0.18);
+    --shadow-elevated: 0 16px 40px -12px hsl(336 76% 52% / 0.28);
+    --shadow-glow: 0 0 20px hsl(336 82% 58% / 0.34);
+    --shadow-glow-lg: 0 0 40px hsl(336 82% 58% / 0.44);
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -258,15 +258,15 @@
   }
   .gallery-theme-bg {
     background:
-      radial-gradient(circle at 12% 16%, hsl(var(--primary) / 0.22), transparent 24%),
-      radial-gradient(circle at 82% 20%, hsl(var(--lavender) / 0.22), transparent 26%),
+      radial-gradient(circle at 12% 16%, hsl(var(--primary) / 0.3), transparent 24%),
+      radial-gradient(circle at 82% 20%, hsl(var(--lavender) / 0.28), transparent 26%),
       radial-gradient(circle at 72% 76%, hsl(var(--warm-gold) / 0.14), transparent 24%),
       linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--cream) / 0.9) 100%);
   }
   .page-theme-bg {
     background:
-      radial-gradient(circle at 14% 14%, hsl(var(--primary) / 0.22), transparent 24%),
-      radial-gradient(circle at 84% 18%, hsl(var(--lavender) / 0.2), transparent 24%),
+      radial-gradient(circle at 14% 14%, hsl(var(--primary) / 0.3), transparent 24%),
+      radial-gradient(circle at 84% 18%, hsl(var(--lavender) / 0.28), transparent 24%),
       radial-gradient(circle at 76% 84%, hsl(var(--warm-gold) / 0.14), transparent 24%),
       linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--cream) / 0.9) 100%);
   }
@@ -283,16 +283,238 @@
       linear-gradient(135deg, hsl(var(--primary) / 0.22), transparent 40%, hsl(var(--warm-gold) / 0.16) 100%);
     mix-blend-mode: screen;
   }
+
+  .theme-azure {
+    --background: 206 72% 93%;
+    --foreground: 220 38% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 28% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 28% 18%;
+    --primary: 206 88% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 56% 88%;
+    --secondary-foreground: 218 42% 24%;
+    --muted: 206 42% 90%;
+    --muted-foreground: 218 20% 34%;
+    --accent: 198 62% 84%;
+    --accent-foreground: 216 44% 24%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 206 38% 82%;
+    --input: 206 38% 82%;
+    --ring: 206 88% 56%;
+    --rose: 204 86% 66%;
+    --cream: 202 68% 96%;
+    --lavender: 222 54% 78%;
+    --blush: 208 48% 90%;
+    --warm-gold: 38 70% 68%;
+    --peach: 196 72% 78%;
+    --soft-pink: 206 52% 86%;
+    --shadow-soft: 0 4px 20px -4px hsl(206 72% 52% / 0.2);
+    --shadow-card: 0 8px 30px -8px hsl(206 72% 52% / 0.16);
+    --shadow-elevated: 0 16px 40px -12px hsl(206 72% 52% / 0.26);
+    --shadow-glow: 0 0 20px hsl(206 88% 56% / 0.3);
+    --shadow-glow-lg: 0 0 40px hsl(206 88% 56% / 0.4);
+  }
 }
 
 /* Default pink palette navbar */
 :root .navbar-themed {
   background:
-    linear-gradient(135deg, hsl(332 100% 86% / 0.99), hsl(318 100% 78% / 0.97)),
-    hsl(328 92% 80% / 0.94);
-  border-color: hsl(326 86% 58% / 0.92);
+    linear-gradient(135deg, hsl(334 100% 80% / 0.995), hsl(320 100% 68% / 0.985)),
+    hsl(326 96% 72% / 0.97);
+  border-color: hsl(332 90% 50% / 0.96);
   box-shadow:
-    0 12px 28px -12px hsl(330 84% 52% / 0.42),
+    0 12px 28px -12px hsl(332 90% 48% / 0.5),
+    inset 0 1px 0 hsl(0 0% 100% / 0.62);
+}
+
+:root .gallery-theme-bg {
+  background:
+    radial-gradient(circle at 14% 16%, hsl(336 100% 60% / 0.34), transparent 25%),
+    radial-gradient(circle at 84% 18%, hsl(316 92% 70% / 0.28), transparent 26%),
+    radial-gradient(circle at 78% 78%, hsl(350 94% 70% / 0.2), transparent 24%),
+    linear-gradient(180deg, hsl(334 100% 84%) 0%, hsl(326 100% 76%) 38%, hsl(318 94% 68%) 100%);
+}
+
+:root .page-theme-bg {
+  background:
+    radial-gradient(circle at 14% 14%, hsl(336 100% 60% / 0.34), transparent 24%),
+    radial-gradient(circle at 84% 18%, hsl(316 92% 70% / 0.28), transparent 24%),
+    radial-gradient(circle at 76% 84%, hsl(350 94% 70% / 0.2), transparent 24%),
+    linear-gradient(180deg, hsl(334 100% 84%) 0%, hsl(326 100% 76%) 38%, hsl(318 94% 68%) 100%);
+}
+
+:root .timeline-theme-shell {
+  background:
+    radial-gradient(circle at 16% 18%, hsl(336 100% 60% / 0.32), transparent 26%),
+    radial-gradient(circle at 80% 20%, hsl(316 92% 70% / 0.26), transparent 24%),
+    linear-gradient(180deg, hsl(326 34% 20%) 0%, hsl(318 28% 16%) 100%);
+}
+
+:root {
+  --capsule-navbar-color: #da4f8e;
+  --capsule-background-color: #f7b1cf;
+  --capsule-background-tint: rgba(247, 177, 207, 0.68);
+  --capsule-text-color: #2b1720;
+  --capsule-page-home-navbar: #da4f8e;
+  --capsule-page-gallery-navbar: #da4f8e;
+  --capsule-page-timeline-navbar: #da4f8e;
+  --capsule-page-add-navbar: #da4f8e;
+  --capsule-page-settings-navbar: #da4f8e;
+  --capsule-page-home-bg: #f7b1cf;
+  --capsule-page-gallery-bg: #f7b1cf;
+  --capsule-page-timeline-bg: #f7b1cf;
+  --capsule-page-add-bg: #f7b1cf;
+  --capsule-page-settings-bg: #f7b1cf;
+  --capsule-page-home-opacity: 0.68;
+  --capsule-page-gallery-opacity: 0.68;
+  --capsule-page-timeline-opacity: 0.68;
+  --capsule-page-add-opacity: 0.68;
+  --capsule-page-settings-opacity: 0.68;
+  --capsule-page-home-tint: rgba(247, 177, 207, 0.68);
+  --capsule-page-gallery-tint: rgba(247, 177, 207, 0.68);
+  --capsule-page-timeline-tint: rgba(247, 177, 207, 0.68);
+  --capsule-page-add-tint: rgba(247, 177, 207, 0.68);
+  --capsule-page-settings-tint: rgba(247, 177, 207, 0.68);
+  --capsule-page-home-text: #2b1720;
+  --capsule-page-gallery-text: #2b1720;
+  --capsule-page-timeline-text: #2b1720;
+  --capsule-page-add-text: #2b1720;
+  --capsule-page-settings-text: #2b1720;
+  --capsule-page-home-image: none;
+  --capsule-page-gallery-image: none;
+  --capsule-page-timeline-image: none;
+  --capsule-page-add-image: none;
+  --capsule-page-settings-image: none;
+}
+
+.capsule-custom-theme .navbar-themed {
+  background:
+    linear-gradient(135deg, var(--capsule-navbar-color), var(--capsule-navbar-color)),
+    var(--capsule-navbar-color) !important;
+  border-color: hsl(0 0% 100% / 0.18) !important;
+  box-shadow:
+    0 14px 30px -14px hsl(0 0% 0% / 0.45),
+    inset 0 1px 0 hsl(0 0% 100% / 0.32) !important;
+}
+
+.capsule-custom-theme .page-theme-bg,
+.capsule-custom-theme .gallery-theme-bg {
+  background:
+    radial-gradient(circle at 16% 14%, var(--capsule-background-tint), transparent 24%),
+    radial-gradient(circle at 84% 20%, var(--capsule-background-tint), transparent 24%),
+    linear-gradient(180deg, var(--capsule-background-color) 0%, var(--capsule-background-color) 100%) !important;
+}
+
+.capsule-custom-theme .timeline-theme-bg {
+  background:
+    radial-gradient(circle at 14% 18%, var(--capsule-background-tint), transparent 24%),
+    radial-gradient(circle at 84% 22%, var(--capsule-background-tint), transparent 24%),
+    linear-gradient(135deg, hsl(var(--foreground) / 0.94), hsl(var(--foreground) / 0.84)) !important;
+}
+
+.capsule-custom-theme .timeline-theme-shell {
+  background:
+    radial-gradient(circle at 16% 18%, var(--capsule-background-tint), transparent 24%),
+    radial-gradient(circle at 82% 20%, var(--capsule-background-tint), transparent 24%),
+    linear-gradient(180deg, hsl(var(--foreground) / 0.92), hsl(var(--foreground) / 0.82)) !important;
+}
+
+.capsule-custom-theme .custom-page-home.page-theme-bg {
+  background:
+    radial-gradient(circle at 14% 14%, var(--capsule-page-home-tint), transparent 24%),
+    radial-gradient(circle at 84% 18%, var(--capsule-page-home-tint), transparent 24%),
+    var(--capsule-page-home-image) center/cover no-repeat,
+    linear-gradient(180deg, var(--capsule-page-home-bg) 0%, var(--capsule-page-home-bg) 100%) !important;
+}
+
+.capsule-custom-theme .custom-page-gallery.gallery-theme-bg,
+.capsule-custom-theme .custom-page-gallery.page-theme-bg {
+  background:
+    radial-gradient(circle at 14% 14%, var(--capsule-page-gallery-tint), transparent 24%),
+    radial-gradient(circle at 84% 18%, var(--capsule-page-gallery-tint), transparent 24%),
+    var(--capsule-page-gallery-image) center/cover no-repeat,
+    linear-gradient(180deg, var(--capsule-page-gallery-bg) 0%, var(--capsule-page-gallery-bg) 100%) !important;
+}
+
+.capsule-custom-theme .custom-page-timeline.timeline-theme-shell {
+  background:
+    radial-gradient(circle at 14% 14%, var(--capsule-page-timeline-tint), transparent 24%),
+    radial-gradient(circle at 84% 18%, var(--capsule-page-timeline-tint), transparent 24%),
+    var(--capsule-page-timeline-image) center/cover no-repeat,
+    linear-gradient(180deg, var(--capsule-page-timeline-bg) 0%, var(--capsule-page-timeline-bg) 100%) !important;
+}
+
+.capsule-custom-theme .custom-page-add.page-theme-bg {
+  background:
+    radial-gradient(circle at 14% 14%, var(--capsule-page-add-tint), transparent 24%),
+    radial-gradient(circle at 84% 18%, var(--capsule-page-add-tint), transparent 24%),
+    var(--capsule-page-add-image) center/cover no-repeat,
+    linear-gradient(180deg, var(--capsule-page-add-bg) 0%, var(--capsule-page-add-bg) 100%) !important;
+}
+
+.capsule-custom-theme .custom-page-settings.page-theme-bg {
+  background:
+    radial-gradient(circle at 14% 14%, var(--capsule-page-settings-tint), transparent 24%),
+    radial-gradient(circle at 84% 18%, var(--capsule-page-settings-tint), transparent 24%),
+    var(--capsule-page-settings-image) center/cover no-repeat,
+    linear-gradient(180deg, var(--capsule-page-settings-bg) 0%, var(--capsule-page-settings-bg) 100%) !important;
+}
+
+.capsule-custom-theme .custom-page-home h1,
+.capsule-custom-theme .custom-page-home h2,
+.capsule-custom-theme .custom-page-home h3,
+.capsule-custom-theme .custom-page-home p {
+  color: var(--capsule-page-home-text) !important;
+}
+
+.capsule-custom-theme .custom-page-gallery h1,
+.capsule-custom-theme .custom-page-gallery h2,
+.capsule-custom-theme .custom-page-gallery h3,
+.capsule-custom-theme .custom-page-gallery p {
+  color: var(--capsule-page-gallery-text) !important;
+}
+
+.capsule-custom-theme .custom-page-timeline h1,
+.capsule-custom-theme .custom-page-timeline h2,
+.capsule-custom-theme .custom-page-timeline h3,
+.capsule-custom-theme .custom-page-timeline p {
+  color: var(--capsule-page-timeline-text) !important;
+}
+
+.capsule-custom-theme .custom-page-add h1,
+.capsule-custom-theme .custom-page-add h2,
+.capsule-custom-theme .custom-page-add h3,
+.capsule-custom-theme .custom-page-add p {
+  color: var(--capsule-page-add-text) !important;
+}
+
+.capsule-custom-theme .custom-page-settings h1,
+.capsule-custom-theme .custom-page-settings h2,
+.capsule-custom-theme .custom-page-settings h3,
+.capsule-custom-theme .custom-page-settings p {
+  color: var(--capsule-page-settings-text) !important;
+}
+
+.capsule-custom-theme .page-theme-bg h1,
+.capsule-custom-theme .page-theme-bg h2,
+.capsule-custom-theme .page-theme-bg h3,
+.capsule-custom-theme .page-theme-bg p,
+.capsule-custom-theme .gallery-theme-bg h1,
+.capsule-custom-theme .gallery-theme-bg h2,
+.capsule-custom-theme .gallery-theme-bg p {
+  color: var(--capsule-text-color) !important;
+}
+
+.theme-azure .navbar-themed {
+  background:
+    linear-gradient(135deg, hsl(200 100% 88% / 0.99), hsl(214 100% 80% / 0.97)),
+    hsl(206 92% 80% / 0.94);
+  border-color: hsl(206 86% 56% / 0.92);
+  box-shadow:
+    0 12px 28px -12px hsl(206 84% 52% / 0.42),
     inset 0 1px 0 hsl(0 0% 100% / 0.62);
 }
 
@@ -335,6 +557,12 @@
 /* Night palette timeline bar — dark background instead of light foreground wash */
 .theme-night .timeline-bar-bg {
   background: linear-gradient(to top, hsl(260 20% 4% / 0.95), hsl(260 20% 6% / 0.85), hsl(260 20% 8% / 0.5), transparent) !important;
+  padding-top: 2.5rem !important;
+  margin-top: -1.5rem;
+}
+
+.theme-crimson .timeline-bar-bg {
+  background: linear-gradient(to top, hsl(352 46% 6% / 0.96), hsl(350 36% 10% / 0.88), hsl(346 28% 14% / 0.56), transparent) !important;
   padding-top: 2.5rem !important;
   margin-top: -1.5rem;
 }
@@ -653,32 +881,32 @@
     linear-gradient(135deg, hsl(44 100% 60% / 0.28), transparent 40%, hsl(34 92% 54% / 0.22) 100%);
 }
 
-:root .timeline-theme-colorwash {
+.theme-azure .timeline-theme-colorwash {
   background:
-    radial-gradient(circle at 18% 18%, hsl(332 100% 66% / 0.46), transparent 30%),
-    radial-gradient(circle at 84% 24%, hsl(18 94% 72% / 0.26), transparent 28%),
-    linear-gradient(135deg, hsl(332 92% 64% / 0.28), transparent 40%, hsl(350 86% 72% / 0.18) 100%);
+    radial-gradient(circle at 18% 18%, hsl(204 100% 66% / 0.42), transparent 30%),
+    radial-gradient(circle at 84% 24%, hsl(222 84% 74% / 0.24), transparent 28%),
+    linear-gradient(135deg, hsl(204 92% 64% / 0.26), transparent 40%, hsl(218 86% 72% / 0.18) 100%);
 }
 
-html:not(.theme-golden):not(.theme-night):not(.theme-crimson) .gallery-theme-bg {
+.theme-azure .gallery-theme-bg {
   background:
-    radial-gradient(circle at 14% 16%, hsl(332 100% 66% / 0.28), transparent 25%),
-    radial-gradient(circle at 84% 18%, hsl(312 86% 74% / 0.24), transparent 26%),
-    radial-gradient(circle at 78% 78%, hsl(350 90% 72% / 0.18), transparent 24%),
-    linear-gradient(180deg, hsl(334 100% 86%) 0%, hsl(326 100% 80%) 38%, hsl(318 92% 72%) 100%);
+    radial-gradient(circle at 14% 16%, hsl(204 100% 66% / 0.28), transparent 25%),
+    radial-gradient(circle at 84% 18%, hsl(222 86% 74% / 0.24), transparent 26%),
+    radial-gradient(circle at 78% 78%, hsl(188 90% 72% / 0.18), transparent 24%),
+    linear-gradient(180deg, hsl(202 100% 88%) 0%, hsl(210 100% 82%) 38%, hsl(218 92% 74%) 100%);
 }
 
-html:not(.theme-golden):not(.theme-night):not(.theme-crimson) .page-theme-bg {
+.theme-azure .page-theme-bg {
   background:
-    radial-gradient(circle at 14% 14%, hsl(332 100% 66% / 0.28), transparent 24%),
-    radial-gradient(circle at 84% 18%, hsl(312 86% 74% / 0.24), transparent 24%),
-    radial-gradient(circle at 76% 84%, hsl(350 90% 72% / 0.18), transparent 24%),
-    linear-gradient(180deg, hsl(334 100% 86%) 0%, hsl(326 100% 80%) 38%, hsl(318 92% 72%) 100%);
+    radial-gradient(circle at 14% 14%, hsl(204 100% 66% / 0.28), transparent 24%),
+    radial-gradient(circle at 84% 18%, hsl(222 86% 74% / 0.24), transparent 24%),
+    radial-gradient(circle at 76% 84%, hsl(188 90% 72% / 0.18), transparent 24%),
+    linear-gradient(180deg, hsl(202 100% 88%) 0%, hsl(210 100% 82%) 38%, hsl(218 92% 74%) 100%);
 }
 
-html:not(.theme-golden):not(.theme-night):not(.theme-crimson) .timeline-theme-shell {
+.theme-azure .timeline-theme-shell {
   background:
-    radial-gradient(circle at 16% 18%, hsl(332 100% 66% / 0.3), transparent 26%),
-    radial-gradient(circle at 80% 20%, hsl(312 86% 74% / 0.24), transparent 24%),
-    linear-gradient(180deg, hsl(325 34% 20%) 0%, hsl(318 28% 16%) 100%);
+    radial-gradient(circle at 16% 18%, hsl(204 100% 66% / 0.28), transparent 26%),
+    radial-gradient(circle at 80% 20%, hsl(222 86% 74% / 0.22), transparent 24%),
+    linear-gradient(180deg, hsl(214 38% 22%) 0%, hsl(220 32% 18%) 100%);
 }

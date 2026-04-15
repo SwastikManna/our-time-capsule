@@ -1,16 +1,21 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
+import { useAuth } from "@/hooks/useAuth";
 
 export type Event = Tables<"events"> & { images: Tables<"event_images">[] };
 
 export function useEvents() {
+  const { activeCapsule } = useAuth();
+
   return useQuery({
-    queryKey: ["events"],
+    queryKey: ["events", activeCapsule?.id],
+    enabled: !!activeCapsule?.id,
     queryFn: async () => {
       const { data: events, error } = await supabase
         .from("events")
         .select("*, images:event_images(*)")
+        .eq("capsule_id", activeCapsule!.id)
         .order("event_date", { ascending: true });
       if (error) throw error;
       return events as Event[];
@@ -19,13 +24,16 @@ export function useEvents() {
 }
 
 export function useEvent(id: string | undefined) {
+  const { activeCapsule } = useAuth();
+
   return useQuery({
-    queryKey: ["events", id],
-    enabled: !!id,
+    queryKey: ["events", activeCapsule?.id, id],
+    enabled: !!id && !!activeCapsule?.id,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("events")
         .select("*, images:event_images(*)")
+        .eq("capsule_id", activeCapsule!.id)
         .eq("id", id!)
         .single();
       if (error) throw error;
@@ -36,6 +44,8 @@ export function useEvent(id: string | undefined) {
 
 export function useCreateEvent() {
   const qc = useQueryClient();
+  const { activeCapsule } = useAuth();
+
   return useMutation({
     mutationFn: async ({
       event,
@@ -44,7 +54,15 @@ export function useCreateEvent() {
       event: TablesInsert<"events">;
       files: File[];
     }) => {
-      const { data, error } = await supabase.from("events").insert(event).select().single();
+      if (!activeCapsule?.id) {
+        throw new Error("Choose a capsule before creating memories");
+      }
+
+      const { data, error } = await supabase
+        .from("events")
+        .insert({ ...event, capsule_id: activeCapsule.id })
+        .select()
+        .single();
       if (error) throw error;
 
       if (files.length > 0) {
@@ -58,6 +76,8 @@ export function useCreateEvent() {
 
 export function useUpdateEvent() {
   const qc = useQueryClient();
+  const { activeCapsule } = useAuth();
+
   return useMutation({
     mutationFn: async ({
       id,
@@ -70,7 +90,15 @@ export function useUpdateEvent() {
       newFiles?: File[];
       removedImageIds?: string[];
     }) => {
-      const { error } = await supabase.from("events").update(event).eq("id", id);
+      if (!activeCapsule?.id) {
+        throw new Error("Choose a capsule before editing memories");
+      }
+
+      const { error } = await supabase
+        .from("events")
+        .update(event)
+        .eq("id", id)
+        .eq("capsule_id", activeCapsule.id);
       if (error) throw error;
 
       if (removedImageIds?.length) {
@@ -95,8 +123,14 @@ export function useUpdateEvent() {
 
 export function useDeleteEvent() {
   const qc = useQueryClient();
+  const { activeCapsule } = useAuth();
+
   return useMutation({
     mutationFn: async (id: string) => {
+      if (!activeCapsule?.id) {
+        throw new Error("Choose a capsule before deleting memories");
+      }
+
       // Delete images from storage first
       const { data: imgs } = await supabase
         .from("event_images")
@@ -105,7 +139,11 @@ export function useDeleteEvent() {
       if (imgs?.length) {
         await supabase.storage.from("event-images").remove(imgs.map((i) => i.storage_path));
       }
-      const { error } = await supabase.from("events").delete().eq("id", id);
+      const { error } = await supabase
+        .from("events")
+        .delete()
+        .eq("id", id)
+        .eq("capsule_id", activeCapsule.id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["events"] }),

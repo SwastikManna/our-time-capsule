@@ -7,12 +7,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 
-interface AuthPageProps {
-  accessDenied?: boolean;
-}
-
-export default function AuthPage({ accessDenied = false }: AuthPageProps) {
-  const { signIn, signUp, signOut, user } = useAuth();
+export default function AuthPage() {
+  const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,28 +53,6 @@ export default function AuthPage({ accessDenied = false }: AuthPageProps) {
     }
   };
 
-  if (accessDenied) {
-    return (
-      <div className="min-h-screen floral-bg-deep floral-vignette flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-lg glass-card-strong rounded-3xl p-8 text-center space-y-5">
-          <Heart className="w-12 h-12 text-primary fill-primary mx-auto animate-heartbeat" />
-          <div className="space-y-2">
-            <h1 className="font-display text-3xl font-bold text-gradient-romantic">Access Restricted</h1>
-            <p className="text-muted-foreground">
-              Signed in as <span className="font-medium text-foreground">{user?.email}</span>, but this account is not on the approved list for your shared time capsule.
-            </p>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Add this email to the <code>allowed_users</code> table in Supabase, then sign in again.
-          </p>
-          <Button variant="romantic" onClick={() => void signOut()}>
-            Sign Out
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen floral-bg-deep floral-vignette flex items-center justify-center px-4 py-10">
       <motion.div
@@ -94,7 +68,7 @@ export default function AuthPage({ accessDenied = false }: AuthPageProps) {
               Our Time Capsule
             </h1>
             <p className="font-script text-lg text-muted-foreground">
-              A private place for your shared memories
+              Create a private capsule for your people
             </p>
           </div>
         </div>
@@ -196,7 +170,7 @@ export default function AuthPage({ accessDenied = false }: AuthPageProps) {
         </form>
 
         <p className="text-xs text-center text-muted-foreground">
-          Only approved accounts can open the shared memory vault, even if someone gets the link.
+          Sign in, then create your own capsule or join one with an invite code.
         </p>
       </motion.div>
     </div>

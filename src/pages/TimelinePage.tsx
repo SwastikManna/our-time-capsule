@@ -4,6 +4,7 @@ import { Heart, ChevronLeft, ChevronRight, Play, Edit2, Trash2 } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useEvents, useDeleteEvent } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -11,8 +12,15 @@ import LoadingSkeleton from "@/components/LoadingSkeleton";
 import Slideshow from "@/components/Slideshow";
 import type { Event } from "@/hooks/useEvents";
 
+function getTimelineBackgroundImage(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object") return null;
+  const map = raw as Record<string, unknown>;
+  return typeof map.timeline === "string" && map.timeline.length > 0 ? map.timeline : null;
+}
+
 export default function TimelinePage() {
   const { data: events, isLoading } = useEvents();
+  const { activeCapsule } = useAuth();
   const deleteEvent = useDeleteEvent();
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
@@ -22,6 +30,7 @@ export default function TimelinePage() {
   const sortedEvents = events ?? [];
   const activeEvent = sortedEvents[activeIndex] ?? null;
   const progress = sortedEvents.length > 1 ? ((activeIndex) / (sortedEvents.length - 1)) * 100 : 100;
+  const pageTitle = activeCapsule?.type === "group" ? "Shared Timeline" : "Our Timeline";
 
   // Reset image index on event change
   useEffect(() => { setImageIndex(0); }, [activeIndex]);
@@ -52,8 +61,8 @@ export default function TimelinePage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-10">
-        <h1 className="font-display text-3xl font-bold text-gradient-romantic mb-10 text-center">Our Timeline</h1>
+        <div className="container mx-auto px-4 py-10">
+        <h1 className="font-display text-3xl font-bold text-gradient-romantic mb-10 text-center">{pageTitle}</h1>
         <LoadingSkeleton variant="timeline" />
       </div>
     );
@@ -70,10 +79,15 @@ export default function TimelinePage() {
   }
 
   const coverImage = activeEvent?.images?.[imageIndex]?.url ?? activeEvent?.images?.[0]?.url;
-  const bgImage = activeEvent?.images?.[0]?.url;
+  const customTimelineBg = getTimelineBackgroundImage(activeCapsule?.custom_page_background_images);
+  const bgImage = customTimelineBg ?? activeEvent?.images?.[0]?.url;
+  const hasCustomTimelineBg = Boolean(customTimelineBg);
+  const timelineBgFilter = hasCustomTimelineBg
+    ? "scale(1.03) blur(4px) brightness(0.88)"
+    : "scale(1.1) blur(18px) brightness(0.5)";
 
   return (
-    <div className="relative w-full h-[calc(100vh-3.5rem)] overflow-hidden select-none timeline-theme-shell">
+    <div className="relative w-full h-[calc(100vh-3.5rem)] overflow-hidden select-none timeline-theme-shell custom-page-timeline">
       {/* ── Blurred cinematic background ── */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -89,14 +103,21 @@ export default function TimelinePage() {
               <img
                 src={bgImage}
                 alt=""
-                className="w-full h-full object-cover scale-110 blur-2xl brightness-50"
+                className="w-full h-full object-cover"
+                style={{ filter: timelineBgFilter }}
               />
-              <div className="absolute inset-0 timeline-theme-colorwash" />
+              <div
+                className="absolute inset-0 timeline-theme-colorwash"
+                style={hasCustomTimelineBg ? { opacity: 0.22 } : undefined}
+              />
             </>
           ) : (
             <div className="w-full h-full timeline-theme-bg" />
           )}
-          <div className="absolute inset-0 timeline-theme-scrim" />
+          <div
+            className="absolute inset-0 timeline-theme-scrim"
+            style={hasCustomTimelineBg ? { opacity: 0.35 } : undefined}
+          />
         </motion.div>
       </AnimatePresence>
 
@@ -136,7 +157,7 @@ export default function TimelinePage() {
         {/* Top bar */}
         <div className="flex items-center justify-between px-6 pt-4 pb-2">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-primary-foreground drop-shadow-lg">
-            Our Timeline
+            {pageTitle}
           </h1>
           <div className="flex items-center gap-2">
             <span className="text-xs text-primary-foreground/60 font-body">
@@ -324,7 +345,17 @@ export default function TimelinePage() {
         </div>
 
         {/* ── Horizontal timeline bar ── */}
-        <div className="relative px-4 sm:px-8 pb-6 pt-4 bg-gradient-to-t from-foreground/80 via-foreground/50 to-transparent rounded-t-2xl timeline-bar-bg">
+        <div
+          className="relative px-4 sm:px-8 pb-6 pt-4 bg-gradient-to-t from-foreground/80 via-foreground/50 to-transparent rounded-t-2xl timeline-bar-bg"
+          style={
+            hasCustomTimelineBg
+              ? {
+                  background:
+                    "linear-gradient(to top, rgba(12, 10, 16, 0.78), rgba(12, 10, 16, 0.42), rgba(12, 10, 16, 0.08), transparent)",
+                }
+              : undefined
+          }
+        >
           {/* Nav arrows */}
           <button
             onClick={() => goTo(activeIndex - 1)}

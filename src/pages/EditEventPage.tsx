@@ -20,16 +20,29 @@ export default function EditEventPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-10 relative floral-bg-warm floral-vignette page-theme-bg min-h-[calc(100vh-3.5rem)]">
+    <div className="min-h-[calc(100vh-3.5rem)] relative floral-bg-warm floral-vignette page-theme-bg custom-page-add">
+      <div className="container mx-auto px-4 py-10">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-gradient-romantic mb-2 text-center">
+        <h1
+          className="font-display text-3xl sm:text-4xl font-bold mb-2 text-center"
+          style={{
+            color: "var(--capsule-page-add-text, hsl(var(--foreground) / 0.98))",
+            textShadow: "0 1px 8px hsl(0 0% 100% / 0.18)",
+          }}
+        >
           Edit Memory
         </h1>
-        <p className="font-script text-lg text-muted-foreground text-center mb-8">
+        <p
+          className="font-script text-lg text-center mb-8"
+          style={{
+            color: "var(--capsule-page-add-text, hsl(var(--foreground) / 0.82))",
+            textShadow: "0 1px 6px hsl(0 0% 100% / 0.14)",
+          }}
+        >
           Refine this precious moment
         </p>
       </motion.div>
@@ -60,6 +73,7 @@ export default function EditEventPage() {
           }}
         />
       </motion.div>
+      </div>
     </div>
   );
 }

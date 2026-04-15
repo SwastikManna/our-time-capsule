@@ -1,16 +1,25 @@
-import { Heart, Moon, Palette, Sparkles, SunMedium } from "lucide-react";
+import { CloudSun, Moon, Palette, Pencil, Sparkles, SunMedium } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMood } from "@/hooks/useMood";
+import { useAuth } from "@/hooks/useAuth";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const moods = [
   {
     id: "soft-love" as const,
-    label: "Soft Love",
-    desc: "Bright pink romance",
-    icon: Heart,
+    label: "Rose Glow",
+    desc: "Warm pink bloom",
+    icon: Sparkles,
     iconClass: "text-pink-400",
+  },
+  {
+    id: "azure-skies" as const,
+    label: "Azure Skies",
+    desc: "Clear blue glow",
+    icon: CloudSun,
+    iconClass: "text-sky-400",
   },
   {
     id: "golden-memories" as const,
@@ -35,9 +44,30 @@ const moods = [
   },
 ];
 
-export default function MoodSelector() {
+export default function MoodSelector({ textColor }: { textColor?: string | null }) {
+  const { activeCapsule, isCapsuleOwner } = useAuth();
   const { mood, setMood } = useMood();
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const capsuleType = activeCapsule?.type ?? "couple";
+  const orderedMoods =
+    capsuleType === "group"
+      ? [...moods].sort((a, b) => {
+          const rank = (id: string) => {
+            if (id === "azure-skies") return 0;
+            if (id === "soft-love") return 1;
+            return 2;
+          };
+          return rank(a.id) - rank(b.id);
+        })
+      : [...moods].sort((a, b) => {
+          const rank = (id: string) => {
+            if (id === "soft-love") return 0;
+            if (id === "azure-skies") return 1;
+            return 2;
+          };
+          return rank(a.id) - rank(b.id);
+        });
 
   return (
     <div className="relative">
@@ -46,6 +76,7 @@ export default function MoodSelector() {
         size="icon"
         onClick={() => setOpen(!open)}
         className="rounded-full"
+        style={textColor ? { color: textColor } : undefined}
       >
         <Palette className="w-4 h-4" />
       </Button>
@@ -59,7 +90,7 @@ export default function MoodSelector() {
             className="absolute right-0 top-12 glass-card-strong rounded-2xl p-3 w-60 shadow-elevated z-50"
           >
             <p className="text-xs font-medium text-muted-foreground mb-2 px-1">Mood Theme</p>
-            {moods.map((m) => {
+            {orderedMoods.map((m) => {
               const Icon = m.icon;
 
               return (
@@ -85,6 +116,30 @@ export default function MoodSelector() {
                 </button>
               );
             })}
+            {isCapsuleOwner && (
+              <>
+                <div className="my-2 h-px bg-border/70" />
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/customize");
+                  }}
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
+                    mood === "custom"
+                      ? "bg-primary/10 text-primary"
+                      : "hover:bg-muted text-foreground"
+                  }`}
+                >
+                  <div className="w-7 h-7 rounded-full bg-background/70 border border-border/60 flex items-center justify-center shadow-sm">
+                    <Pencil className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Custom</p>
+                    <p className="text-[10px] text-muted-foreground">Build your own theme</p>
+                  </div>
+                </button>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

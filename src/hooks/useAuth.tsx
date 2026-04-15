@@ -8,37 +8,130 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+export type Profile = Tables<"profiles">;
+export type Capsule = Tables<"capsules">;
+export type CapsuleMembership = Tables<"capsule_members"> & {
+  capsule: Capsule;
+};
 
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
+  profile: Profile | null;
+  memberships: CapsuleMembership[];
+  activeMembership: CapsuleMembership | null;
+  activeCapsule: Capsule | null;
   isLoading: boolean;
-  isAllowed: boolean;
+  hasCapsule: boolean;
+  isCapsuleOwner: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  createCapsule: (input: {
+    name: string;
+    type: Capsule["type"];
+  }) => Promise<Capsule>;
+  joinCapsule: (inviteCode: string) => Promise<string>;
+  setActiveCapsuleId: (capsuleId: string) => void;
+  refreshCapsules: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const ACTIVE_CAPSULE_KEY = "timecapsule-active-capsule";
 
-async function checkAllowlist(session: Session | null) {
-  const email = session?.user.email?.toLowerCase();
-  if (!email) return false;
+async function ensureProfile(user: User) {
+  const email = user.email?.toLowerCase() ?? "";
 
-  const { data, error } = await supabase
-    .from("allowed_users")
-    .select("id")
-    .eq("email", email)
+  const { data: existingProfile, error: existingProfileError } = await supabase
+    .from("profiles")
+    .select("id, display_name")
+    .eq("id", user.id)
     .maybeSingle();
 
+  if (existingProfileError) throw existingProfileError;
+
+  if (existingProfile) {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ email })
+      .eq("id", user.id);
+
+    if (error) throw error;
+    return;
+  }
+
+  const payload = {
+    id: user.id,
+    email,
+    display_name:
+      user.user_metadata?.display_name ??
+      user.user_metadata?.name ??
+      user.email?.split("@")[0] ??
+      "Memory keeper",
+  };
+
+  const { error } = await supabase.from("profiles").insert(payload);
   if (error) throw error;
-  return !!data;
+}
+
+async function fetchProfile(userId: string) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .single();
+
+  if (error) throw error;
+  return data as Profile;
+}
+
+async function fetchMemberships(userId: string) {
+  const { data, error } = await supabase
+    .from("capsule_members")
+    .select("*, capsule:capsules(*)")
+    .eq("user_id", userId)
+    .order("joined_at", { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as CapsuleMembership[];
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isAllowed, setIsAllowed] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [memberships, setMemberships] = useState<CapsuleMembership[]>([]);
+  const [activeCapsuleId, setActiveCapsuleIdState] = useState<string | null>(() => {
+    return localStorage.getItem(ACTIVE_CAPSULE_KEY);
+  });
   const [isLoading, setIsLoading] = useState(true);
+
+  const loadCapsuleState = async (user: User) => {
+    await ensureProfile(user);
+
+    const [nextProfile, nextMemberships] = await Promise.all([
+      fetchProfile(user.id),
+      fetchMemberships(user.id),
+    ]);
+
+    setProfile(nextProfile);
+    setMemberships(nextMemberships);
+
+    const availableCapsuleIds = new Set(nextMemberships.map((membership) => membership.capsule_id));
+    const preferredCapsuleId =
+      activeCapsuleId && availableCapsuleIds.has(activeCapsuleId)
+        ? activeCapsuleId
+        : nextMemberships[0]?.capsule_id ?? null;
+
+    setActiveCapsuleIdState(preferredCapsuleId);
+
+    if (preferredCapsuleId) {
+      localStorage.setItem(ACTIVE_CAPSULE_KEY, preferredCapsuleId);
+    } else {
+      localStorage.removeItem(ACTIVE_CAPSULE_KEY);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -49,20 +142,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
       setSession(nextSession);
 
-      if (!nextSession) {
-        setIsAllowed(false);
+      if (!nextSession?.user) {
+        setProfile(null);
+        setMemberships([]);
+        setActiveCapsuleIdState(null);
         setIsLoading(false);
         return;
       }
 
       try {
-        const allowed = await checkAllowlist(nextSession);
-        if (!mounted) return;
-        setIsAllowed(allowed);
+        await loadCapsuleState(nextSession.user);
       } catch (error) {
-        console.error("Failed to verify account allowlist", error);
-        if (!mounted) return;
-        setIsAllowed(false);
+        console.error("Failed to load capsule state", error);
       } finally {
         if (mounted) setIsLoading(false);
       }
@@ -84,12 +175,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const activeCapsule =
+    memberships.find((membership) => membership.capsule_id === activeCapsuleId)?.capsule ?? null;
+  const activeMembership =
+    memberships.find((membership) => membership.capsule_id === activeCapsuleId) ?? null;
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
       user: session?.user ?? null,
+      profile,
+      memberships,
+      activeMembership,
+      activeCapsule,
       isLoading,
-      isAllowed,
+      hasCapsule: memberships.length > 0,
+      isCapsuleOwner: activeMembership?.role === "owner",
       signIn: async (email, password) => {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -107,9 +208,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
+        localStorage.removeItem(ACTIVE_CAPSULE_KEY);
+      },
+      createCapsule: async ({ name, type }) => {
+        if (!session?.user) throw new Error("You must be signed in");
+
+        const trimmedName = name.trim();
+        const fallbackName =
+          type === "couple"
+            ? `${profile?.display_name ?? "Our"} Capsule`
+            : `${profile?.display_name ?? "Our"} Group Capsule`;
+
+        const { data: capsule, error: capsuleError } = await supabase
+          .from("capsules")
+          .insert({
+            name: trimmedName || fallbackName,
+            type,
+            created_by: session.user.id,
+          })
+          .select("*")
+          .single();
+
+        if (capsuleError) throw capsuleError;
+
+        const { error: membershipError } = await supabase.from("capsule_members").insert({
+          capsule_id: capsule.id,
+          user_id: session.user.id,
+          role: "owner",
+        });
+
+        if (membershipError) throw membershipError;
+
+        await loadCapsuleState(session.user);
+        return capsule as Capsule;
+      },
+      joinCapsule: async (inviteCode) => {
+        if (!session?.user) throw new Error("You must be signed in");
+
+        const { data, error } = await supabase.rpc("join_capsule_by_code", {
+          invite_code_input: inviteCode.trim().toUpperCase(),
+        });
+
+        if (error) throw error;
+        await loadCapsuleState(session.user);
+        return data as string;
+      },
+      setActiveCapsuleId: (capsuleId) => {
+        setActiveCapsuleIdState(capsuleId);
+        localStorage.setItem(ACTIVE_CAPSULE_KEY, capsuleId);
+      },
+      refreshCapsules: async () => {
+        if (!session?.user) return;
+        await loadCapsuleState(session.user);
       },
     }),
-    [isAllowed, isLoading, session]
+    [activeCapsule, activeMembership, isLoading, memberships, profile, session]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

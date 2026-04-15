@@ -14,12 +14,15 @@ import GalleryPage from "./pages/GalleryPage";
 import AddEventPage from "./pages/AddEventPage";
 import EditEventPage from "./pages/EditEventPage";
 import AuthPage from "./pages/AuthPage";
+import CapsuleSetupPage from "./pages/CapsuleSetupPage";
+import SettingsPage from "./pages/SettingsPage";
+import CustomizePage from "./pages/CustomizePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 function AppShell() {
-  const { session, isAllowed, isLoading } = useAuth();
+  const { session, hasCapsule, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -29,7 +32,7 @@ function AppShell() {
     );
   }
 
-  const showProtectedApp = !!session && isAllowed;
+  const showProtectedApp = !!session && hasCapsule;
 
   return (
     <BrowserRouter>
@@ -47,10 +50,12 @@ function AppShell() {
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/add" element={<AddEventPage />} />
             <Route path="/edit/:id" element={<EditEventPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/customize" element={<CustomizePage />} />
             <Route path="*" element={<NotFound />} />
           </>
         ) : (
-          <Route path="*" element={<AuthPage accessDenied={!!session && !isAllowed} />} />
+          <Route path="*" element={session ? <CapsuleSetupPage /> : <AuthPage />} />
         )}
       </Routes>
     </BrowserRouter>

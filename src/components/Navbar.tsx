@@ -1,11 +1,13 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, Plus, Clock, LayoutGrid, Home, LogOut } from "lucide-react";
+import { Heart, Plus, Clock, LayoutGrid, Home, Settings } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import MoodSelector from "@/components/MoodSelector";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { toast } from "sonner";
+import { useMood } from "@/hooks/useMood";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
 
 const links = [
   { to: "/", label: "Home", icon: Home },
@@ -14,49 +16,114 @@ const links = [
   { to: "/add", label: "Add Memory", icon: Plus },
 ];
 
-export default function Navbar() {
-  const { user, signOut } = useAuth();
-  const { pathname } = useLocation();
+function readColorMap(value: unknown) {
+  if (!value || typeof value !== "object") return {};
+  const obj = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(obj).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+  );
+}
 
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      toast.success("Signed out");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not sign out";
-      toast.error(message);
-    }
-  };
+function routeToPage(pathname: string): EditablePage {
+  if (pathname.startsWith("/timeline")) return "timeline";
+  if (pathname.startsWith("/gallery")) return "gallery";
+  if (pathname.startsWith("/add") || pathname.startsWith("/edit")) return "add";
+  if (pathname.startsWith("/settings")) return "settings";
+  return "home";
+}
+
+export default function Navbar() {
+  const { activeCapsule } = useAuth();
+  const { mood } = useMood();
+  const { pathname } = useLocation();
+  const page = routeToPage(pathname);
+  const pageNavbarColors = readColorMap(activeCapsule?.custom_page_navbar_colors);
+  const pageNavbarColor =
+    mood === "custom" ? pageNavbarColors[page] ?? activeCapsule?.custom_navbar_color : null;
+  const pageNavbarTextColors = readColorMap(activeCapsule?.custom_page_navbar_text_colors);
+  const pageNavbarTextColor =
+    mood === "custom"
+      ? pageNavbarTextColors[page] ?? activeCapsule?.custom_navbar_text_color ?? null
+      : null;
+  const navStyle = pageNavbarColor
+    ? {
+        background: `linear-gradient(135deg, ${pageNavbarColor}, ${pageNavbarColor}), ${pageNavbarColor}`,
+        borderColor: "hsl(0 0% 100% / 0.18)",
+        boxShadow:
+          "0 14px 30px -14px hsl(0 0% 0% / 0.45), inset 0 1px 0 hsl(0 0% 100% / 0.32)",
+      }
+    : undefined;
 
   return (
-    <nav className="sticky top-0 z-50 navbar-themed border-b">
+    <nav className="sticky top-0 z-50 navbar-themed border-b" style={navStyle}>
       <div className="container mx-auto flex items-center justify-between h-14 px-4">
         <Link to="/" className="flex items-center gap-2 group">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
             <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))" }} />
           </motion.div>
-          <span className="font-display text-lg font-semibold text-foreground hidden sm:inline">
+          <span className="font-display text-lg font-semibold text-foreground hidden sm:inline" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
             Our Time Capsule
           </span>
-          <span className="font-script text-base text-primary sm:hidden">OTC</span>
+          <span className="font-script text-base text-primary sm:hidden" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>OTC</span>
         </Link>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5">
             {links.map(({ to, label, icon: Icon }) => (
-              <NavItem key={to} to={to} label={label} Icon={Icon} pathname={pathname} />
+              <NavItem key={to} to={to} label={label} Icon={Icon} pathname={pathname} navbarTextColor={pageNavbarTextColor} />
             ))}
-            <MoodSelector />
           </div>
-          <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground max-w-[180px] truncate">
-            <span className="truncate">{user?.email}</span>
-          </div>
-          <Button variant="ghost" size="sm" onClick={() => void handleSignOut()} className="rounded-full gap-1.5">
-            <LogOut className="w-4 h-4" />
-            <span className="hidden sm:inline">Sign Out</span>
-          </Button>
+          {activeCapsule && (
+            <div className="hidden lg:flex items-center gap-2 rounded-full border border-border/60 bg-background/35 px-3 py-1.5">
+              <span className="text-xs font-semibold text-foreground truncate max-w-[170px]" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
+                {activeCapsule.name}
+              </span>
+              <span
+                className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-primary"
+                style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
+              >
+                {activeCapsule.type}
+              </span>
+            </div>
+          )}
+          <MoodSelector textColor={pageNavbarTextColor} />
+          <SettingsPill pathname={pathname} navbarTextColor={pageNavbarTextColor} />
         </div>
       </div>
     </nav>
+  );
+}
+
+function SettingsPill({ pathname, navbarTextColor }: { pathname: string; navbarTextColor: string | null }) {
+  const isActive = pathname === "/settings";
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          to="/settings"
+          className={cn(
+            "group relative flex items-center overflow-hidden rounded-full transition-all duration-300",
+            isActive
+              ? "w-[124px] bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.9)] ring-1 ring-primary/35"
+              : "w-10 text-muted-foreground hover:w-[124px] hover:text-foreground hover:bg-foreground/6"
+          )}
+          style={!isActive && navbarTextColor ? { color: navbarTextColor } : undefined}
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+            <Settings className="w-4 h-4" />
+          </div>
+          <span
+            className={cn(
+              "whitespace-nowrap pr-4 text-sm font-medium transition-all duration-300",
+              isActive ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+            )}
+          >
+            Settings
+          </span>
+        </Link>
+      </TooltipTrigger>
+      {!isActive && <TooltipContent>Settings</TooltipContent>}
+    </Tooltip>
   );
 }
 
@@ -65,11 +132,13 @@ function NavItem({
   label,
   Icon,
   pathname,
+  navbarTextColor,
 }: {
   to: string;
   label: string;
   Icon: React.ComponentType<{ className?: string }>;
   pathname: string;
+  navbarTextColor: string | null;
 }) {
   const isActive = pathname === to;
 
@@ -82,6 +151,7 @@ function NavItem({
           ? "bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.9)] ring-1 ring-primary/35"
           : "text-muted-foreground hover:text-foreground hover:bg-foreground/6"
       )}
+      style={!isActive && navbarTextColor ? { color: navbarTextColor } : undefined}
     >
       <Icon className="w-4 h-4 relative z-10" />
       <span className="hidden sm:inline relative z-10">{label}</span>

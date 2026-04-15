@@ -1,15 +1,18 @@
-import { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Clock, LayoutGrid, Plus, Sparkles, ArrowRight } from "lucide-react";
+import { Heart, Clock, LayoutGrid, Plus, Sparkles, ArrowRight, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEvents } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
+import { useMood } from "@/hooks/useMood";
 import MemoryHighlights from "@/components/MemoryHighlights";
 import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
+import groupHeroBg from "@/assets/group-hero.jpg";
 
-const quotes = [
+const coupleQuotes = [
   "Every love story is beautiful, but ours is my favorite.",
   "In all the world, there is no heart for me like yours.",
   "You are my today and all of my tomorrows.",
@@ -17,28 +20,99 @@ const quotes = [
   "Together is a wonderful place to be.",
 ];
 
+const groupQuotes = [
+  "The best stories are the ones we make together.",
+  "Good times become unforgettable when the right people share them.",
+  "A shared memory can outlast any single moment.",
+  "Collect the nights, the laughter, and the little legends.",
+  "Some friendships deserve their own universe.",
+];
+
+function getHomeBackgroundFromCapsule(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object") return null;
+  const map = raw as Record<string, unknown>;
+  return typeof map.home === "string" && map.home.length > 0 ? map.home : null;
+}
+
 export default function Index() {
   const { data: events } = useEvents();
-  const navigate = useNavigate();
+  const { activeCapsule } = useAuth();
+  const { mood } = useMood();
   const count = events?.length ?? 0;
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [entered, setEntered] = useState(false);
+  const isGroupCapsule = activeCapsule?.type === "group";
+  const defaultHeroImage = isGroupCapsule ? groupHeroBg : heroBg;
+  const homeCustomImage = getHomeBackgroundFromCapsule(activeCapsule?.custom_page_background_images);
+  const isCustomMood = mood === "custom";
+  const heroImage = isCustomMood
+    ? homeCustomImage || activeCapsule?.hero_image_url || defaultHeroImage
+    : defaultHeroImage;
+  const heroBrightness = isCustomMood
+    ? Math.min(Math.max(activeCapsule?.custom_hero_brightness ?? 1, 0.4), 1.8)
+    : 1;
+  const heroOverlayOpacity = isCustomMood
+    ? Math.min(Math.max(activeCapsule?.custom_hero_overlay_opacity ?? 0.62, 0), 1)
+    : 0.62;
+  const heroMistOpacity = isCustomMood
+    ? Math.min(Math.max(activeCapsule?.custom_hero_mist_opacity ?? 0.2, 0), 1)
+    : 0.2;
+  const heroTitleColor = isCustomMood
+    ? activeCapsule?.custom_hero_title_color ?? "hsl(var(--primary-foreground))"
+    : "hsl(var(--primary-foreground))";
 
-  const quote = useMemo(() => quotes[Math.floor(Math.random() * quotes.length)], []);
+  const quoteSource = isGroupCapsule ? groupQuotes : coupleQuotes;
+  const quote = useMemo(
+    () => quoteSource[Math.floor(Math.random() * quoteSource.length)],
+    [quoteSource]
+  );
+  const heroTitle = activeCapsule?.name ?? (isGroupCapsule ? "Shared Time Capsule" : "Our Time Capsule");
+  const enterLabel = isGroupCapsule ? "Enter Shared Memories" : "Enter Our Memories";
+  const welcomeTitle = isGroupCapsule ? `Welcome to ${activeCapsule?.name ?? "your capsule"}` : "Welcome Back";
+  const description = isGroupCapsule
+    ? "Your shared memories live here. Add moments, invite your people, and relive the best chapters together."
+    : "Your memories are safe here. Explore, add, and relive your beautiful moments together.";
+  const HeroIcon = isGroupCapsule ? Users : Heart;
+  const quoteStyle = {
+    color: heroTitleColor,
+    textShadow: "0 1px 8px rgba(255, 255, 255, 0.22)",
+    background: "transparent",
+    backdropFilter: "none",
+  };
+  const countStyle = {
+    color: heroTitleColor,
+    textShadow: "0 1px 8px rgba(255, 255, 255, 0.22)",
+    background: "transparent",
+    backdropFilter: "none",
+  };
 
   // Hero / landing view
   if (!entered) {
     return (
-      <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center overflow-hidden floral-bg-deep floral-vignette">
+      <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center overflow-hidden floral-bg-deep">
         {/* Background image */}
         <img
-          src={heroBg}
+          src={heroImage}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
+          style={{ filter: `brightness(${heroBrightness})` }}
           width={1920}
           height={1080}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-foreground/50 to-foreground/30" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(to top, rgba(10, 10, 18, ${Math.min(heroOverlayOpacity + 0.18, 1)}), rgba(10, 10, 18, ${Math.max(heroOverlayOpacity - 0.06, 0)}), rgba(10, 10, 18, ${Math.max(heroOverlayOpacity - 0.3, 0)}))`,
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, transparent 42%, rgba(10, 10, 18, 0.7) 100%)",
+            opacity: heroMistOpacity,
+          }}
+        />
 
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -51,7 +125,7 @@ export default function Index() {
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
           >
-            <Heart
+            <HeroIcon
               className="w-16 h-16 text-primary fill-primary mx-auto animate-heartbeat"
               style={{ filter: "drop-shadow(0 0 20px hsl(340 60% 65% / 0.5))" }}
             />
@@ -61,16 +135,18 @@ export default function Index() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="font-display text-5xl sm:text-7xl font-bold text-primary-foreground leading-tight drop-shadow-lg"
+            className="font-display text-5xl sm:text-7xl font-bold leading-tight drop-shadow-lg"
+            style={{ color: heroTitleColor, textShadow: "0 8px 30px rgba(0, 0, 0, 0.45)" }}
           >
-            Our Time Capsule
+            {heroTitle}
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
-            className="font-script text-xl sm:text-2xl text-primary-foreground/90 drop-shadow-md"
+            className="font-script text-xl sm:text-2xl font-semibold drop-shadow-md block mx-auto px-4 py-2 rounded-full"
+            style={quoteStyle}
           >
             "{quote}"
           </motion.p>
@@ -80,7 +156,8 @@ export default function Index() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
-              className="text-sm text-primary-foreground/70 flex items-center justify-center gap-1.5 drop-shadow"
+              className="text-sm font-bold flex items-center justify-center gap-1.5 drop-shadow px-4 py-2 rounded-full w-fit mx-auto mt-2"
+              style={countStyle}
             >
               <Sparkles className="w-4 h-4 text-warm-gold" />
               {count} {count === 1 ? "memory" : "memories"} waiting inside
@@ -98,17 +175,18 @@ export default function Index() {
               onClick={() => setEntered(true)}
               className="text-lg px-10 py-6 gap-2"
             >
-              Enter Our Memories <ArrowRight className="w-5 h-5" />
+              {enterLabel} <ArrowRight className="w-5 h-5" />
             </Button>
           </motion.div>
         </motion.div>
+
       </div>
     );
   }
 
   // Inner home view
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden floral-bg-romantic floral-vignette page-theme-bg">
+    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden floral-bg-romantic floral-vignette page-theme-bg custom-page-home">
       {/* Decorative gradient orbs */}
       <div className="floral-glow top-20 left-10 w-72 h-72 bg-primary/10" />
       <div className="floral-glow bottom-20 right-10 w-64 h-64 bg-lavender/20" />
@@ -121,24 +199,53 @@ export default function Index() {
       >
         {/* Welcome section */}
         <div className="text-center space-y-4">
-          <Heart className="w-10 h-10 text-primary fill-primary mx-auto animate-heartbeat" style={{ filter: "drop-shadow(0 0 12px hsl(340 60% 65% / 0.4))" }} />
-          <h1 className="font-display text-3xl sm:text-5xl font-bold text-gradient-romantic">
-            Welcome Back
+          <HeroIcon className="w-10 h-10 text-primary fill-primary mx-auto animate-heartbeat" style={{ filter: "drop-shadow(0 0 12px hsl(var(--primary) / 0.4))" }} />
+          <h1
+            className="font-display text-3xl sm:text-5xl font-bold"
+            style={{
+              color: "hsl(var(--foreground) / 0.98)",
+              textShadow: "0 1px 8px hsl(0 0% 100% / 0.16)",
+            }}
+          >
+            {welcomeTitle}
           </h1>
-          <p className="font-script text-xl text-primary">
+          <p
+            className="font-script text-xl"
+            style={{
+              color: "hsl(var(--foreground) / 0.82)",
+              textShadow: "0 1px 6px hsl(0 0% 100% / 0.12)",
+            }}
+          >
             "{quote}"
           </p>
           <p className="text-muted-foreground max-w-md mx-auto">
-            Your memories are safe here. Explore, add, and relive your beautiful moments together.
+            {description}
           </p>
         </div>
-
         {/* Quick actions */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { to: "/add", icon: Plus, label: "Add Memory", desc: "Capture a new moment", variant: "romantic" as const },
-            { to: "/timeline", icon: Clock, label: "Timeline", desc: "Journey through time", variant: "outline" as const },
-            { to: "/gallery", icon: LayoutGrid, label: "Gallery", desc: "Browse all memories", variant: "outline" as const },
+            {
+              to: "/add",
+              icon: Plus,
+              label: isGroupCapsule ? "Add Shared Memory" : "Add Memory",
+              desc: isGroupCapsule ? "Capture a new chapter together" : "Capture a new moment",
+              variant: "romantic" as const,
+            },
+            {
+              to: "/timeline",
+              icon: Clock,
+              label: isGroupCapsule ? "Shared Timeline" : "Timeline",
+              desc: isGroupCapsule ? "See your group's story unfold" : "Journey through time",
+              variant: "outline" as const,
+            },
+            {
+              to: "/gallery",
+              icon: LayoutGrid,
+              label: isGroupCapsule ? "Shared Gallery" : "Gallery",
+              desc: isGroupCapsule ? "Browse the capsule collection" : "Browse all memories",
+              variant: "outline" as const,
+            },
           ].map((item, i) => (
             <motion.div
               key={item.to}

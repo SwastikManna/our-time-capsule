@@ -32,6 +32,149 @@ export type Database = {
         }
         Relationships: []
       }
+      capsule_members: {
+        Row: {
+          capsule_id: string
+          id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          capsule_id: string
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          capsule_id?: string
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capsule_members_capsule_id_fkey"
+            columns: ["capsule_id"]
+            isOneToOne: false
+            referencedRelation: "capsules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capsule_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      capsules: {
+        Row: {
+          allow_member_invites: boolean
+          active_custom_theme_name: string | null
+          created_at: string
+          created_by: string | null
+          custom_background_color: string | null
+          custom_background_opacity: number | null
+          custom_hero_brightness: number | null
+          custom_highlight_color: string | null
+          custom_hero_mist_opacity: number | null
+          custom_hero_overlay_opacity: number | null
+          custom_hero_title_color: string | null
+          custom_navbar_color: string | null
+          custom_navbar_text_color: string | null
+          custom_page_background_opacities: Json | null
+          custom_page_backgrounds: Json | null
+          custom_page_background_image_paths: Json | null
+          custom_page_background_images: Json | null
+          custom_page_navbar_text_colors: Json | null
+          custom_page_navbar_colors: Json | null
+          custom_page_text_colors: Json | null
+          custom_text_color: string | null
+          custom_themes: Json | null
+          hero_image_path: string | null
+          hero_image_url: string | null
+          id: string
+          invite_code: string
+          name: string
+          type: Database["public"]["Enums"]["capsule_type"]
+          updated_at: string
+        }
+        Insert: {
+          allow_member_invites?: boolean
+          active_custom_theme_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          custom_background_color?: string | null
+          custom_background_opacity?: number | null
+          custom_hero_brightness?: number | null
+          custom_highlight_color?: string | null
+          custom_hero_mist_opacity?: number | null
+          custom_hero_overlay_opacity?: number | null
+          custom_hero_title_color?: string | null
+          custom_navbar_color?: string | null
+          custom_navbar_text_color?: string | null
+          custom_page_background_opacities?: Json | null
+          custom_page_backgrounds?: Json | null
+          custom_page_background_image_paths?: Json | null
+          custom_page_background_images?: Json | null
+          custom_page_navbar_text_colors?: Json | null
+          custom_page_navbar_colors?: Json | null
+          custom_page_text_colors?: Json | null
+          custom_text_color?: string | null
+          custom_themes?: Json | null
+          hero_image_path?: string | null
+          hero_image_url?: string | null
+          id?: string
+          invite_code?: string
+          name: string
+          type?: Database["public"]["Enums"]["capsule_type"]
+          updated_at?: string
+        }
+        Update: {
+          allow_member_invites?: boolean
+          active_custom_theme_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          custom_background_color?: string | null
+          custom_background_opacity?: number | null
+          custom_hero_brightness?: number | null
+          custom_highlight_color?: string | null
+          custom_hero_mist_opacity?: number | null
+          custom_hero_overlay_opacity?: number | null
+          custom_hero_title_color?: string | null
+          custom_navbar_color?: string | null
+          custom_navbar_text_color?: string | null
+          custom_page_background_opacities?: Json | null
+          custom_page_backgrounds?: Json | null
+          custom_page_background_image_paths?: Json | null
+          custom_page_background_images?: Json | null
+          custom_page_navbar_text_colors?: Json | null
+          custom_page_navbar_colors?: Json | null
+          custom_page_text_colors?: Json | null
+          custom_text_color?: string | null
+          custom_themes?: Json | null
+          hero_image_path?: string | null
+          hero_image_url?: string | null
+          id?: string
+          invite_code?: string
+          name?: string
+          type?: Database["public"]["Enums"]["capsule_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capsules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_images: {
         Row: {
           created_at: string
@@ -66,6 +209,7 @@ export type Database = {
       }
       events: {
         Row: {
+          capsule_id: string
           created_at: string
           description: string | null
           event_date: string
@@ -75,6 +219,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          capsule_id: string
           created_at?: string
           description?: string | null
           event_date: string
@@ -84,12 +229,45 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          capsule_id?: string
           created_at?: string
           description?: string | null
           event_date?: string
           id?: string
           tags?: string[] | null
           title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_capsule_id_fkey"
+            columns: ["capsule_id"]
+            isOneToOne: false
+            referencedRelation: "capsules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string
+          id?: string
           updated_at?: string
         }
         Relationships: []
@@ -99,10 +277,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      delete_current_user_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      join_capsule_by_code: {
+        Args: {
+          invite_code_input: string
+        }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      capsule_type: "couple" | "group"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -229,6 +416,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      capsule_type: ["couple", "group"],
+    },
   },
 } as const

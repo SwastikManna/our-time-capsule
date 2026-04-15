@@ -1,6 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
-type MoodTheme = "soft-love" | "golden-memories" | "night-nostalgia" | "crimson-velvet";
+export type MoodTheme =
+  | "soft-love"
+  | "azure-skies"
+  | "golden-memories"
+  | "night-nostalgia"
+  | "crimson-velvet"
+  | "custom";
 
 interface MoodContextType {
   mood: MoodTheme;
@@ -16,23 +23,261 @@ export const useMood = () => useContext(MoodContext);
 
 const moodClasses: Record<MoodTheme, string> = {
   "soft-love": "",
+  "azure-skies": "theme-azure",
   "golden-memories": "theme-golden",
   "night-nostalgia": "theme-night",
   "crimson-velvet": "theme-crimson",
+  custom: "",
 };
 
+function hexToRgba(hex: string, alpha: number) {
+  const normalized = hex.replace("#", "");
+  if (normalized.length !== 6) return `rgba(255, 255, 255, ${alpha})`;
+
+  const r = parseInt(normalized.slice(0, 2), 16);
+  const g = parseInt(normalized.slice(2, 4), 16);
+  const b = parseInt(normalized.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function hexToHslTriplet(hex: string) {
+  const normalized = hex.replace("#", "");
+  if (normalized.length !== 6) return null;
+  const r = parseInt(normalized.slice(0, 2), 16) / 255;
+  const g = parseInt(normalized.slice(2, 4), 16) / 255;
+  const b = parseInt(normalized.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  let h = 0;
+  if (delta !== 0) {
+    if (max === r) h = ((g - b) / delta) % 6;
+    else if (max === g) h = (b - r) / delta + 2;
+    else h = (r - g) / delta + 4;
+  }
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  const l = (max + min) / 2;
+  const s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+  return `${h} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+}
+
+function readColorMap(value: unknown) {
+  if (!value || typeof value !== "object") return {};
+  const obj = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(obj).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+  );
+}
+
+function readStringMap(value: unknown) {
+  if (!value || typeof value !== "object") return {};
+  const obj = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(obj).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+  );
+}
+
+function readNumberMap(value: unknown) {
+  if (!value || typeof value !== "object") return {};
+  const obj = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(obj).filter((entry): entry is [string, number] => typeof entry[1] === "number")
+  );
+}
+
+const getDefaultMoodForCapsuleType = (capsuleType: "couple" | "group" | undefined): MoodTheme =>
+  capsuleType === "group" ? "azure-skies" : "soft-love";
+
 export function MoodProvider({ children }: { children: ReactNode }) {
+  const { activeCapsule } = useAuth();
   const [mood, setMood] = useState<MoodTheme>(() => {
-    return (localStorage.getItem("timecapsule-mood") as MoodTheme) || "soft-love";
+    const stored = localStorage.getItem("timecapsule-mood");
+    return (stored as MoodTheme) || "soft-love";
   });
 
   useEffect(() => {
+    const nextDefault = getDefaultMoodForCapsuleType(activeCapsule?.type);
+
+    setMood((currentMood) => {
+      if (activeCapsule?.type === "group" && currentMood === "soft-love") {
+        return "azure-skies";
+      }
+
+      if (activeCapsule?.type === "couple" && currentMood === "azure-skies") {
+        return "soft-love";
+      }
+
+      if (!localStorage.getItem("timecapsule-mood")) {
+        return nextDefault;
+      }
+
+      return currentMood;
+    });
+  }, [activeCapsule?.type]);
+
+  useEffect(() => {
     localStorage.setItem("timecapsule-mood", mood);
+    if (mood !== "custom") {
+      localStorage.setItem("timecapsule-last-prebuilt-mood", mood);
+    }
     const root = document.documentElement;
-    root.classList.remove("theme-golden", "theme-night", "theme-crimson");
+    root.classList.remove("theme-azure", "theme-golden", "theme-night", "theme-crimson");
     const cls = moodClasses[mood];
     if (cls) root.classList.add(cls);
   }, [mood]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const navbarColor = activeCapsule?.custom_navbar_color;
+    const highlightColor = activeCapsule?.custom_highlight_color;
+    const backgroundColor = activeCapsule?.custom_background_color;
+    const textColor = activeCapsule?.custom_text_color;
+    const opacity = activeCapsule?.custom_background_opacity ?? 0.68;
+    const pageBackgrounds = readColorMap(activeCapsule?.custom_page_backgrounds);
+    const pageTextColors = readColorMap(activeCapsule?.custom_page_text_colors);
+    const pageBackgroundImages = readStringMap(activeCapsule?.custom_page_background_images);
+    const pageNavbarColors = readColorMap(activeCapsule?.custom_page_navbar_colors);
+    const pageBackgroundOpacities = readNumberMap(activeCapsule?.custom_page_background_opacities);
+    const hasCustomTheme = mood === "custom" && Boolean(
+      navbarColor ||
+        backgroundColor ||
+        textColor ||
+        Object.keys(pageBackgrounds).length ||
+        Object.keys(pageTextColors).length ||
+        Object.keys(pageBackgroundImages).length ||
+        Object.keys(pageNavbarColors).length ||
+        Object.keys(pageBackgroundOpacities).length
+    );
+
+    if (!hasCustomTheme) {
+      root.classList.remove("capsule-custom-theme");
+      root.style.removeProperty("--capsule-navbar-color");
+      root.style.removeProperty("--capsule-background-color");
+      root.style.removeProperty("--capsule-background-tint");
+      root.style.removeProperty("--capsule-text-color");
+      root.style.removeProperty("--capsule-page-home-bg");
+      root.style.removeProperty("--capsule-page-gallery-bg");
+      root.style.removeProperty("--capsule-page-timeline-bg");
+      root.style.removeProperty("--capsule-page-add-bg");
+      root.style.removeProperty("--capsule-page-settings-bg");
+      root.style.removeProperty("--capsule-page-home-text");
+      root.style.removeProperty("--capsule-page-gallery-text");
+      root.style.removeProperty("--capsule-page-timeline-text");
+      root.style.removeProperty("--capsule-page-add-text");
+      root.style.removeProperty("--capsule-page-settings-text");
+      root.style.removeProperty("--capsule-page-home-image");
+      root.style.removeProperty("--capsule-page-gallery-image");
+      root.style.removeProperty("--capsule-page-timeline-image");
+      root.style.removeProperty("--capsule-page-add-image");
+      root.style.removeProperty("--capsule-page-settings-image");
+      root.style.removeProperty("--capsule-page-home-navbar");
+      root.style.removeProperty("--capsule-page-gallery-navbar");
+      root.style.removeProperty("--capsule-page-timeline-navbar");
+      root.style.removeProperty("--capsule-page-add-navbar");
+      root.style.removeProperty("--capsule-page-settings-navbar");
+      root.style.removeProperty("--capsule-page-home-opacity");
+      root.style.removeProperty("--capsule-page-gallery-opacity");
+      root.style.removeProperty("--capsule-page-timeline-opacity");
+      root.style.removeProperty("--capsule-page-add-opacity");
+      root.style.removeProperty("--capsule-page-settings-opacity");
+      root.style.removeProperty("--capsule-page-home-tint");
+      root.style.removeProperty("--capsule-page-gallery-tint");
+      root.style.removeProperty("--capsule-page-timeline-tint");
+      root.style.removeProperty("--capsule-page-add-tint");
+      root.style.removeProperty("--capsule-page-settings-tint");
+      root.style.removeProperty("--capsule-highlight-color");
+      root.style.removeProperty("--primary");
+      root.style.removeProperty("--ring");
+      return;
+    }
+
+    root.classList.add("capsule-custom-theme");
+    const resolvedNavbarColor = (navbarColor as string) ?? "#da4f8e";
+    const resolvedBackgroundColor = (backgroundColor as string) ?? "#f7b1cf";
+    const resolvedTextColor = (textColor as string) ?? "#2b1720";
+
+    root.style.setProperty("--capsule-navbar-color", resolvedNavbarColor);
+    root.style.setProperty("--capsule-background-color", resolvedBackgroundColor);
+    root.style.setProperty(
+      "--capsule-background-tint",
+      hexToRgba(resolvedBackgroundColor, Math.min(Math.max(opacity, 0), 1))
+    );
+    root.style.setProperty("--capsule-text-color", resolvedTextColor);
+    const resolvedHighlight = (highlightColor as string) ?? "#ec4899";
+    root.style.setProperty("--capsule-highlight-color", resolvedHighlight);
+    const hslPrimary = hexToHslTriplet(resolvedHighlight);
+    if (hslPrimary) {
+      root.style.setProperty("--primary", hslPrimary);
+      root.style.setProperty("--ring", hslPrimary);
+    }
+    root.style.setProperty("--capsule-page-home-bg", pageBackgrounds.home ?? resolvedBackgroundColor);
+    root.style.setProperty("--capsule-page-gallery-bg", pageBackgrounds.gallery ?? resolvedBackgroundColor);
+    root.style.setProperty("--capsule-page-timeline-bg", pageBackgrounds.timeline ?? resolvedBackgroundColor);
+    root.style.setProperty("--capsule-page-add-bg", pageBackgrounds.add ?? resolvedBackgroundColor);
+    root.style.setProperty("--capsule-page-settings-bg", pageBackgrounds.settings ?? resolvedBackgroundColor);
+    root.style.setProperty("--capsule-page-home-text", pageTextColors.home ?? resolvedTextColor);
+    root.style.setProperty("--capsule-page-gallery-text", pageTextColors.gallery ?? resolvedTextColor);
+    root.style.setProperty("--capsule-page-timeline-text", pageTextColors.timeline ?? resolvedTextColor);
+    root.style.setProperty("--capsule-page-add-text", pageTextColors.add ?? resolvedTextColor);
+    root.style.setProperty("--capsule-page-settings-text", pageTextColors.settings ?? resolvedTextColor);
+    root.style.setProperty(
+      "--capsule-page-home-image",
+      pageBackgroundImages.home ? `url("${pageBackgroundImages.home}")` : "none"
+    );
+    root.style.setProperty(
+      "--capsule-page-gallery-image",
+      pageBackgroundImages.gallery ? `url("${pageBackgroundImages.gallery}")` : "none"
+    );
+    root.style.setProperty(
+      "--capsule-page-timeline-image",
+      pageBackgroundImages.timeline ? `url("${pageBackgroundImages.timeline}")` : "none"
+    );
+    root.style.setProperty(
+      "--capsule-page-add-image",
+      pageBackgroundImages.add ? `url("${pageBackgroundImages.add}")` : "none"
+    );
+    root.style.setProperty(
+      "--capsule-page-settings-image",
+      pageBackgroundImages.settings ? `url("${pageBackgroundImages.settings}")` : "none"
+    );
+
+    const pageOpacityHome = Math.min(Math.max(pageBackgroundOpacities.home ?? opacity, 0), 1);
+    const pageOpacityGallery = Math.min(Math.max(pageBackgroundOpacities.gallery ?? opacity, 0), 1);
+    const pageOpacityTimeline = Math.min(Math.max(pageBackgroundOpacities.timeline ?? opacity, 0), 1);
+    const pageOpacityAdd = Math.min(Math.max(pageBackgroundOpacities.add ?? opacity, 0), 1);
+    const pageOpacitySettings = Math.min(Math.max(pageBackgroundOpacities.settings ?? opacity, 0), 1);
+
+    root.style.setProperty("--capsule-page-home-opacity", `${pageOpacityHome}`);
+    root.style.setProperty("--capsule-page-gallery-opacity", `${pageOpacityGallery}`);
+    root.style.setProperty("--capsule-page-timeline-opacity", `${pageOpacityTimeline}`);
+    root.style.setProperty("--capsule-page-add-opacity", `${pageOpacityAdd}`);
+    root.style.setProperty("--capsule-page-settings-opacity", `${pageOpacitySettings}`);
+
+    root.style.setProperty("--capsule-page-home-tint", hexToRgba(pageBackgrounds.home ?? resolvedBackgroundColor, pageOpacityHome));
+    root.style.setProperty("--capsule-page-gallery-tint", hexToRgba(pageBackgrounds.gallery ?? resolvedBackgroundColor, pageOpacityGallery));
+    root.style.setProperty("--capsule-page-timeline-tint", hexToRgba(pageBackgrounds.timeline ?? resolvedBackgroundColor, pageOpacityTimeline));
+    root.style.setProperty("--capsule-page-add-tint", hexToRgba(pageBackgrounds.add ?? resolvedBackgroundColor, pageOpacityAdd));
+    root.style.setProperty("--capsule-page-settings-tint", hexToRgba(pageBackgrounds.settings ?? resolvedBackgroundColor, pageOpacitySettings));
+
+    root.style.setProperty("--capsule-page-home-navbar", pageNavbarColors.home ?? resolvedNavbarColor);
+    root.style.setProperty("--capsule-page-gallery-navbar", pageNavbarColors.gallery ?? resolvedNavbarColor);
+    root.style.setProperty("--capsule-page-timeline-navbar", pageNavbarColors.timeline ?? resolvedNavbarColor);
+    root.style.setProperty("--capsule-page-add-navbar", pageNavbarColors.add ?? resolvedNavbarColor);
+    root.style.setProperty("--capsule-page-settings-navbar", pageNavbarColors.settings ?? resolvedNavbarColor);
+  }, [
+    mood,
+    activeCapsule?.custom_background_color,
+    activeCapsule?.custom_background_opacity,
+    activeCapsule?.custom_highlight_color,
+    activeCapsule?.custom_navbar_color,
+    activeCapsule?.custom_page_background_opacities,
+    activeCapsule?.custom_page_backgrounds,
+    activeCapsule?.custom_page_background_images,
+    activeCapsule?.custom_page_navbar_colors,
+    activeCapsule?.custom_page_text_colors,
+    activeCapsule?.custom_text_color,
+  ]);
 
   return (
     <MoodContext.Provider value={{ mood, setMood }}>
