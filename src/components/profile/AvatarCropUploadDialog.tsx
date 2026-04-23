@@ -23,12 +23,20 @@ export default function AvatarCropUploadDialog({
   onStatusChange,
 }: AvatarCropUploadDialogProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dragStartRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startOffsetX: number;
+    startOffsetY: number;
+  } | null>(null);
   const [open, setOpen] = useState(false);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const previewTransform = useMemo(
     () => ({
@@ -105,6 +113,36 @@ export default function AvatarCropUploadDialog({
     }
   };
 
+  const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (!imageSrc) return;
+    dragStartRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startOffsetX: offsetX,
+      startOffsetY: offsetY,
+    };
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    const state = dragStartRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    const nextX = state.startOffsetX + (event.clientX - state.startX);
+    const nextY = state.startOffsetY + (event.clientY - state.startY);
+    setOffsetX(nextX);
+    setOffsetY(nextY);
+  };
+
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStartRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    dragStartRef.current = null;
+    setDragging(false);
+    event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+
   return (
     <>
       <input
@@ -124,25 +162,35 @@ export default function AvatarCropUploadDialog({
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Crop & Zoom Avatar</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              Zoom and position the area you want to use as your avatar.
+            </p>
           </DialogHeader>
 
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="space-y-4">
             <div className="rounded-2xl border border-border/70 bg-background/40 p-4 grid place-items-center">
               <div
-                className="relative overflow-hidden rounded-full border-2 border-primary/50 shadow-xl"
+                className="relative overflow-hidden rounded-full border-2 border-primary/50 shadow-xl touch-none"
                 style={{ width: PREVIEW_SIZE, height: PREVIEW_SIZE }}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
               >
                 {imageSrc ? (
                   <img
                     src={imageSrc}
                     alt="Avatar crop preview"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-150 ease-out"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-150 ease-out select-none"
                     style={previewTransform}
                     draggable={false}
                   />
                 ) : null}
                 <div className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-white/35" />
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {dragging ? "Dragging..." : "Drag image to reposition"}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-border/70 bg-background/45 p-4 space-y-4">
@@ -157,33 +205,11 @@ export default function AvatarCropUploadDialog({
                   className="w-full"
                 />
               </Control>
-              <Control label="Move left / right">
-                <input
-                  type="range"
-                  min={-140}
-                  max={140}
-                  step={1}
-                  value={offsetX}
-                  onChange={(e) => setOffsetX(Number(e.target.value))}
-                  className="w-full"
-                />
-              </Control>
-              <Control label="Move up / down">
-                <input
-                  type="range"
-                  min={-140}
-                  max={140}
-                  step={1}
-                  value={offsetY}
-                  onChange={(e) => setOffsetY(Number(e.target.value))}
-                  className="w-full"
-                />
-              </Control>
 
-              <div className="pt-2 flex gap-2">
+              <div className="pt-2 flex flex-wrap justify-end gap-2">
                 <Button
                   variant="outline"
-                  className="rounded-full flex-1"
+                  className="rounded-full min-w-[110px]"
                   onClick={() => {
                     setZoom(1);
                     setOffsetX(0);
@@ -194,7 +220,7 @@ export default function AvatarCropUploadDialog({
                   Reset
                 </Button>
                 <Button
-                  className="rounded-full flex-1"
+                  className="rounded-full min-w-[140px]"
                   onClick={() => void onUpload()}
                   disabled={uploading}
                 >
