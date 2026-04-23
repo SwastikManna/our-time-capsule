@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Pencil, Save, ShieldCheck, UsersRound } from "lucide-react";
+import { Pencil, Save, ShieldCheck, UsersRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -41,9 +41,13 @@ type FriendProfile = {
 
 export default function MyProfilePage() {
   const { profile, refreshCapsules, memberships, user } = useAuth();
+  const displayNameInputRef = useRef<HTMLInputElement | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedFriend, setSelectedFriend] = useState<FriendProfile | null>(null);
   const [avatarExpanded, setAvatarExpanded] = useState(false);
+  const [avatarUploadStatus, setAvatarUploadStatus] = useState<
+    "idle" | "processing" | "uploading" | "done" | "error"
+  >("idle");
 
   const [fullName, setFullName] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -65,6 +69,15 @@ export default function MyProfilePage() {
     setPhone((profile as { phone?: string | null })?.phone ?? "");
     setAvatarUrl((profile as { avatar_url?: string | null })?.avatar_url ?? "");
   }, [profile]);
+
+  useEffect(() => {
+    if (!isEditing) return;
+    const timer = window.setTimeout(() => {
+      displayNameInputRef.current?.focus();
+      displayNameInputRef.current?.select();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isEditing]);
 
   const { data: memberRows } = useQuery({
     queryKey: ["profile-member-network", user?.id, capsuleIds.join(",")],
@@ -160,6 +173,25 @@ export default function MyProfilePage() {
     },
   });
 
+  const resetDraftFromProfile = () => {
+    setFullName((profile as { full_name?: string | null })?.full_name ?? "");
+    setDisplayName(profile?.display_name ?? "");
+    setDateOfBirth((profile as { date_of_birth?: string | null })?.date_of_birth ?? "");
+    setBio((profile as { bio?: string | null })?.bio ?? "");
+    setPhone((profile as { phone?: string | null })?.phone ?? "");
+    setAvatarUrl((profile as { avatar_url?: string | null })?.avatar_url ?? "");
+    setAvatarUploadStatus("idle");
+  };
+
+  const onCancelEdit = () => {
+    resetDraftFromProfile();
+    setIsEditing(false);
+  };
+
+  const onSaveProfile = () => {
+    updateMutation.mutate();
+  };
+
   return (
     <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
       <div className="container mx-auto max-w-6xl space-y-6">
@@ -169,13 +201,30 @@ export default function MyProfilePage() {
               <h1 className="font-display text-4xl">My Profile</h1>
               <p className="account-muted mt-2">Your account identity and personal connections.</p>
             </div>
-            <Button
-              className={isEditing ? "account-primary-btn rounded-full" : "account-outline-btn rounded-full"}
-              onClick={() => setIsEditing((prev) => !prev)}
-            >
-              <Pencil className="w-4 h-4 mr-1" />
-              {isEditing ? "Cancel Edit" : "Edit Data"}
-            </Button>
+            {!isEditing ? (
+              <Button
+                className="account-outline-btn rounded-full shadow-[0_0_0_1px_hsl(var(--primary)/0.25),0_0_18px_hsl(var(--primary)/0.22)]"
+                onClick={() => setIsEditing(true)}
+              >
+                <Pencil className="w-4 h-4 mr-1" />
+                Edit Data
+              </Button>
+            ) : (
+              <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+                <Button
+                  className="account-primary-btn rounded-full"
+                  onClick={onSaveProfile}
+                  disabled={updateMutation.isPending}
+                >
+                  <Save className="w-4 h-4 mr-1" />
+                  {updateMutation.isPending ? "Saving..." : "Save Profile"}
+                </Button>
+                <Button className="account-outline-btn rounded-full" onClick={onCancelEdit} disabled={updateMutation.isPending}>
+                  <X className="w-4 h-4 mr-1" />
+                  Cancel Edit
+                </Button>
+              </div>
+            )}
           </div>
         </section>
 
@@ -196,14 +245,20 @@ export default function MyProfilePage() {
                 </Avatar>
               </button>
               {isEditing && user && (
-                <AvatarCropUploadDialog
-                  userId={user.id}
-                  onUploaded={(url) => {
-                    setAvatarUrl(url);
-                    toast.success("Cropped avatar ready. Click Save Changes to store it.");
-                  }}
-                  className="account-outline-btn mt-4 rounded-full"
-                />
+                <div className="mt-4 w-full max-w-xs space-y-2">
+                  <AvatarCropUploadDialog
+                    userId={user.id}
+                    onStatusChange={setAvatarUploadStatus}
+                    onUploaded={(url) => {
+                      setAvatarUrl(url);
+                      toast.success("Cropped avatar ready. Click Save Profile to store it.");
+                    }}
+                    className="account-outline-btn rounded-full w-full justify-center"
+                  />
+                  <p className="text-xs account-muted text-center">
+                    Max size: 8MB · {avatarUploadStatus === "uploading" ? "Uploading..." : avatarUploadStatus === "processing" ? "Preparing image..." : avatarUploadStatus === "done" ? "Upload complete." : avatarUploadStatus === "error" ? "Upload failed. Try again." : "Ready to upload."}
+                  </p>
+                </div>
               )}
             </div>
 
@@ -264,7 +319,12 @@ export default function MyProfilePage() {
               </ProfileField>
 
               <ProfileField label="Display Name" value={displayName || "Not set"} editing={isEditing}>
-                <Input className="account-edit-input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+                <Input
+                  ref={displayNameInputRef}
+                  className="account-edit-input"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                />
               </ProfileField>
 
               <ProfileField label="Email" value={profile?.email ?? "-"} editing={false} />
@@ -289,15 +349,8 @@ export default function MyProfilePage() {
             </div>
 
             {isEditing && (
-              <div className="mt-6 flex justify-end">
-                <Button
-                  className="account-primary-btn rounded-full"
-                  onClick={() => updateMutation.mutate()}
-                  disabled={updateMutation.isPending}
-                >
-                  <Save className="w-4 h-4 mr-1" />
-                  {updateMutation.isPending ? "Saving..." : "Save Changes"}
-                </Button>
+              <div className="mt-6 text-xs account-muted">
+                Review your changes, then use <span className="font-semibold">Save Profile</span> in the top-right.
               </div>
             )}
           </article>

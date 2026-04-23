@@ -13,12 +13,14 @@ type AvatarCropUploadDialogProps = {
   userId: string;
   onUploaded: (publicUrl: string) => void;
   className?: string;
+  onStatusChange?: (status: "idle" | "processing" | "uploading" | "done" | "error") => void;
 };
 
 export default function AvatarCropUploadDialog({
   userId,
   onUploaded,
   className,
+  onStatusChange,
 }: AvatarCropUploadDialogProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -41,24 +43,29 @@ export default function AvatarCropUploadDialog({
 
     if (!file.type.startsWith("image/")) {
       toast.error("Please select an image file.");
+      onStatusChange?.("error");
       event.target.value = "";
       return;
     }
     if (file.size > MAX_FILE_MB * 1024 * 1024) {
       toast.error(`Image is too large. Max size is ${MAX_FILE_MB}MB.`);
+      onStatusChange?.("error");
       event.target.value = "";
       return;
     }
 
     try {
+      onStatusChange?.("processing");
       const dataUrl = await fileToDataUrl(file);
       setImageSrc(dataUrl);
       setZoom(1);
       setOffsetX(0);
       setOffsetY(0);
       setOpen(true);
+      onStatusChange?.("idle");
     } catch {
       toast.error("Could not read this image.");
+      onStatusChange?.("error");
     } finally {
       event.target.value = "";
     }
@@ -67,6 +74,7 @@ export default function AvatarCropUploadDialog({
   const onUpload = async () => {
     if (!imageSrc) return;
     setUploading(true);
+    onStatusChange?.("uploading");
     try {
       const blob = await buildCircularAvatarBlob({
         src: imageSrc,
@@ -88,8 +96,10 @@ export default function AvatarCropUploadDialog({
       onUploaded(data.publicUrl);
       toast.success("Profile image updated.");
       setOpen(false);
+      onStatusChange?.("done");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not upload avatar.");
+      onStatusChange?.("error");
     } finally {
       setUploading(false);
     }
@@ -289,4 +299,3 @@ async function loadImage(src: string) {
     image.src = src;
   });
 }
-
