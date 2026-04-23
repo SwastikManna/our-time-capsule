@@ -56,19 +56,31 @@ export default function Navbar() {
     : undefined;
 
   return (
-    <nav className="sticky top-0 z-50 navbar-themed border-b" style={navStyle}>
-      <div className="container mx-auto flex items-center justify-between h-14 px-4">
-        <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/capsules"} className="flex items-center gap-2 group">
+    <nav
+      className="sticky top-0 z-50 navbar-themed border-b pt-[env(safe-area-inset-top)]"
+      style={navStyle}
+      role="navigation"
+      aria-label="Capsule navigation"
+    >
+      <div className="container mx-auto px-4 py-2">
+        <div className="flex items-center justify-between gap-2 min-h-10">
+          <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/capsules"} className="flex items-center gap-2 group min-w-0">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
             <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))" }} />
           </motion.div>
-          <span className="font-display text-lg font-semibold text-foreground hidden sm:inline" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
+            <span className="font-display text-base sm:text-lg font-semibold text-foreground truncate hidden sm:inline" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
             Our Time Capsule
           </span>
-          <span className="font-script text-base text-primary sm:hidden" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>OTC</span>
+            <span className="font-script text-base text-primary sm:hidden" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>OTC</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <MoodSelector textColor={pageNavbarTextColor} />
+            <SettingsPill pathname={pathname} navbarTextColor={pageNavbarTextColor} />
+          </div>
+        </div>
+
+        <div className="mt-1.5 -mx-1 overflow-x-auto nav-scrollbar">
+          <div className="flex w-max min-w-full items-center gap-1 px-1 pb-1">
             {links.map(({ route, label, icon: Icon }) => (
               <NavItem
                 key={route}
@@ -80,30 +92,28 @@ export default function Navbar() {
                 navbarTextColor={pageNavbarTextColor}
               />
             ))}
+            {activeCapsule && (
+              <div className="ml-1 flex items-center gap-1 rounded-full border border-border/60 bg-background/35 px-3 py-2 shrink-0">
+                <span className="text-xs font-semibold text-foreground truncate max-w-[140px]" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
+                  {activeCapsule.name}
+                </span>
+                <span
+                  className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-primary"
+                  style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
+                >
+                  {activeCapsule.type}
+                </span>
+              </div>
+            )}
+            <Link
+              to="/app/capsules"
+              className="hidden md:flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/6 transition-colors shrink-0"
+              style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
+            >
+              <Layers3 className="w-4 h-4" />
+              My Capsules
+            </Link>
           </div>
-          {activeCapsule && (
-            <div className="hidden lg:flex items-center gap-2 rounded-full border border-border/60 bg-background/35 px-3 py-1.5">
-              <span className="text-xs font-semibold text-foreground truncate max-w-[170px]" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
-                {activeCapsule.name}
-              </span>
-              <span
-                className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-primary"
-                style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
-              >
-                {activeCapsule.type}
-              </span>
-            </div>
-          )}
-          <MoodSelector textColor={pageNavbarTextColor} />
-          <Link
-            to="/app/capsules"
-            className="hidden md:flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/6 transition-colors"
-            style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
-          >
-            <Layers3 className="w-4 h-4" />
-            My Capsules
-          </Link>
-          <SettingsPill pathname={pathname} navbarTextColor={pageNavbarTextColor} />
         </div>
       </div>
     </nav>
@@ -168,7 +178,7 @@ function NavItem({
     <Link
       to={to}
       className={cn(
-        "relative flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300",
+        "relative flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300 min-h-10 shrink-0",
         isActive
           ? "bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.9)] ring-1 ring-primary/35"
           : "text-muted-foreground hover:text-foreground hover:bg-foreground/6"

@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Select,
   SelectContent,
@@ -23,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,7 @@ type CapsuleMemberProfile = {
   id: string;
   display_name: string | null;
   email: string;
+  avatar_url: string | null;
 };
 
 type CapsuleMemberRow = {
@@ -104,6 +107,11 @@ export default function SettingsPage() {
   );
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [accountDeleteConfirmation, setAccountDeleteConfirmation] = useState("");
+  const [selectedProfile, setSelectedProfile] = useState<{
+    id: string;
+    name: string | null;
+    avatarUrl: string | null;
+  } | null>(null);
 
   useEffect(() => {
     setDisplayName(profile?.display_name ?? "");
@@ -123,7 +131,7 @@ export default function SettingsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("capsule_members")
-        .select("id, role, user_id, profile:profiles(id, display_name, email)")
+        .select("id, role, user_id, profile:profiles(id, display_name, email, avatar_url)")
         .eq("capsule_id", activeCapsule!.id)
         .order("joined_at", { ascending: true });
 
@@ -529,10 +537,30 @@ export default function SettingsPage() {
                         className="rounded-2xl border border-border/60 bg-background/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground truncate">
-                            {displayNameValue}
-                            {isSelf ? " (You)" : ""}
-                          </p>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              if (!member.profile?.id) return;
+                              setSelectedProfile({
+                                id: member.profile.id,
+                                name: displayNameValue,
+                                avatarUrl: member.profile.avatar_url ?? null,
+                              });
+                            }}
+                            className="flex items-center gap-2 text-sm font-semibold text-foreground truncate rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          >
+                            <Avatar className="h-8 w-8 border border-border/60">
+                              <AvatarImage src={member.profile?.avatar_url || ""} alt={displayNameValue} />
+                              <AvatarFallback className="text-[10px]">
+                                {displayNameValue.slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="truncate">
+                              {displayNameValue}
+                              {isSelf ? " (You)" : ""}
+                            </span>
+                          </button>
                           <p className="text-xs text-muted-foreground truncate">
                             {member.profile?.email ?? "No email available"}
                           </p>
@@ -718,6 +746,14 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <PublicProfileDialog
+        userId={selectedProfile?.id ?? null}
+        open={!!selectedProfile}
+        onOpenChange={(open) => !open && setSelectedProfile(null)}
+        initialName={selectedProfile?.name}
+        initialAvatarUrl={selectedProfile?.avatarUrl}
+      />
     </div>
   );
 }

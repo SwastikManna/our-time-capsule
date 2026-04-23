@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CalendarDays, Camera, Pencil, Save, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { Pencil, Save, ShieldCheck, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
+import AvatarLightbox from "@/components/profile/AvatarLightbox";
+import AvatarCropUploadDialog from "@/components/profile/AvatarCropUploadDialog";
 
 type MemberRow = {
   capsule_id: string;
@@ -29,7 +31,7 @@ type MemberRow = {
 type FriendProfile = {
   id: string;
   displayName: string;
-  email: string;
+  email: string | null;
   avatarUrl: string | null;
   fullName: string | null;
   bio: string | null;
@@ -39,9 +41,9 @@ type FriendProfile = {
 
 export default function MyProfilePage() {
   const { profile, refreshCapsules, memberships, user } = useAuth();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedFriend, setSelectedFriend] = useState<FriendProfile | null>(null);
+  const [avatarExpanded, setAvatarExpanded] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -82,17 +84,28 @@ export default function MyProfilePage() {
       (row) => row.capsule?.type === "couple" && row.user_id !== user?.id
     );
     const partnerName = partnerCandidate?.user?.display_name || partnerCandidate?.user?.email || "Not linked yet";
+    const partnerProfile = partnerCandidate
+      ? {
+          id: partnerCandidate.user_id,
+          displayName: partnerCandidate.user?.display_name || partnerCandidate.user?.email || "Partner",
+          email: partnerCandidate.user?.email ?? null,
+          avatarUrl: partnerCandidate.user?.avatar_url ?? null,
+          fullName: partnerCandidate.user?.full_name ?? null,
+          bio: partnerCandidate.user?.bio ?? null,
+          phone: partnerCandidate.user?.phone ?? null,
+          dateOfBirth: partnerCandidate.user?.date_of_birth ?? null,
+        }
+      : null;
 
     const friendMap = new Map<string, FriendProfile>();
     for (const row of memberRows ?? []) {
       if (row.user_id === user?.id) continue;
       const displayLabel = row.user?.display_name || row.user?.full_name || row.user?.email;
-      const email = row.user?.email;
-      if (!displayLabel || !email) continue;
+      if (!displayLabel) continue;
       friendMap.set(row.user_id, {
         id: row.user_id,
         displayName: displayLabel,
-        email,
+        email: row.user?.email ?? null,
         avatarUrl: row.user?.avatar_url ?? null,
         fullName: row.user?.full_name ?? null,
         bio: row.user?.bio ?? null,
@@ -103,6 +116,7 @@ export default function MyProfilePage() {
 
     return {
       partnerName,
+      partnerProfile,
       friends: Array.from(friendMap.values()).slice(0, 8),
     };
   }, [memberRows, user?.id]);
@@ -146,33 +160,6 @@ export default function MyProfilePage() {
     },
   });
 
-  const onUploadAvatar = async (file: File) => {
-    if (!user) return;
-    const ext = file.name.split(".").pop() || "jpg";
-    const storagePath = `profile-images/${user.id}/${crypto.randomUUID()}.${ext}`;
-
-    const { error: uploadError } = await supabase.storage.from("event-images").upload(storagePath, file, {
-      upsert: false,
-    });
-    if (uploadError) throw uploadError;
-
-    const { data } = supabase.storage.from("event-images").getPublicUrl(storagePath);
-    setAvatarUrl(data.publicUrl);
-    toast.success("Profile image uploaded");
-  };
-
-  const onFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      await onUploadAvatar(file);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not upload image");
-    } finally {
-      e.target.value = "";
-    }
-  };
-
   return (
     <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
       <div className="container mx-auto max-w-6xl space-y-6">
@@ -195,18 +182,28 @@ export default function MyProfilePage() {
         <section className="grid lg:grid-cols-[0.95fr_1.05fr] gap-4">
           <article className="account-card rounded-3xl p-6">
             <div className="flex flex-col items-center text-center">
-              <Avatar className="h-36 w-36 border border-rose-200/30">
-                <AvatarImage src={avatarUrl || ""} alt={displayName || "Profile"} />
-                <AvatarFallback className="text-3xl">
-                  {(displayName || profile?.email || "U").slice(0, 1).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onFileChange(e)} />
-              {isEditing && (
-                <Button className="account-outline-btn mt-4 rounded-full" onClick={() => fileInputRef.current?.click()}>
-                  <Camera className="w-4 h-4 mr-1" />
-                  Upload Profile Photo
-                </Button>
+              <button
+                type="button"
+                onClick={() => setAvatarExpanded(true)}
+                className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label="Expand profile avatar"
+              >
+                <Avatar className="h-36 w-36 border border-rose-200/30">
+                  <AvatarImage src={avatarUrl || ""} alt={displayName || "Profile"} />
+                  <AvatarFallback className="text-3xl">
+                    {(displayName || profile?.email || "U").slice(0, 1).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </button>
+              {isEditing && user && (
+                <AvatarCropUploadDialog
+                  userId={user.id}
+                  onUploaded={(url) => {
+                    setAvatarUrl(url);
+                    toast.success("Cropped avatar ready. Click Save Changes to store it.");
+                  }}
+                  className="account-outline-btn mt-4 rounded-full"
+                />
               )}
             </div>
 
@@ -226,7 +223,17 @@ export default function MyProfilePage() {
             <div className="mt-5 space-y-3">
               <div className="account-soft-card rounded-xl p-3">
                 <p className="text-xs uppercase tracking-[0.16em] account-muted">Partner</p>
-                <p className="mt-1">{network.partnerName}</p>
+                {network.partnerProfile ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFriend(network.partnerProfile)}
+                    className="mt-1 rounded-full border border-rose-200/25 px-2 py-1 text-sm bg-rose-50/10 hover:bg-rose-100/15 transition"
+                  >
+                    {network.partnerName}
+                  </button>
+                ) : (
+                  <p className="mt-1">{network.partnerName}</p>
+                )}
               </div>
               <div className="account-soft-card rounded-xl p-3">
                 <p className="text-xs uppercase tracking-[0.16em] account-muted">Friends</p>
@@ -297,48 +304,20 @@ export default function MyProfilePage() {
         </section>
       </div>
 
-      <Dialog open={!!selectedFriend} onOpenChange={(open) => !open && setSelectedFriend(null)}>
-        <DialogContent className="account-card border-rose-200/20 sm:max-w-lg">
-          {selectedFriend && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="font-display text-3xl">Friend Profile</DialogTitle>
-              </DialogHeader>
-              <div className="flex items-center gap-3">
-                <Avatar className="h-16 w-16 border border-rose-200/30">
-                  <AvatarImage src={selectedFriend.avatarUrl || ""} alt={selectedFriend.displayName} />
-                  <AvatarFallback>
-                    {selectedFriend.displayName.slice(0, 1).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="text-xl font-display">{selectedFriend.displayName}</p>
-                  <p className="account-muted text-sm">{selectedFriend.email}</p>
-                </div>
-              </div>
+      <PublicProfileDialog
+        userId={selectedFriend?.id ?? null}
+        open={!!selectedFriend}
+        onOpenChange={(open) => !open && setSelectedFriend(null)}
+        initialName={selectedFriend?.displayName}
+        initialAvatarUrl={selectedFriend?.avatarUrl}
+      />
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="account-soft-card rounded-xl p-3">
-                  <p className="account-muted text-xs uppercase tracking-[0.12em]">Full Name</p>
-                  <p className="mt-1 text-sm">{selectedFriend.fullName || "Not shared"}</p>
-                </div>
-                <div className="account-soft-card rounded-xl p-3">
-                  <p className="account-muted text-xs uppercase tracking-[0.12em]">Date Of Birth</p>
-                  <p className="mt-1 text-sm">{selectedFriend.dateOfBirth || "Not shared"}</p>
-                </div>
-                <div className="account-soft-card rounded-xl p-3 col-span-2">
-                  <p className="account-muted text-xs uppercase tracking-[0.12em]">Phone</p>
-                  <p className="mt-1 text-sm">{selectedFriend.phone || "Not shared"}</p>
-                </div>
-                <div className="account-soft-card rounded-xl p-3 col-span-2">
-                  <p className="account-muted text-xs uppercase tracking-[0.12em]">About</p>
-                  <p className="mt-1 text-sm">{selectedFriend.bio || "No bio yet"}</p>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <AvatarLightbox
+        open={avatarExpanded}
+        onOpenChange={setAvatarExpanded}
+        imageUrl={avatarUrl || null}
+        title="My Avatar"
+      />
     </div>
   );
 }

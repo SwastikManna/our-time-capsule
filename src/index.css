@@ -1246,3 +1246,16 @@
 .account-edit-input::-webkit-calendar-picker-indicator {
   filter: invert(0.15);
 }
+
+.nav-scrollbar::-webkit-scrollbar {
+  height: 4px;
+}
+
+.nav-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.45);
+  border-radius: 999px;
+}
+
+.nav-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}

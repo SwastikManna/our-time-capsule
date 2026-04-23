@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 
 type CapsuleFilter = "all" | "owned" | "shared" | "recent";
 
@@ -37,6 +38,11 @@ export default function MyCapsulesPage() {
   const [inviteCode, setInviteCode] = useState("");
   const [loadingCreate, setLoadingCreate] = useState(false);
   const [loadingJoin, setLoadingJoin] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<{
+    id: string;
+    name: string | null;
+    avatarUrl: string | null;
+  } | null>(null);
 
   const capsuleIds = useMemo(
     () => memberships.map((membership) => membership.capsule_id),
@@ -285,16 +291,49 @@ export default function MyCapsulesPage() {
                       <p className="text-xs account-muted mt-1 capitalize">
                         {membership.capsule.type} capsule - role: {membership.role}
                       </p>
-                      <p className="text-xs account-muted mt-1">
-                        Owner: {owner?.user?.display_name || owner?.user?.email || "Unknown"}
-                      </p>
+                      <div className="text-xs account-muted mt-1">
+                        Owner:{" "}
+                        {owner?.user_id ? (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setSelectedProfile({
+                                id: owner.user_id,
+                                name: owner.user?.display_name || owner.user?.email || "Unknown",
+                                avatarUrl: owner.user?.avatar_url ?? null,
+                              });
+                            }}
+                            className="underline decoration-dotted underline-offset-2 hover:text-foreground"
+                          >
+                            {owner?.user?.display_name || owner?.user?.email || "Unknown"}
+                          </button>
+                        ) : (
+                          "Unknown"
+                        )}
+                      </div>
 
                       <div className="mt-3 flex items-center gap-2">
                         {previewMembers.map((member) => (
-                          <Avatar key={member.user_id} className="h-7 w-7 border border-border/70">
-                            <AvatarImage src={member.user?.avatar_url || ""} alt={member.user?.display_name || "Member"} />
-                            <AvatarFallback className="text-[10px]">{initialsFromMember(member)}</AvatarFallback>
-                          </Avatar>
+                          <button
+                            key={member.user_id}
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setSelectedProfile({
+                                id: member.user_id,
+                                name: member.user?.display_name || member.user?.email || "Member",
+                                avatarUrl: member.user?.avatar_url ?? null,
+                              });
+                            }}
+                            className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            aria-label={`Open ${member.user?.display_name || "member"} public profile`}
+                          >
+                            <Avatar className="h-8 w-8 border border-border/70 hover:brightness-110 transition">
+                              <AvatarImage src={member.user?.avatar_url || ""} alt={member.user?.display_name || "Member"} />
+                              <AvatarFallback className="text-[10px]">{initialsFromMember(member)}</AvatarFallback>
+                            </Avatar>
+                          </button>
                         ))}
                         {memberCount > previewMembers.length && (
                           <span className="text-xs account-muted">
@@ -340,6 +379,14 @@ export default function MyCapsulesPage() {
           )}
         </section>
       </div>
+
+      <PublicProfileDialog
+        userId={selectedProfile?.id ?? null}
+        open={!!selectedProfile}
+        onOpenChange={(open) => !open && setSelectedProfile(null)}
+        initialName={selectedProfile?.name}
+        initialAvatarUrl={selectedProfile?.avatarUrl}
+      />
     </div>
   );
 }
