@@ -1,0 +1,484 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Caveat:wght@500;600&display=swap");
+
+.lp-root {
+  --lp-x: 0;
+  --lp-y: 0;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+  color: #fbeedd;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  background: #140b24;
+}
+
+/* Background: drop your image at /public/landing-bg.jpg. The gradients below are the fallback sunset. */
+.lp-bg {
+  position: absolute;
+  inset: -3%;
+  z-index: -4;
+  background-image:
+    url("/landing-bg.jpg"),
+    radial-gradient(ellipse 26% 12% at 66% 100%, rgba(255, 220, 150, 0.95), rgba(255, 150, 70, 0.5) 45%, transparent 75%),
+    radial-gradient(ellipse 95% 42% at 50% 100%, #f28c3b 0%, #c6522f 38%, transparent 78%),
+    linear-gradient(180deg, #0f0a22 0%, #231446 28%, #4a2252 52%, #8c3a4a 74%, #d2622f 100%);
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transform: translate3d(calc(var(--lp-x) * -8px), calc(var(--lp-y) * -6px), 0);
+  transition: transform 0.5s ease-out;
+}
+
+.lp-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.4px 1.4px at 8% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 18% 30%, #ffe9d2, transparent),
+    radial-gradient(1.6px 1.6px at 27% 8%, #fff, transparent),
+    radial-gradient(1px 1px at 36% 22%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 45% 14%, #ffe9d2, transparent),
+    radial-gradient(1px 1px at 54% 6%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 63% 26%, #fff, transparent),
+    radial-gradient(1px 1px at 72% 10%, #ffe9d2, transparent),
+    radial-gradient(1.3px 1.3px at 81% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 8%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 95% 32%, #ffe9d2, transparent),
+    radial-gradient(1px 1px at 12% 44%, #fff, transparent),
+    radial-gradient(1px 1px at 58% 40%, #ffe9d2, transparent);
+  animation: lp-twinkle 5s ease-in-out infinite alternate;
+}
+
+.lp-shoot {
+  position: absolute;
+  top: 16%;
+  left: 44%;
+  z-index: -3;
+  width: 130px;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95));
+  border-radius: 999px;
+  opacity: 0;
+  transform: rotate(-28deg);
+  animation: lp-shoot 9s ease-in 2s infinite;
+}
+
+.lp-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 4, 20, 0.55) 0%, transparent 24%, transparent 62%, rgba(8, 4, 16, 0.5) 100%),
+    radial-gradient(ellipse at 28% 45%, rgba(10, 5, 25, 0.3), transparent 60%);
+}
+
+/* Header */
+.lp-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.6rem 5vw;
+}
+
+.lp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: #fff3e3;
+  text-decoration: none;
+  font-style: italic;
+  font-size: 1.7rem;
+  white-space: nowrap;
+}
+
+.lp-logo-icon {
+  width: 2.1rem;
+  height: 2.1rem;
+  color: #f0c58f;
+}
+
+.lp-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.12));
+}
+
+.lp-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2rem;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+.lp-nav a {
+  color: #fbeedd;
+  text-decoration: none;
+  opacity: 0.92;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.lp-nav a:hover {
+  opacity: 1;
+  color: #ffd2a1;
+}
+
+.lp-nav-heart {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #ff7f8e;
+}
+
+/* Layout */
+.lp-main {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 4vw;
+  min-height: calc(100vh - 5.5rem);
+  padding: 0 5vw 8vh;
+}
+
+.lp-left {
+  padding-left: 1.5vw;
+}
+
+.lp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin: 0 0 1.2rem;
+  color: #e9a96b;
+  font-size: 0.85rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+
+.lp-eyebrow::before,
+.lp-eyebrow::after {
+  content: "";
+  width: 70px;
+  height: 1px;
+  background: rgba(233, 169, 107, 0.7);
+}
+
+.lp-title-wrap {
+  position: relative;
+  display: inline-block;
+  padding-right: 4rem;
+}
+
+.lp-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(3.8rem, 9.5vw, 8.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #fff7ec 0%, #f6d8b2 52%, #d69a62 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 28px rgba(255, 170, 90, 0.28));
+}
+
+.lp-title-2 {
+  padding-left: 0.22em;
+}
+
+.lp-swirl {
+  position: absolute;
+  inset: -2% 0 -4% 20%;
+  width: 80%;
+  height: 106%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.45));
+}
+
+.lp-title-heart {
+  position: absolute;
+  right: 1.6rem;
+  bottom: 18%;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: #ffe3c4;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.7));
+  animation: lp-beat 3.2s ease-in-out infinite;
+}
+
+.lp-sub {
+  margin: 1.6rem 0 0;
+  max-width: 30rem;
+  color: #f7e4cf;
+  font-style: italic;
+  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+  line-height: 1.35;
+  text-shadow: 0 2px 16px rgba(30, 8, 40, 0.55);
+}
+
+.lp-flourish {
+  display: block;
+  width: 7.5rem;
+  height: 2px;
+  margin: 1.2rem 0 2.4rem 5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 185, 0.9), transparent);
+}
+
+.lp-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-left: 4.5rem;
+  padding: 0.95rem 2.3rem;
+  color: #fff3e6;
+  font-size: 1.25rem;
+  text-decoration: none;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 190, 190, 0.6);
+  background: linear-gradient(135deg, rgba(226, 96, 104, 0.95), rgba(150, 46, 72, 0.95));
+  box-shadow:
+    0 0 0 5px rgba(255, 150, 150, 0.08),
+    0 12px 44px rgba(222, 80, 100, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lp-cta:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 6px rgba(255, 150, 150, 0.12),
+    0 18px 54px rgba(222, 80, 100, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.lp-cta-arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  transition: transform 0.25s ease;
+}
+
+.lp-cta:hover .lp-cta-arrow {
+  transform: translateX(4px);
+}
+
+/* Glass card + polaroids */
+.lp-right {
+  display: flex;
+  justify-content: center;
+}
+
+.lp-card-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 38rem;
+  transform: translate3d(calc(var(--lp-x) * 6px), calc(var(--lp-y) * 5px), 0);
+  transition: transform 0.5s ease-out;
+}
+
+.lp-card {
+  position: relative;
+  padding: 2.3rem 2.6rem 1.9rem;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 70px rgba(30, 8, 40, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: rotate(-2.2deg);
+}
+
+.lp-card p {
+  margin: 0 0 1.1rem;
+  color: #fff4e6;
+  font-style: italic;
+  font-size: clamp(1.15rem, 1.55vw, 1.42rem);
+  line-height: 1.5;
+  text-shadow: 0 1px 12px rgba(40, 10, 40, 0.45);
+}
+
+.lp-card-heart {
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-bottom: 0.8rem;
+  color: #ff8d9b;
+}
+
+.lp-card .lp-signature {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 1.3rem 0 0;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.1vw, 1.95rem);
+  color: #2a1530;
+  text-shadow: none;
+  transform: rotate(-3deg);
+}
+
+.lp-signature-heart {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: #2a1530;
+}
+
+.lp-polaroid {
+  position: absolute;
+  width: clamp(105px, 11.5vw, 165px);
+  padding: 8px 8px 22px;
+  background: #f4e8d6;
+  box-shadow: 0 14px 34px rgba(20, 6, 30, 0.45);
+}
+
+.lp-polaroid-top {
+  top: -11%;
+  right: -6%;
+  transform: rotate(8deg);
+}
+
+.lp-polaroid-bottom {
+  bottom: -12%;
+  left: -8%;
+  transform: rotate(-9deg);
+}
+
+.lp-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 58px;
+  height: 22px;
+  background: rgba(224, 200, 152, 0.82);
+  transform: translateX(-50%) rotate(-4deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.lp-photo {
+  aspect-ratio: 1 / 1.05;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Optional: add /public/polaroid-sunset.jpg and /public/polaroid-flowers.jpg to replace these placeholders. */
+.lp-photo-sunset {
+  background-image:
+    url("/polaroid-sunset.jpg"),
+    radial-gradient(circle at 68% 80%, #ffe3a2 0 6%, transparent 7%),
+    linear-gradient(180deg, #2d2555 0%, #b0536a 52%, #f2a65a 79%, #2b1b1c 80%);
+}
+
+.lp-photo-flowers {
+  background-image:
+    url("/polaroid-flowers.jpg"),
+    radial-gradient(circle at 30% 42%, #f6c744 0 9%, transparent 10%),
+    radial-gradient(circle at 64% 56%, #f0b830 0 8%, transparent 9%),
+    radial-gradient(circle at 46% 26%, #f8d45c 0 7%, transparent 8%),
+    linear-gradient(180deg, #e8b98b, #62753a);
+}
+
+/* Animations */
+@keyframes lp-twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@keyframes lp-shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-28deg); }
+  4% { opacity: 1; }
+  14% { opacity: 0; transform: translate(-220px, 120px) rotate(-28deg); }
+  100% { opacity: 0; transform: translate(-220px, 120px) rotate(-28deg); }
+}
+
+@keyframes lp-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .lp-main {
+    grid-template-columns: 1fr;
+    gap: 4rem;
+    padding-top: 1rem;
+    padding-bottom: 6rem;
+  }
+
+  .lp-left {
+    padding-left: 0;
+  }
+
+  .lp-nav a:not(:first-of-type) {
+    display: none;
+  }
+
+  .lp-flourish,
+  .lp-cta {
+    margin-left: 0;
+  }
+
+  .lp-title-wrap {
+    padding-right: 3rem;
+  }
+
+  .lp-card-wrap {
+    max-width: 32rem;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .lp-logo {
+    font-size: 1.25rem;
+  }
+
+  .lp-rule {
+    display: none;
+  }
+
+  .lp-header {
+    justify-content: space-between;
+  }
+
+  .lp-card {
+    padding: 1.8rem 1.5rem 1.4rem;
+  }
+
+  .lp-polaroid {
+    width: 92px;
+  }
+
+  .lp-polaroid-top {
+    top: -7%;
+    right: -3%;
+  }
+
+  .lp-polaroid-bottom {
+    bottom: -9%;
+    left: -3%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-stars,
+  .lp-shoot,
+  .lp-title-heart {
+    animation: none;
+  }
+
+  .lp-bg,
+  .lp-card-wrap,
+  .lp-cta,
+  .lp-cta-arrow {
+    transition: none;
+  }
+}
