@@ -6,13 +6,16 @@
   position: relative;
   isolation: isolate;
   min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
   color: #fbeedd;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  /* Everything below is sized in em, so this one line scales the whole page to fit the browser. */
+  font-size: clamp(11px, min(0.5vw + 8px, 2.05vh + 1px), 17px);
   background: #140b24;
 }
 
-/* Background: drop your image at /public/landing-bg.jpg. The gradients below are the fallback sunset. */
+/* Background: drop your image at /public/landing-bg.jpg. The gradients are the fallback sunset. */
 .lp-bg {
   position: absolute;
   inset: -3%;
@@ -56,7 +59,7 @@
   top: 16%;
   left: 44%;
   z-index: -3;
-  width: 130px;
+  width: 9em;
   height: 1.5px;
   pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95));
@@ -76,29 +79,94 @@
     radial-gradient(ellipse at 28% 45%, rgba(10, 5, 25, 0.3), transparent 60%);
 }
 
+/* Entrance animation */
+.lp-reveal {
+  animation: lp-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
 /* Header */
 .lp-header {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.6rem 5vw;
+  gap: 1.4em;
+  padding: 1.2em 5vw;
 }
 
 .lp-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.7em;
   color: #fff3e3;
   text-decoration: none;
   font-style: italic;
-  font-size: 1.7rem;
+  font-size: 1.5em;
   white-space: nowrap;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.lp-logo:hover {
+  color: #ffd9ad;
+  text-shadow: 0 0 18px rgba(255, 190, 130, 0.55);
 }
 
 .lp-logo-icon {
-  width: 2.1rem;
-  height: 2.1rem;
+  display: inline-flex;
   color: #f0c58f;
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.3s;
+}
+
+.lp-logo:hover .lp-logo-icon {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 6px rgba(255, 190, 120, 0.7));
+}
+
+.lp-hg {
+  width: 1.15em;
+  height: 1.5em;
+  flex: none;
+  overflow: visible;
+  animation: lp-hg-flip 6.5s ease-in-out infinite;
+}
+
+.lp-hg-glass,
+.lp-hg-caps {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp-hg-caps {
+  stroke-width: 1.6;
+}
+
+.lp-hg-sand-top,
+.lp-hg-sand-bottom {
+  fill: currentColor;
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation-duration: 6.5s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.lp-hg-sand-top {
+  animation-name: lp-hg-top;
+}
+
+.lp-hg-sand-bottom {
+  animation-name: lp-hg-bottom;
+}
+
+.lp-hg-stream {
+  stroke: currentColor;
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: lp-hg-stream 6.5s linear infinite;
 }
 
 .lp-rule {
@@ -110,27 +178,52 @@
 .lp-nav {
   display: inline-flex;
   align-items: center;
-  gap: 2.2rem;
-  font-size: 1.1rem;
+  gap: 2em;
+  font-size: 1.08em;
   white-space: nowrap;
 }
 
 .lp-nav a {
+  position: relative;
   color: #fbeedd;
   text-decoration: none;
   opacity: 0.92;
-  transition: opacity 0.2s, color 0.2s;
+  transition: opacity 0.2s, color 0.2s, transform 0.3s;
+}
+
+.lp-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.3em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
 }
 
 .lp-nav a:hover {
   opacity: 1;
   color: #ffd2a1;
+  transform: translateY(-2px);
+}
+
+.lp-nav a:hover::after {
+  transform: scaleX(1);
 }
 
 .lp-nav-heart {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.4em;
+  height: 1.4em;
   color: #ff7f8e;
+  animation: lp-beat 3s ease-in-out infinite;
+  transition: filter 0.3s;
+}
+
+.lp-nav-heart:hover {
+  filter: drop-shadow(0 0 8px rgba(255, 127, 142, 0.9));
 }
 
 /* Layout */
@@ -138,9 +231,9 @@
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   align-items: center;
-  gap: 4vw;
-  min-height: calc(100vh - 5.5rem);
-  padding: 0 5vw 8vh;
+  gap: 3vw;
+  min-height: calc(100svh - 5.2em);
+  padding: 0 5vw 3em;
 }
 
 .lp-left {
@@ -150,53 +243,98 @@
 .lp-eyebrow {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
-  margin: 0 0 1.2rem;
+  gap: 1.3em;
+  margin: 0 0 1em;
   color: #e9a96b;
-  font-size: 0.85rem;
+  font-size: 0.85em;
   letter-spacing: 0.42em;
   text-transform: uppercase;
+  transition: letter-spacing 0.5s ease, color 0.3s;
 }
 
 .lp-eyebrow::before,
 .lp-eyebrow::after {
   content: "";
-  width: 70px;
+  width: 4.5em;
   height: 1px;
   background: rgba(233, 169, 107, 0.7);
+  transition: width 0.5s ease;
 }
 
+.lp-eyebrow:hover {
+  letter-spacing: 0.55em;
+  color: #ffc88f;
+}
+
+.lp-eyebrow:hover::before,
+.lp-eyebrow:hover::after {
+  width: 6.5em;
+}
+
+/* Title */
 .lp-title-wrap {
   position: relative;
   display: inline-block;
-  padding-right: 4rem;
+  padding-right: 3.4em;
 }
 
 .lp-title {
   margin: 0;
-  display: flex;
-  flex-direction: column;
   font-weight: 500;
   font-style: italic;
-  font-size: clamp(3.8rem, 9.5vw, 8.6rem);
-  line-height: 0.88;
+  font-size: clamp(3.4em, 11vw, 7.2em);
+  line-height: 0.9;
   letter-spacing: -0.01em;
-  background: linear-gradient(180deg, #fff7ec 0%, #f6d8b2 52%, #d69a62 100%);
+  filter: drop-shadow(0 6px 26px rgba(255, 170, 90, 0.28));
+}
+
+.lp-line {
+  display: block;
+}
+
+.lp-line-2 {
+  padding-left: 0.22em;
+}
+
+.lp-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lp-word + .lp-word {
+  margin-left: 0.24em;
+}
+
+/* Each letter paints its own gradient. The extra padding keeps descenders (like the p) and italic overhang visible. */
+.lp-letter {
+  display: inline-block;
+  padding: 0 0.12em 0.26em 0.08em;
+  margin: 0 -0.12em -0.26em -0.08em;
+  background: linear-gradient(180deg, #fff8ee 0%, #f6d9b4 55%, #dba570 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 6px 28px rgba(255, 170, 90, 0.28));
+  cursor: default;
+  animation: lp-letter-float 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.4s);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.3s;
 }
 
-.lp-title-2 {
-  padding-left: 0.22em;
+.lp-line-2 .lp-letter {
+  background-image: linear-gradient(180deg, #f6d9b4 0%, #e6b27c 50%, #cf9254 100%);
+}
+
+.lp-letter:hover {
+  transform: translateY(-0.07em) scale(1.12) rotate(-3deg);
+  filter: drop-shadow(0 0 0.18em rgba(255, 205, 150, 0.9));
 }
 
 .lp-swirl {
   position: absolute;
-  inset: -2% 0 -4% 20%;
-  width: 80%;
-  height: 106%;
+  left: 18%;
+  top: -4%;
+  width: 82%;
+  height: 108%;
   overflow: visible;
   pointer-events: none;
   filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.45));
@@ -204,42 +342,62 @@
 
 .lp-title-heart {
   position: absolute;
-  right: 1.6rem;
-  bottom: 18%;
-  width: 2.6rem;
-  height: 2.6rem;
+  right: 0.2em;
+  top: 62%;
+  width: 2.2em;
+  height: 2.2em;
   color: #ffe3c4;
   filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.7));
   animation: lp-beat 3.2s ease-in-out infinite;
+  transition: color 0.3s, filter 0.3s;
+}
+
+.lp-title-heart:hover {
+  color: #ff8d9b;
+  filter: drop-shadow(0 0 14px rgba(255, 120, 140, 0.95));
 }
 
 .lp-sub {
-  margin: 1.6rem 0 0;
-  max-width: 30rem;
+  margin: 1.3em 0 0;
+  max-width: 20em;
   color: #f7e4cf;
   font-style: italic;
-  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+  font-size: 1.55em;
   line-height: 1.35;
   text-shadow: 0 2px 16px rgba(30, 8, 40, 0.55);
+  transition: color 0.3s, text-shadow 0.3s, transform 0.4s ease;
+}
+
+.lp-sub:hover {
+  color: #fff;
+  text-shadow: 0 0 22px rgba(255, 200, 150, 0.55);
+  transform: translateX(4px);
 }
 
 .lp-flourish {
   display: block;
-  width: 7.5rem;
+  width: 6em;
   height: 2px;
-  margin: 1.2rem 0 2.4rem 5rem;
+  margin: 1em 0 1.8em 4em;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(255, 220, 185, 0.9), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 185, 0.95), transparent);
+  transition: width 0.5s ease;
+}
+
+.lp-left:hover .lp-flourish {
+  width: 9em;
 }
 
 .lp-cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
-  margin-left: 4.5rem;
-  padding: 0.95rem 2.3rem;
+  gap: 0.8em;
+  margin-left: 3.6em;
+  padding: 0.85em 2.1em;
+  overflow: hidden;
   color: #fff3e6;
-  font-size: 1.25rem;
+  font-size: 1.25em;
   text-decoration: none;
   border-radius: 999px;
   border: 1px solid rgba(255, 190, 190, 0.6);
@@ -248,25 +406,39 @@
     0 0 0 5px rgba(255, 150, 150, 0.08),
     0 12px 44px rgba(222, 80, 100, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease;
+  animation-name: lp-rise, lp-cta-glow;
+  animation-duration: 0.9s, 3.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+  animation-delay: var(--d, 0s), 1.5s;
+}
+
+.lp-cta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
 }
 
 .lp-cta:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 0 0 6px rgba(255, 150, 150, 0.12),
-    0 18px 54px rgba(222, 80, 100, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-3px) scale(1.03);
+}
+
+.lp-cta:hover::before {
+  left: 130%;
 }
 
 .lp-cta-arrow {
-  width: 1.3rem;
-  height: 1.3rem;
-  transition: transform 0.25s ease;
-}
-
-.lp-cta:hover .lp-cta-arrow {
-  transform: translateX(4px);
+  width: 1.3em;
+  height: 1.3em;
+  animation: lp-nudge 2.2s ease-in-out infinite;
 }
 
 /* Glass card + polaroids */
@@ -278,14 +450,15 @@
 .lp-card-wrap {
   position: relative;
   width: 100%;
-  max-width: 38rem;
+  max-width: 34em;
+  padding: 7em 0;
   transform: translate3d(calc(var(--lp-x) * 6px), calc(var(--lp-y) * 5px), 0);
   transition: transform 0.5s ease-out;
 }
 
 .lp-card {
   position: relative;
-  padding: 2.3rem 2.6rem 1.9rem;
+  padding: 2.2em 2.4em 2.2em;
   border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, 0.38);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
@@ -293,100 +466,152 @@
   backdrop-filter: blur(14px);
   box-shadow: 0 24px 70px rgba(30, 8, 40, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transform: rotate(-2.2deg);
+  transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.5, 1), box-shadow 0.5s;
+  animation: lp-card-float 7s ease-in-out infinite;
+}
+
+.lp-card:hover {
+  transform: rotate(0deg) scale(1.018);
+  box-shadow: 0 30px 90px rgba(30, 8, 40, 0.5), 0 0 40px rgba(255, 190, 150, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .lp-card p {
-  margin: 0 0 1.1rem;
+  margin: 0 0 1em;
   color: #fff4e6;
   font-style: italic;
-  font-size: clamp(1.15rem, 1.55vw, 1.42rem);
-  line-height: 1.5;
+  font-size: 1.32em;
+  line-height: 1.48;
   text-shadow: 0 1px 12px rgba(40, 10, 40, 0.45);
+  transition: color 0.3s, transform 0.3s;
+}
+
+.lp-card p:hover {
+  color: #fff;
+  transform: translateX(3px);
 }
 
 .lp-card-heart {
-  width: 1.9rem;
-  height: 1.9rem;
-  margin-bottom: 0.8rem;
+  display: block;
+  width: 1.9em;
+  height: 1.9em;
+  margin-bottom: 0.7em;
   color: #ff8d9b;
+  animation: lp-beat 3.4s ease-in-out infinite;
+  transition: filter 0.3s;
+}
+
+.lp-card-heart:hover {
+  filter: drop-shadow(0 0 10px rgba(255, 127, 142, 0.9));
 }
 
 .lp-card .lp-signature {
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
-  gap: 0.5rem;
-  margin: 1.3rem 0 0;
+  gap: 0.5em;
+  margin: 1.1em 0 0;
   font-family: "Caveat", "Segoe Script", cursive;
   font-style: normal;
   font-weight: 600;
-  font-size: clamp(1.5rem, 2.1vw, 1.95rem);
+  font-size: 1.9em;
   color: #2a1530;
   text-shadow: none;
   transform: rotate(-3deg);
 }
 
+.lp-card .lp-signature:hover {
+  color: #2a1530;
+  transform: rotate(-3deg);
+  animation: lp-wiggle 0.7s ease-in-out;
+}
+
 .lp-signature-heart {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 0.8em;
+  height: 0.8em;
   color: #2a1530;
 }
 
 .lp-polaroid {
   position: absolute;
-  width: clamp(105px, 11.5vw, 165px);
-  padding: 8px 8px 22px;
+  z-index: 2;
+  width: 9em;
+  margin: 0;
+  padding: 0.6em 0.6em 0;
   background: #f4e8d6;
   box-shadow: 0 14px 34px rgba(20, 6, 30, 0.45);
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.4s;
 }
 
 .lp-polaroid-top {
-  top: -11%;
-  right: -6%;
+  top: 0.2em;
+  right: 3%;
   transform: rotate(8deg);
+  animation: lp-polaroid-float 6.5s ease-in-out infinite;
 }
 
 .lp-polaroid-bottom {
-  bottom: -12%;
-  left: -8%;
+  bottom: 0.2em;
+  left: 3%;
   transform: rotate(-9deg);
+  animation: lp-polaroid-float 7.5s ease-in-out -2s infinite;
+}
+
+.lp-polaroid:hover {
+  z-index: 4;
+  transform: rotate(0deg) scale(1.12);
+  box-shadow: 0 22px 50px rgba(20, 6, 30, 0.6);
 }
 
 .lp-tape {
   position: absolute;
-  top: -11px;
+  top: -0.7em;
   left: 50%;
-  width: 58px;
-  height: 22px;
+  width: 4em;
+  height: 1.5em;
   background: rgba(224, 200, 152, 0.82);
   transform: translateX(-50%) rotate(-4deg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .lp-photo {
-  aspect-ratio: 1 / 1.05;
-  background-size: cover;
-  background-position: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #2a1a2e;
 }
 
-/* Optional: add /public/polaroid-sunset.jpg and /public/polaroid-flowers.jpg to replace these placeholders. */
-.lp-photo-sunset {
-  background-image:
-    url("/polaroid-sunset.jpg"),
-    radial-gradient(circle at 68% 80%, #ffe3a2 0 6%, transparent 7%),
-    linear-gradient(180deg, #2d2555 0%, #b0536a 52%, #f2a65a 79%, #2b1b1c 80%);
+.lp-photo img,
+.lp-photo .lp-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
 }
 
-.lp-photo-flowers {
-  background-image:
-    url("/polaroid-flowers.jpg"),
-    radial-gradient(circle at 30% 42%, #f6c744 0 9%, transparent 10%),
-    radial-gradient(circle at 64% 56%, #f0b830 0 8%, transparent 9%),
-    radial-gradient(circle at 46% 26%, #f8d45c 0 7%, transparent 8%),
-    linear-gradient(180deg, #e8b98b, #62753a);
+.lp-polaroid:hover .lp-photo img,
+.lp-polaroid:hover .lp-art {
+  transform: scale(1.08);
+}
+
+.lp-polaroid figcaption {
+  padding: 0.35em 0.2em 0.45em;
+  overflow: hidden;
+  color: #3a2430;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 1.15em;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Animations */
+@keyframes lp-rise {
+  from { opacity: 0; translate: 0 1.6em; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 @keyframes lp-twinkle {
   from { opacity: 0.55; }
   to { opacity: 1; }
@@ -400,17 +625,77 @@
 }
 
 @keyframes lp-beat {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12); }
+  0%, 100% { scale: 1; }
+  50% { scale: 1.12; }
+}
+
+@keyframes lp-letter-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -0.035em; }
+}
+
+@keyframes lp-nudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 5px 0; }
+}
+
+@keyframes lp-cta-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 5px rgba(255, 150, 150, 0.08), 0 12px 44px rgba(222, 80, 100, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(255, 150, 150, 0.14), 0 14px 56px rgba(240, 100, 120, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+
+@keyframes lp-card-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes lp-polaroid-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+@keyframes lp-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -4deg; }
+  75% { rotate: 4deg; }
+}
+
+/* Hourglass: the sand drains, then it flips every few seconds. The reset at 86% is invisible because the glass is symmetrical. */
+@keyframes lp-hg-flip {
+  0%, 72% { transform: rotate(0deg); }
+  86% { transform: rotate(180deg); }
+  86.01%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes lp-hg-top {
+  0% { transform: scaleY(1); }
+  66%, 86% { transform: scaleY(0); }
+  86.01%, 100% { transform: scaleY(1); }
+}
+
+@keyframes lp-hg-bottom {
+  0% { transform: scaleY(0); }
+  66%, 86% { transform: scaleY(1); }
+  86.01%, 100% { transform: scaleY(0); }
+}
+
+@keyframes lp-hg-stream {
+  0% { opacity: 0; }
+  3%, 62% { opacity: 1; }
+  66%, 100% { opacity: 0; }
 }
 
 /* Responsive */
 @media (max-width: 960px) {
   .lp-main {
     grid-template-columns: 1fr;
-    gap: 4rem;
-    padding-top: 1rem;
-    padding-bottom: 6rem;
+    gap: 1em;
+    padding-top: 1em;
+    padding-bottom: 4em;
   }
 
   .lp-left {
@@ -426,19 +711,15 @@
     margin-left: 0;
   }
 
-  .lp-title-wrap {
-    padding-right: 3rem;
-  }
-
   .lp-card-wrap {
-    max-width: 32rem;
+    max-width: 32em;
     margin: 0 auto;
   }
 }
 
 @media (max-width: 560px) {
   .lp-logo {
-    font-size: 1.25rem;
+    font-size: 1.25em;
   }
 
   .lp-rule {
@@ -449,36 +730,27 @@
     justify-content: space-between;
   }
 
+  .lp-title-wrap {
+    padding-right: 2em;
+  }
+
   .lp-card {
-    padding: 1.8rem 1.5rem 1.4rem;
+    padding: 1.6em 1.4em 1.6em;
   }
 
   .lp-polaroid {
-    width: 92px;
+    width: 7em;
   }
 
-  .lp-polaroid-top {
-    top: -7%;
-    right: -3%;
-  }
-
-  .lp-polaroid-bottom {
-    bottom: -9%;
-    left: -3%;
+  .lp-card-wrap {
+    padding: 6em 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-stars,
-  .lp-shoot,
-  .lp-title-heart {
-    animation: none;
-  }
-
-  .lp-bg,
-  .lp-card-wrap,
-  .lp-cta,
-  .lp-cta-arrow {
-    transition: none;
+  .lp-root *,
+  .lp-root *::before,
+  .lp-root *::after {
+    animation: none !important;
   }
 }

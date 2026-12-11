@@ -1,10 +1,84 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart, Hourglass } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
+import { useEvents } from "@/hooks/useEvents";
+import { AnimatedHourglass, DaisyPhoto, SunsetPhoto } from "@/components/LandingArt";
 import "./PublicLandingPage.css";
+
+type MemoryPhoto = { url: string; title: string };
+
+function delay(seconds: number): CSSProperties {
+  return { ["--d" as string]: `${seconds}s` } as CSSProperties;
+}
+
+function AnimatedLine({ text, start = 0, className = "" }: { text: string; start?: number; className?: string }) {
+  let index = start;
+  return (
+    <span className={`lp-line ${className}`} aria-hidden="true">
+      {text.split(" ").map((word, wordIndex) => (
+        <span className="lp-word" key={`${word}-${wordIndex}`}>
+          {word.split("").map((char) => {
+            const i = index++;
+            return (
+              <span className="lp-letter" style={{ ["--i" as string]: i } as CSSProperties} key={i}>
+                {char}
+              </span>
+            );
+          })}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Polaroid({
+  className,
+  photo,
+  fallback,
+  caption,
+}: {
+  className: string;
+  photo?: MemoryPhoto;
+  fallback: ReactNode;
+  caption: string;
+}) {
+  const [broken, setBroken] = useState(false);
+  const usingMemory = !!photo && !broken;
+
+  return (
+    <figure className={`lp-polaroid ${className}`}>
+      <span className="lp-tape" aria-hidden="true" />
+      <div className="lp-photo">
+        {photo && !broken ? (
+          <img src={photo.url} alt={photo.title} loading="lazy" onError={() => setBroken(true)} />
+        ) : (
+          fallback
+        )}
+      </div>
+      <figcaption>{photo && usingMemory ? photo.title : caption}</figcaption>
+    </figure>
+  );
+}
 
 export default function PublicLandingPage() {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const { data: events } = useEvents();
+
+  // Signed-in visitors with saved memories see their own photos; everyone else sees the defaults.
+  const memoryPhotos = useMemo<MemoryPhoto[]>(() => {
+    if (!events?.length) return [];
+    const sorted = [...events].sort(
+      (a, b) => new Date(b.event_date).getTime() - new Date(a.event_date).getTime(),
+    );
+    const photos: MemoryPhoto[] = [];
+    for (const event of sorted) {
+      const url = event.images?.[0]?.url;
+      if (url) photos.push({ url, title: event.title });
+      if (photos.length >= 2) break;
+    }
+    return photos;
+  }, [events]);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -41,7 +115,9 @@ export default function PublicLandingPage() {
 
       <header className="lp-header">
         <Link to="/" className="lp-logo">
-          <Hourglass className="lp-logo-icon" strokeWidth={1.4} />
+          <span className="lp-logo-icon">
+            <AnimatedHourglass />
+          </span>
           <span>Our Time Capsule</span>
         </Link>
         <span className="lp-rule" aria-hidden="true" />
@@ -55,19 +131,16 @@ export default function PublicLandingPage() {
 
       <main className="lp-main">
         <section className="lp-left">
-          <p className="lp-eyebrow">Our Time Capsule</p>
+          <p className="lp-eyebrow lp-reveal" style={delay(0.05)}>
+            Our Time Capsule
+          </p>
 
-          <div className="lp-title-wrap">
-            <h1 className="lp-title">
-              <span>Our Time</span>
-              <span className="lp-title-2">Capsule</span>
+          <div className="lp-title-wrap lp-reveal" style={delay(0.15)}>
+            <h1 className="lp-title" aria-label="Our Time Capsule">
+              <AnimatedLine text="Our Time" />
+              <AnimatedLine text="Capsule" start={8} className="lp-line-2" />
             </h1>
-            <svg
-              className="lp-swirl"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
+            <svg className="lp-swirl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="lp-swirl-grad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#fff1dc" />
@@ -75,7 +148,7 @@ export default function PublicLandingPage() {
                 </linearGradient>
               </defs>
               <path
-                d="M 60 26 C 98 4, 114 48, 98 72 C 86 90, 60 94, 46 86"
+                d="M 66 22 C 100 0, 116 50, 98 78 C 86 98, 52 102, 34 96"
                 fill="none"
                 stroke="url(#lp-swirl-grad)"
                 strokeWidth="1.6"
@@ -86,21 +159,21 @@ export default function PublicLandingPage() {
             <Heart className="lp-title-heart" strokeWidth={1.6} aria-hidden="true" />
           </div>
 
-          <p className="lp-sub">
+          <p className="lp-sub lp-reveal" style={delay(0.35)}>
             A little corner for our memories,
             <br />
             our stories, and everything in between.
           </p>
-          <span className="lp-flourish" aria-hidden="true" />
+          <span className="lp-flourish lp-reveal" style={delay(0.45)} aria-hidden="true" />
 
-          <Link to="/auth" className="lp-cta">
+          <Link to="/auth" className="lp-cta lp-reveal" style={delay(0.55)}>
             <span>Explore the App</span>
             <ArrowRight className="lp-cta-arrow" strokeWidth={1.6} />
           </Link>
         </section>
 
         <section className="lp-right">
-          <div className="lp-card-wrap">
+          <div className="lp-card-wrap lp-reveal" style={delay(0.3)}>
             <article className="lp-card">
               <Heart className="lp-card-heart" strokeWidth={1.4} aria-hidden="true" />
               <p>
@@ -117,14 +190,18 @@ export default function PublicLandingPage() {
               </p>
             </article>
 
-            <div className="lp-polaroid lp-polaroid-top" aria-hidden="true">
-              <span className="lp-tape" />
-              <div className="lp-photo lp-photo-sunset" />
-            </div>
-            <div className="lp-polaroid lp-polaroid-bottom" aria-hidden="true">
-              <span className="lp-tape" />
-              <div className="lp-photo lp-photo-flowers" />
-            </div>
+            <Polaroid
+              className="lp-polaroid-top"
+              photo={memoryPhotos[0]}
+              fallback={<SunsetPhoto />}
+              caption="golden hour"
+            />
+            <Polaroid
+              className="lp-polaroid-bottom"
+              photo={memoryPhotos[1]}
+              fallback={<DaisyPhoto />}
+              caption="wildflowers"
+            />
           </div>
         </section>
       </main>
