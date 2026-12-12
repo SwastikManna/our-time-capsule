@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Heart } from "lucide-react";
 import { useEvents } from "@/hooks/useEvents";
 import { AnimatedHourglass, DaisyPhoto, SunsetPhoto } from "@/components/LandingArt";
+import IntroSplash from "@/components/IntroSplash";
 import "./PublicLandingPage.css";
 
 type MemoryPhoto = { url: string; title: string };
@@ -63,6 +64,7 @@ function Polaroid({
 
 export default function PublicLandingPage() {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const [ready, setReady] = useState(false);
   const { data: events } = useEvents();
 
   // Signed-in visitors with saved memories see their own photos; everyone else sees the defaults.
@@ -107,7 +109,9 @@ export default function PublicLandingPage() {
   }, []);
 
   return (
-    <div ref={rootRef} className="lp-root">
+    <div ref={rootRef} className={`lp-root${ready ? " lp-ready" : ""}`}>
+      <IntroSplash onReveal={() => setReady(true)} />
+
       <div className="lp-bg" aria-hidden="true" />
       <div className="lp-stars" aria-hidden="true" />
       <div className="lp-shoot" aria-hidden="true" />
