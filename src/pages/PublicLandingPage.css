@@ -15,13 +15,13 @@
   background: #140b24;
 }
 
-/* Background: drop your image at /public/landing-bg.jpg. The gradients are the fallback sunset. */
+/* Background: your starry sunset image (served at /landing-bg.png). The gradients are the fallback. */
 .lp-bg {
   position: absolute;
   inset: -3%;
   z-index: -4;
   background-image:
-    url("/landing-bg.jpg"),
+    url("/landing-bg.png"),
     radial-gradient(ellipse 26% 12% at 66% 100%, rgba(255, 220, 150, 0.95), rgba(255, 150, 70, 0.5) 45%, transparent 75%),
     radial-gradient(ellipse 95% 42% at 50% 100%, #f28c3b 0%, #c6522f 38%, transparent 78%),
     linear-gradient(180deg, #0f0a22 0%, #231446 28%, #4a2252 52%, #8c3a4a 74%, #d2622f 100%);
