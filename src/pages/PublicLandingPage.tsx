@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Heart } from "lucide-react";
 import { useEvents } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
 import { AnimatedHourglass, DaisyPhoto, SunsetPhoto } from "@/components/LandingArt";
 import IntroSplash from "@/components/IntroSplash";
 import "./PublicLandingPage.css";
@@ -66,6 +67,18 @@ export default function PublicLandingPage() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const { data: events } = useEvents();
+  const { session, memberships } = useAuth();
+
+  // Where the landing buttons send people:
+  // signed out -> sign in; signed in without a capsule -> create/join; otherwise -> their capsules.
+  const isSignedIn = !!session;
+  const hasCapsule = memberships.length > 0;
+  const primaryTo = !isSignedIn ? "/auth" : hasCapsule ? "/app/capsules" : "/app/capsules/new";
+  const primaryLabel = !isSignedIn
+    ? "Sign In to Explore"
+    : hasCapsule
+      ? "Open My Capsules"
+      : "Create Your Capsule";
 
   // Signed-in visitors with saved memories see their own photos; everyone else sees the defaults.
   const memoryPhotos = useMemo<MemoryPhoto[]>(() => {
@@ -118,7 +131,7 @@ export default function PublicLandingPage() {
       <div className="lp-shade" aria-hidden="true" />
 
       <header className="lp-header">
-        <Link to="/" className="lp-logo">
+        <Link to="/landing" className="lp-logo">
           <span className="lp-logo-icon">
             <AnimatedHourglass />
           </span>
@@ -127,9 +140,9 @@ export default function PublicLandingPage() {
         <span className="lp-rule" aria-hidden="true" />
         <nav className="lp-nav" aria-label="Main">
           <Heart className="lp-nav-heart" strokeWidth={1.5} aria-hidden="true" />
-          <Link to="/auth">Explore</Link>
-          <Link to="/auth">Our Moments</Link>
-          <Link to="/auth">Add Memory</Link>
+          <Link to={primaryTo}>Explore</Link>
+          <Link to={primaryTo}>Our Moments</Link>
+          <Link to={primaryTo}>Add Memory</Link>
         </nav>
       </header>
 
@@ -170,10 +183,17 @@ export default function PublicLandingPage() {
           </p>
           <span className="lp-flourish lp-reveal" style={delay(0.45)} aria-hidden="true" />
 
-          <Link to="/auth" className="lp-cta lp-reveal" style={delay(0.55)}>
-            <span>Explore the App</span>
+          <Link to={primaryTo} className="lp-cta lp-reveal" style={delay(0.55)}>
+            <span>{primaryLabel}</span>
             <ArrowRight className="lp-cta-arrow" strokeWidth={1.6} />
           </Link>
+
+          {isSignedIn && !hasCapsule && (
+            <Link to="/app/capsules/join" className="lp-cta lp-reveal" style={delay(0.65)}>
+              <span>Join with an Invite Code</span>
+              <ArrowRight className="lp-cta-arrow" strokeWidth={1.6} />
+            </Link>
+          )}
         </section>
 
         <section className="lp-right">
