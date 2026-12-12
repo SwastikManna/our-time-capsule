@@ -1,5 +1,3 @@
-# Welcome to your Lovable project
+# Just ours
 
-TODO: Document your project here
-
-I am Rupsha
+Rupsha and swastik
