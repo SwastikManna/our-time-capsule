@@ -1,38 +1,46 @@
 # Our Time Capsule
 
-A private memory-keeping app for couples and groups. Create a capsule, invite people with a code, and fill a shared timeline and gallery with memories and photos.
+A private memory space for couples and small groups. Create a capsule, invite your people with a code, and fill it with a shared timeline, photo gallery and mood-themed customization.
 
-**Stack:** React, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query, Supabase (auth, Postgres, storage), deployed on Vercel.
+## Features
 
-## Local development
+- Email sign-up and sign-in
+- Couple capsules (2 members) and group capsules (any size), joined with an invite code
+- Per-capsule timeline, gallery, add/edit memories, settings and theme customization
+- Account area: profile, activity feed and account settings
+
+## Tech stack
+
+- React 18, TypeScript, Vite
+- Tailwind CSS and shadcn/ui (Radix)
+- React Router, TanStack Query, Framer Motion
+- Supabase (auth and database), schema in `supabase/migrations`
+- Vitest and Playwright for tests
+
+## Getting started
 
 ```sh
 npm install
-cp .env.example .env.local   # then fill in your Supabase URL and publishable key
+cp .env.example .env   # then fill in your Supabase values
 npm run dev
 ```
 
-Useful scripts: `npm run build`, `npm run lint`, `npm run test`.
+## Scripts
 
-The project uses **npm** (`package-lock.json`). That is also what Vercel builds with.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run unit tests once |
 
-## Database
+## Project layout
 
-The schema lives in `supabase/migrations/`, applied in filename order. Row-level security is enabled on every table.
-
-- `capsules`, `capsule_members`, `events`, `event_images`, `profiles` hold the app data.
-- `join_capsule_by_code` is the only way to join a capsule. It is rate limited per user.
-- Only a capsule's creator can claim its first owner membership.
-
-### Storage
-
-| Bucket | Visibility | Contents |
-| --- | --- | --- |
-| `memory-photos` | **Private** | Memory photos at `{eventId}/{file}`. Only members of the event's capsule can read or write them. The app shows them through short-lived signed URLs. |
-| `event-images` | Public | Avatars at `profile-images/{userId}/...` and capsule page backgrounds at `capsule-page-bg/{capsuleId}/...`. Writes are limited to the owning user or capsule owner. |
-
-## Deployment
-
-Pushes to `main` deploy to Vercel. `vercel.json` rewrites every route to `index.html` so deep links and page refreshes work with client-side routing.
-
-In Supabase, under Authentication, URL Configuration, set the **Site URL** to the production domain and add it (and any preview domains) to **Redirect URLs**, so confirmation emails link to the right place.
+```
+src/pages         Route pages (account area and in-capsule pages)
+src/components    Shared UI and layout components
+src/hooks         Auth and mood providers
+src/integrations  Supabase client and generated types
+supabase          Config and database migrations
+```

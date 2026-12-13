@@ -20,7 +20,6 @@ const GalleryPage = lazy(() => import("./pages/GalleryPage"));
 const AddEventPage = lazy(() => import("./pages/AddEventPage"));
 const EditEventPage = lazy(() => import("./pages/EditEventPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
-const CapsuleSetupPage = lazy(() => import("./pages/CapsuleSetupPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const CustomizePage = lazy(() => import("./pages/CustomizePage"));
 const MyProfilePage = lazy(() => import("./pages/MyProfilePage"));
@@ -113,7 +112,6 @@ function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; i
             <Route path="/" element={<PublicLandingPage />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
             <Route path="/auth" element={<Navigate to="/app/profile" replace />} />
-            <Route path="/setup" element={<CapsuleSetupPage />} />
             <Route path="*" element={<Navigate to="/app/profile" replace />} />
           </>
         )}
