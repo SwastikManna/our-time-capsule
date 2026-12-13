@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Camera, Loader2, Upload } from "lucide-react";
+import { Camera, Loader2, Pencil, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ type AvatarCropUploadDialogProps = {
   userId: string;
   onUploaded: (publicUrl: string) => void;
   className?: string;
+  variant?: "button" | "badge";
   onStatusChange?: (status: "idle" | "processing" | "uploading" | "done" | "error") => void;
 };
 
@@ -20,6 +21,7 @@ export default function AvatarCropUploadDialog({
   userId,
   onUploaded,
   className,
+  variant = "button",
   onStatusChange,
 }: AvatarCropUploadDialogProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -153,10 +155,21 @@ export default function AvatarCropUploadDialog({
         onChange={(e) => void onSelectFile(e)}
       />
 
-      <Button className={className} onClick={() => inputRef.current?.click()}>
-        <Camera className="w-4 h-4 mr-1" />
-        Upload Profile Photo
-      </Button>
+      {variant === "badge" ? (
+        <button
+          type="button"
+          className={className}
+          aria-label="Change profile photo"
+          onClick={() => inputRef.current?.click()}
+        >
+          <Pencil className="w-4 h-4" />
+        </button>
+      ) : (
+        <Button className={className} onClick={() => inputRef.current?.click()}>
+          <Camera className="w-4 h-4 mr-1" />
+          Upload Profile Photo
+        </Button>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-2xl">

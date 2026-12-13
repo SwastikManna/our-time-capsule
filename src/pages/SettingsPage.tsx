@@ -1,34 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowRight,
+  Clock,
   Copy,
   LogOut,
   OctagonAlert,
+  Save,
   Settings,
   Share2,
   Shield,
   Trash2,
+  Sparkles,
   UserRound,
   Users,
-  Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import AvatarCropUploadDialog from "@/components/profile/AvatarCropUploadDialog";
+import "./SettingsPage.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { removeAccountFiles, removeCapsuleFiles } from "@/lib/storageCleanup";
 import { cn } from "@/lib/utils";
+import groupHeroBg from "@/assets/group-hero.jpg";
 
 type CapsuleMemberProfile = {
   id: string;
@@ -44,7 +43,7 @@ type CapsuleMemberRow = {
   profile: CapsuleMemberProfile | null;
 };
 
-type SettingsSectionId = "account" | "capsule" | "members" | "invites" | "future" | "danger";
+type SettingsSectionId = "account" | "capsule" | "members" | "invites" | "timezone" | "danger";
 
 const sections: {
   id: SettingsSectionId;
@@ -52,43 +51,34 @@ const sections: {
   description: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  {
-    id: "account",
-    label: "Account",
-    description: "Your profile details",
-    icon: UserRound,
-  },
-  {
-    id: "capsule",
-    label: "Capsule Access",
-    description: "Ownership and permissions",
-    icon: Shield,
-  },
-  {
-    id: "members",
-    label: "Members",
-    description: "People inside your capsule",
-    icon: Users,
-  },
-  {
-    id: "invites",
-    label: "Invites",
-    description: "Share code and invite flow",
-    icon: Share2,
-  },
-  {
-    id: "future",
-    label: "More Soon",
-    description: "Space for later features",
-    icon: Wand2,
-  },
-  {
-    id: "danger",
-    label: "Danger Zone",
-    description: "Permanent capsule deletion",
-    icon: OctagonAlert,
-  },
+  { id: "account", label: "Account", description: "Your profile details", icon: UserRound },
+  { id: "capsule", label: "Capsule Access", description: "Manage who can join", icon: Shield },
+  { id: "members", label: "Members", description: "People in your capsule", icon: Users },
+  { id: "invites", label: "Invites", description: "Send and track invites", icon: Share2 },
+  { id: "timezone", label: "Time Zone", description: "Set your preferred timezone", icon: Clock },
+  { id: "danger", label: "Danger Zone", description: "Permanently delete capsule", icon: OctagonAlert },
 ];
+
+const TIMEZONE_KEY = "otc-timezone";
+
+function readTimezone() {
+  try {
+    return localStorage.getItem(TIMEZONE_KEY) || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return "UTC";
+  }
+}
+
+function listTimezones() {
+  const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf;
+  try {
+    const zones = supported ? supported("timeZone") : [];
+    if (zones.length) return zones;
+  } catch {
+    /* fall through */
+  }
+  return ["UTC", readTimezone()];
+}
 
 export default function SettingsPage() {
   const {
@@ -102,6 +92,8 @@ export default function SettingsPage() {
   const queryClient = useQueryClient();
   const [selectedSection, setSelectedSection] = useState<SettingsSectionId>("account");
   const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
+  const [username, setUsername] = useState((profile as { username?: string | null } | null)?.username ?? "");
+  const [timezone, setTimezone] = useState(readTimezone);
   const [capsuleName, setCapsuleName] = useState(activeCapsule?.name ?? "");
   const [allowMemberInvites, setAllowMemberInvites] = useState(
     activeCapsule?.allow_member_invites ?? false
@@ -117,6 +109,10 @@ export default function SettingsPage() {
   useEffect(() => {
     setDisplayName(profile?.display_name ?? "");
   }, [profile?.display_name]);
+
+  useEffect(() => {
+    setUsername((profile as { username?: string | null } | null)?.username ?? "");
+  }, [profile]);
 
   useEffect(() => {
     setAllowMemberInvites(activeCapsule?.allow_member_invites ?? false);
@@ -147,7 +143,7 @@ export default function SettingsPage() {
 
       const { error } = await supabase
         .from("profiles")
-        .update({ display_name: displayName.trim() || null })
+        .update({ display_name: displayName.trim() || null, username: username.trim() || null })
         .eq("id", user.id);
 
       if (error) throw error;
@@ -159,6 +155,21 @@ export default function SettingsPage() {
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : "Could not update account details");
+    },
+  });
+
+  const avatarMutation = useMutation({
+    mutationFn: async (url: string) => {
+      if (!user) throw new Error("You must be signed in");
+      const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Profile photo updated");
+      await refreshCapsules();
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not update profile photo");
     },
   });
 
@@ -319,125 +330,129 @@ export default function SettingsPage() {
   const currentSection = sections.find((section) => section.id === selectedSection)!;
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-10 relative overflow-hidden floral-bg-lavender floral-vignette page-theme-bg custom-page-settings">
-      <div className="container mx-auto max-w-6xl space-y-8 relative z-10">
-        <div className="text-center space-y-3">
-          <Settings className="w-10 h-10 text-primary mx-auto" />
-          <h1 className="font-display text-4xl font-bold">Settings</h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Manage your account, capsule access, and member permissions from one control panel.
-          </p>
-        </div>
+    <div className="otc-set">
+      <img src={activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg"} alt="" className="otc-set-bg" />
+      <div className="otc-set-shade" aria-hidden="true" />
+      <div className="otc-set-inner">
+        <header className="otc-set-head">
+          <Settings className="otc-set-gear" />
+          <h1>
+            <i aria-hidden="true" />
+            Settings
+            <i aria-hidden="true" />
+          </h1>
+          <p>Manage your account, capsule access, and member permissions from one control panel.</p>
+        </header>
 
-        <div className="glass-card-strong rounded-3xl p-4 sm:p-6">
-          <div className="lg:hidden mb-5">
-            <Select value={selectedSection} onValueChange={(value) => setSelectedSection(value as SettingsSectionId)}>
-              <SelectTrigger className="rounded-2xl h-12 bg-background/55">
-                <SelectValue placeholder="Choose a settings section" />
-              </SelectTrigger>
-              <SelectContent>
-                {sections.map((section) => (
-                  <SelectItem key={section.id} value={section.id}>
-                    {section.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="otc-set-card">
+          <nav className="otc-set-tabs" aria-label="Settings sections">
+            {sections.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className={cn(selectedSection === section.id && "is-active")}
+                onClick={() => setSelectedSection(section.id)}
+              >
+                {section.label}
+              </button>
+            ))}
+          </nav>
 
-          <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-            <aside className="hidden lg:block">
-              <div className="rounded-3xl border border-border/70 bg-background/35 p-3 space-y-2">
-                {sections.map((section) => {
-                  const Icon = section.icon;
-                  const active = selectedSection === section.id;
-
-                  return (
-                    <button
-                      key={section.id}
-                      type="button"
-                      onClick={() => setSelectedSection(section.id)}
-                      className={cn(
-                        "w-full text-left rounded-2xl px-4 py-3 transition-all border",
-                        active
-                          ? "bg-primary/12 border-primary/35 shadow-soft"
-                          : "bg-transparent border-transparent hover:bg-background/55 hover:border-border/60"
-                      )}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-background/70 border border-border/60 flex items-center justify-center shrink-0">
-                          <Icon className="w-4 h-4 text-primary" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-foreground">{section.label}</p>
-                          <p className="text-xs text-muted-foreground mt-1">{section.description}</p>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="otc-set-grid">
+            <aside className="otc-set-side">
+              {sections.map((section) => {
+                const Icon = section.icon;
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => setSelectedSection(section.id)}
+                    className={cn("otc-set-item", selectedSection === section.id && "is-active")}
+                  >
+                    <Icon className="otc-set-item-icon" />
+                    <span>
+                      <b>{section.label}</b>
+                      <em>{section.description}</em>
+                    </span>
+                  </button>
+                );
+              })}
             </aside>
 
-            <section className="rounded-3xl border border-border/70 bg-background/35 p-5 sm:p-6 min-h-[420px]">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-primary/12 border border-primary/20 flex items-center justify-center">
-                  <currentSection.icon className="w-5 h-5 text-primary" />
-                </div>
+            <section className="otc-set-main">
+              <div className="otc-set-main-head">
+                <currentSection.icon className="otc-set-item-icon" />
                 <div>
-                  <h2 className="font-display text-2xl font-semibold">{currentSection.label}</h2>
-                  <p className="text-sm text-muted-foreground">{currentSection.description}</p>
+                  <h2>{currentSection.label}</h2>
+                  <p>{currentSection.description}</p>
                 </div>
               </div>
 
+              <div className="otc-set-body">
               {selectedSection === "account" && (
-                <div className="space-y-5">
-                  <div className="rounded-3xl border border-border/70 bg-background/55 p-4">
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-1">
-                      Visible Name
-                    </p>
-                    <p className="font-display text-2xl font-semibold text-foreground">
-                      {displayName.trim() || profile?.display_name || user?.email?.split("@")[0] || "Memory keeper"}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      This is the name other members will see inside your capsule.
-                    </p>
+                <div className="otc-acct">
+                  <div className="otc-acct-photo">
+                    <Avatar className="otc-acct-avatar">
+                      <AvatarImage src={(profile as { avatar_url?: string | null } | null)?.avatar_url || ""} alt="Profile" />
+                      <AvatarFallback>
+                        {(displayName || user?.email || "?").slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    {user && (
+                      <AvatarCropUploadDialog
+                        userId={user.id}
+                        variant="badge"
+                        onUploaded={(url) => avatarMutation.mutate(url)}
+                        className="otc-acct-edit"
+                      />
+                    )}
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="display-name">Display name</Label>
-                    <Input
-                      id="display-name"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="How you want your name to appear"
-                      className="rounded-full h-12"
-                    />
+                  <div className="otc-acct-fields">
+                    <div className="space-y-2">
+                      <Label htmlFor="username">Username</Label>
+                      <Input
+                        id="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="Pick a username"
+                        className="rounded-full h-11"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="display-name">Display name</Label>
+                      <Input
+                        id="display-name"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        placeholder="How you want your name to appear"
+                        className="rounded-full h-11"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Email</Label>
+                      <Input value={profile?.email ?? user?.email ?? ""} disabled className="rounded-full h-11 opacity-80" />
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>Email</Label>
-                    <Input value={profile?.email ?? user?.email ?? ""} disabled className="rounded-full h-12 opacity-80" />
-                  </div>
-
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <Button
-                      variant="romantic"
-                      className="rounded-full"
-                      onClick={() => updateProfileMutation.mutate()}
-                      disabled={updateProfileMutation.isPending}
-                    >
-                      {updateProfileMutation.isPending ? "Saving..." : "Save Account Details"}
-                    </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="rounded-full text-muted-foreground hover:text-foreground"
-                      onClick={() => void signOut()}
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Sign Out
-                    </Button>
+                  <div className="otc-acct-foot">
+                    <div className="otc-set-divider" aria-hidden="true"><Sparkles /></div>
+                    <div className="otc-acct-buttons">
+                      <button
+                        type="button"
+                        className="otc-set-gold"
+                        onClick={() => updateProfileMutation.mutate()}
+                        disabled={updateProfileMutation.isPending}
+                      >
+                        <Save className="w-4 h-4" />
+                        {updateProfileMutation.isPending ? "Saving..." : "Save Account Details"}
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button type="button" className="otc-set-outline" onClick={() => void signOut()}>
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -636,12 +651,41 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              {selectedSection === "future" && (
-                <div className="rounded-3xl border border-dashed border-border/70 bg-background/55 p-5 space-y-3">
-                  <h3 className="font-display text-2xl font-semibold">More Settings Later</h3>
-                  <p className="text-muted-foreground">
-                    This panel is ready for theme defaults, capsule switching, backups, notifications, custom invite links, and anything else we add next.
+              {selectedSection === "timezone" && (
+                <div className="space-y-4 max-w-xl">
+                  <div className="space-y-2">
+                    <Label htmlFor="timezone">Preferred time zone</Label>
+                    <select
+                      id="timezone"
+                      value={timezone}
+                      onChange={(e) => setTimezone(e.target.value)}
+                      className="otc-select"
+                    >
+                      {listTimezones().map((zone) => (
+                        <option key={zone} value={zone}>
+                          {zone.replace(/_/g, " ")}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Saved on this device only for now.
                   </p>
+                  <button
+                    type="button"
+                    className="otc-set-gold"
+                    onClick={() => {
+                      try {
+                        localStorage.setItem(TIMEZONE_KEY, timezone);
+                        toast.success("Time zone saved");
+                      } catch {
+                        toast.error("Could not save the time zone");
+                      }
+                    }}
+                  >
+                    <Save className="w-4 h-4" />
+                    Save Time Zone
+                  </button>
                 </div>
               )}
 
@@ -748,6 +792,7 @@ export default function SettingsPage() {
                   </div>
                 </div>
               )}
+              </div>
             </section>
           </div>
         </div>

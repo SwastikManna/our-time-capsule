@@ -1,0 +1,381 @@
+.otc-set {
+  /* Dark-glass tokens so every shadcn input, label and button inside reads on the sunset. */
+  --foreground: 33 70% 92%;
+  --muted-foreground: 33 45% 82%;
+  --background: 275 40% 14%;
+  --card: 275 40% 14%;
+  --border: 33 90% 80%;
+  --input: 33 90% 80%;
+  --primary: 31 100% 82%;
+  --ring: 31 100% 82%;
+  position: relative;
+  height: calc(100svh - 4.2rem);
+  overflow: hidden;
+  color: #fbeedd;
+  font-variant-numeric: lining-nums;
+}
+.otc-set-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.otc-set-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(14, 6, 28, 0.35), rgba(14, 6, 28, 0.6));
+}
+.otc-set-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem) 1.2rem;
+}
+.otc-set-head {
+  text-align: center;
+  margin-bottom: 0.9rem;
+}
+.otc-set-gear {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #ffd2a1;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.7));
+}
+.otc-set-head h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(2rem, 4.2vh, 2.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+.otc-set-head h1 i {
+  width: clamp(3rem, 14vw, 11rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 160, 0.7));
+}
+.otc-set-head h1 i:last-child {
+  background: linear-gradient(270deg, transparent, rgba(255, 214, 160, 0.7));
+}
+.otc-set-head p {
+  margin-top: 0.2rem;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Glass card */
+.otc-set-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem;
+  background: rgba(26, 12, 44, 0.55);
+  border: 1.5px solid rgba(255, 214, 160, 0.45);
+  border-radius: 2rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 40px rgba(255, 170, 90, 0.18), 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+.otc-set-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+}
+.otc-set-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-right: 1rem;
+  border-right: 1px solid rgba(255, 214, 160, 0.3);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.otc-set-side::-webkit-scrollbar,
+.otc-set-body::-webkit-scrollbar {
+  display: none;
+}
+.otc-set-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
+  border-radius: 1.1rem;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #fbeedd;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.otc-set-item:hover {
+  background: rgba(255, 214, 160, 0.08);
+}
+.otc-set-item.is-active {
+  background: rgba(255, 214, 160, 0.14);
+  border-color: rgba(255, 214, 160, 0.75);
+  box-shadow: 0 0 22px rgba(255, 190, 120, 0.3);
+}
+.otc-set-item-icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: none;
+  color: #ffd2a1;
+}
+.otc-set-item b {
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.otc-set-item em {
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+.otc-set-tabs {
+  display: none;
+}
+
+/* Content */
+.otc-set-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0.6rem 0 1.8rem;
+}
+.otc-set-main-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+.otc-set-main-head h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.otc-set-main-head p {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  opacity: 0.85;
+}
+.otc-set-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.4rem;
+}
+.otc-set-body label,
+.otc-set-body [data-slot="label"] {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fbeedd;
+}
+.otc-set-body input {
+  background: rgba(40, 20, 55, 0.35);
+  border-color: rgba(255, 214, 160, 0.4);
+  color: #fbeedd;
+}
+.otc-set-body input:focus-visible {
+  border-color: #ffd2a1;
+}
+.otc-set-body [class*="rounded-3xl"],
+.otc-set-body [class*="rounded-2xl"] {
+  background-color: rgba(40, 20, 55, 0.35);
+  border-color: rgba(255, 214, 160, 0.28);
+}
+
+/* Account */
+.otc-acct {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+.otc-acct-photo {
+  position: relative;
+  width: 10.5rem;
+  height: 10.5rem;
+  margin-top: 1.4rem;
+}
+.otc-acct-avatar {
+  width: 100%;
+  height: 100%;
+  border: 3px solid #ffd2a1;
+  box-shadow: 0 0 26px rgba(255, 190, 120, 0.5);
+}
+.otc-acct-edit {
+  position: absolute;
+  right: 0.2rem;
+  bottom: 0.4rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid #ffd2a1;
+  background: #1d0e30;
+  color: #ffd2a1;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.otc-acct-edit:hover {
+  background: #3a1e55;
+}
+.otc-acct-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.otc-acct-foot {
+  grid-column: 1 / -1;
+}
+.otc-set-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #ffd2a1;
+  margin: 0.4rem 0 1rem;
+}
+.otc-set-divider::before,
+.otc-set-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 214, 160, 0.35);
+}
+.otc-set-divider svg {
+  width: 1rem;
+  height: 1rem;
+}
+.otc-acct-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.otc-set-gold,
+.otc-set-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.8rem;
+  border-radius: 999px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s, background 0.2s;
+}
+.otc-set-gold {
+  border: 0;
+  background: linear-gradient(180deg, #ffe3bd, #f3b878);
+  color: #2a1530;
+  box-shadow: 0 0 26px rgba(255, 190, 120, 0.4);
+}
+.otc-set-gold:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.otc-set-gold:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.otc-set-outline {
+  border: 1.5px solid rgba(255, 214, 160, 0.6);
+  background: transparent;
+  color: #fbeedd;
+}
+.otc-set-outline:hover {
+  background: rgba(255, 214, 160, 0.14);
+}
+.otc-select {
+  width: 100%;
+  height: 2.9rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 160, 0.4);
+  background: rgba(40, 20, 55, 0.6);
+  color: #fbeedd;
+  color-scheme: dark;
+}
+
+/* Narrow screens: tabs on top, page scrolls */
+@media (max-width: 900px) {
+  .otc-set {
+    height: auto;
+    min-height: calc(100svh - 4.2rem);
+    overflow: visible;
+  }
+  .otc-set-inner {
+    height: auto;
+  }
+  .otc-set-card {
+    border-radius: 1.5rem;
+  }
+  .otc-set-side {
+    display: none;
+  }
+  .otc-set-grid {
+    grid-template-columns: 1fr;
+  }
+  .otc-set-tabs {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.4rem;
+    scrollbar-width: none;
+  }
+  .otc-set-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .otc-set-tabs button {
+    flex: none;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 160, 0.35);
+    background: transparent;
+    color: #fbeedd;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .otc-set-tabs button.is-active {
+    background: rgba(255, 214, 160, 0.2);
+    border-color: #ffd2a1;
+  }
+  .otc-set-main {
+    padding: 0.4rem 0.2rem 0;
+  }
+  .otc-set-body {
+    overflow: visible;
+  }
+  .otc-acct {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .otc-acct-fields {
+    width: 100%;
+  }
+}
