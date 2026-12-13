@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Heart } from "lucide-react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,23 +32,21 @@ const queryClient = new QueryClient();
 function AppShell() {
   const { session, isLoading } = useAuth();
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen floral-bg-deep floral-vignette flex items-center justify-center">
-        <Heart className="w-10 h-10 text-primary fill-primary animate-heartbeat" />
-      </div>
-    );
-  }
-
   return (
     <BrowserRouter>
-      <AuthedRouting sessionExists={!!session} />
+      <AuthedRouting sessionExists={!!session} isLoading={isLoading} />
     </BrowserRouter>
   );
 }
 
-function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
+function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; isLoading: boolean }) {
   const { pathname } = useLocation();
+
+  // No loading animation. The public landing page shows straight away, and every other page waits
+  // (on a plain dark screen) until we know whether someone is signed in, so nobody gets bounced around.
+  if (isLoading && pathname !== "/" && pathname !== "/landing") {
+    return <div className="min-h-screen bg-[#140b24]" />;
+  }
 
   if (sessionExists && pathname.startsWith("/capsule/")) {
     return (
@@ -96,7 +93,7 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
       {!sessionExists ? (
         <>
           <Route path="/" element={<PublicLandingPage />} />
-          <Route path="/landing" element={<PublicLandingPage />} />
+          <Route path="/landing" element={<Navigate to="/" replace />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="*" element={<PublicLandingPage />} />
         </>
@@ -104,7 +101,7 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
         <>
           {/* Signed-in visitors also see the landing page first; its buttons lead them on to their capsule or profile. */}
           <Route path="/" element={<PublicLandingPage />} />
-          <Route path="/landing" element={<PublicLandingPage />} />
+          <Route path="/landing" element={<Navigate to="/" replace />} />
           <Route path="/auth" element={<Navigate to="/app/profile" replace />} />
           <Route path="/setup" element={<CapsuleSetupPage />} />
           <Route path="*" element={<Navigate to="/app/profile" replace />} />
