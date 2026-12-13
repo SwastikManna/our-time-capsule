@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -38,6 +38,77 @@ function useMaxColumns() {
   return max;
 }
 
+const GAP = 12;
+const DEFAULT_RATIO = 1.5;
+const MIN_RATIO = 0.45;
+const MAX_RATIO = 4;
+
+/** Reads each memory's first photo to learn its shape (width / height). Unknown ones use a typical 3:2 until loaded. */
+function usePhotoRatios(events: Event[]) {
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const requested = useRef(new Set<string>());
+  const pending = useRef<Record<string, number>>({});
+  const flushTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => {
+    for (const event of events) {
+      const url = event.images?.[0]?.url;
+      if (!url || requested.current.has(event.id)) continue;
+      requested.current.add(event.id);
+      const img = new Image();
+      img.onload = () => {
+        pending.current[event.id] = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : DEFAULT_RATIO;
+        // Batch several loads into one re-layout so the tiles don't jump around one by one.
+        clearTimeout(flushTimer.current);
+        flushTimer.current = setTimeout(() => {
+          const batch = pending.current;
+          pending.current = {};
+          setRatios((previous) => ({ ...previous, ...batch }));
+        }, 120);
+      };
+      img.src = url;
+    }
+  }, [events]);
+
+  useEffect(() => () => clearTimeout(flushTimer.current), []);
+  return ratios;
+}
+
+type Placed = { event: Event; width: number; height: number };
+
+/**
+ * Justified rows, like Google Photos: every photo keeps its own shape, each row is stretched to exactly
+ * fill the width, and the order stays newest first. `perRow` sets roughly how many typical photos fit a row.
+ */
+function justify(events: Event[], ratios: Record<string, number>, width: number, perRow: number): Placed[][] {
+  if (width <= 0) return [];
+  const target = (width - GAP * (perRow - 1)) / (perRow * 1.4);
+  const rows: Placed[][] = [];
+  let current: { event: Event; ratio: number }[] = [];
+  let ratioSum = 0;
+
+  const flush = (stretch: boolean) => {
+    if (current.length === 0) return;
+    const usable = width - GAP * (current.length - 1);
+    let height = usable / ratioSum;
+    // A short last row keeps its natural height instead of being blown up.
+    if (!stretch && height > target * 1.35) height = target;
+    rows.push(current.map(({ event, ratio }) => ({ event, width: ratio * height, height })));
+    current = [];
+    ratioSum = 0;
+  };
+
+  for (const event of events) {
+    const raw = event.images?.[0]?.url ? ratios[event.id] ?? DEFAULT_RATIO : 1.25;
+    const ratio = Math.min(Math.max(raw, MIN_RATIO), MAX_RATIO);
+    current.push({ event, ratio });
+    ratioSum += ratio;
+    if (ratioSum * target + GAP * (current.length - 1) >= width) flush(true);
+  }
+  flush(false);
+  return rows;
+}
+
 export default function MemoryTiles({
   events,
   addTo,
@@ -54,6 +125,18 @@ export default function MemoryTiles({
   const [columns, setColumns] = useState(readColumns);
   const maxColumns = useMaxColumns();
   const effective = Math.min(columns, maxColumns);
+  const ratios = usePhotoRatios(events);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const [gridWidth, setGridWidth] = useState(0);
+
+  useEffect(() => {
+    const node = gridRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setGridWidth(Math.floor(node.clientWidth)));
+    observer.observe(node);
+    setGridWidth(Math.floor(node.clientWidth));
+    return () => observer.disconnect();
+  }, [events.length]);
 
   const chooseColumns = (value: number) => {
     setColumns(value);
@@ -74,6 +157,8 @@ export default function MemoryTiles({
       ),
     [events],
   );
+
+  const rows = useMemo(() => justify(sorted, ratios, gridWidth, effective), [sorted, ratios, gridWidth, effective]);
 
   const surprise = () => {
     if (sorted.length === 0) return;
@@ -147,18 +232,23 @@ export default function MemoryTiles({
           </Link>
         </div>
       ) : (
-        <ul className="otc-tiles-grid" style={{ gridTemplateColumns: `repeat(${effective}, minmax(0, 1fr))` }}>
-          {sorted.map((event, index) => {
-            const photo = event.images?.[0]?.url;
-            return (
-              <motion.li
-                key={event.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index, 12) * 0.04, duration: 0.45 }}
-              >
-                <button type="button" className="otc-tile" onClick={() => onOpen(event)}>
-                  <span className="otc-tile-photo">
+        <div ref={gridRef} className="otc-tiles-rows">
+          {rows.map((row, rowIndex) => (
+            <div key={rowIndex} className="otc-tiles-row" style={{ height: row[0].height }}>
+              {row.map(({ event, width, height }, index) => {
+                const photo = event.images?.[0]?.url;
+                const extra = (event.images?.length ?? 0) - 1;
+                return (
+                  <motion.button
+                    key={event.id}
+                    type="button"
+                    className="otc-tile"
+                    style={{ width, height }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: Math.min(rowIndex * 3 + index, 14) * 0.03, duration: 0.4 }}
+                    onClick={() => onOpen(event)}
+                  >
                     {photo ? (
                       <img src={photo} alt="" loading="lazy" />
                     ) : (
@@ -166,14 +256,17 @@ export default function MemoryTiles({
                         <Heart strokeWidth={1.3} />
                       </span>
                     )}
-                  </span>
-                  <span className="otc-tile-date">{format(new Date(event.event_date), "MMM d, yyyy")}</span>
-                  <span className="otc-tile-name">{event.title}</span>
-                </button>
-              </motion.li>
-            );
-          })}
-        </ul>
+                    {extra > 0 && <span className="otc-tile-more">+{extra}</span>}
+                    <span className="otc-tile-caption">
+                      <span className="otc-tile-date">{format(new Date(event.event_date), "MMM d, yyyy")}</span>
+                      <span className="otc-tile-name">{event.title}</span>
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       )}
     </motion.section>
   );
