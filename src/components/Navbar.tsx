@@ -1,21 +1,24 @@
+import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Heart, Plus, Clock, LayoutGrid, Home, Settings } from "lucide-react";
-import { motion } from "framer-motion";
+import { Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AnimatedHourglass } from "@/components/LandingArt";
+import CapsulesMenu from "@/components/CapsulesMenu";
 import MoodSelector from "@/components/MoodSelector";
 import ProfileChip from "@/components/ProfileChip";
-import CapsulesMenu from "@/components/CapsulesMenu";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import "@/pages/PublicLandingPage.css";
+import "./SiteHeader.css";
+import "./CapsuleHeader.css";
 
 type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
 
-const links = [
-  { route: "home", label: "Home", icon: Home },
-  { route: "timeline", label: "Timeline", icon: Clock },
-  { route: "gallery", label: "Gallery", icon: LayoutGrid },
-  { route: "add", label: "Add Memory", icon: Plus },
+const links: { route: EditablePage; label: string }[] = [
+  { route: "home", label: "Home" },
+  { route: "timeline", label: "Timeline" },
+  { route: "gallery", label: "Gallery" },
+  { route: "add", label: "Add Memory" },
 ];
 
 function readColorMap(value: unknown) {
@@ -48,141 +51,62 @@ export default function Navbar() {
     mood === "custom"
       ? pageNavbarTextColors[page] ?? activeCapsule?.custom_navbar_text_color ?? null
       : null;
-  const navStyle = pageNavbarColor
-    ? {
-        background: `linear-gradient(135deg, ${pageNavbarColor}, ${pageNavbarColor}), ${pageNavbarColor}`,
-        borderColor: "hsl(0 0% 100% / 0.18)",
-        boxShadow:
-          "0 14px 30px -14px hsl(0 0% 0% / 0.45), inset 0 1px 0 hsl(0 0% 100% / 0.32)",
-      }
-    : undefined;
+
+  // Same header as the landing and account pages. A custom theme's own navbar colours still win.
+  const headerStyle = {
+    ...(pageNavbarColor ? { background: pageNavbarColor } : {}),
+    ...(pageNavbarTextColor ? { "--otc-nav-text": pageNavbarTextColor } : {}),
+  } as CSSProperties;
+
+  const settingsTo = pathname.includes("/capsule/")
+    ? pathname.replace(/\/(home|timeline|gallery|add|edit\/[^/]+|customize|settings)$/, "/settings")
+    : "/app/settings";
+  const settingsActive = pathname.endsWith("/settings");
 
   return (
-    <nav
-      className="sticky top-0 z-50 navbar-themed border-b pt-[env(safe-area-inset-top)]"
-      style={navStyle}
-      role="navigation"
-      aria-label="Capsule navigation"
+    <header
+      className={cn("lp-header lp-scale lp-header-sticky otc-cap-header", pageNavbarTextColor && "otc-cap-custom-text")}
+      style={headerStyle}
     >
-      <div className="container mx-auto px-4 py-2">
-        <div className="flex items-center justify-between gap-2 min-h-10">
-          <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/profile"} className="flex items-center gap-2 group min-w-0">
-          <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
-            <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))" }} />
-          </motion.div>
-            <span className="font-display text-base sm:text-lg font-semibold text-foreground truncate hidden sm:inline" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
-            Our Time Capsule
+      <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/profile"} className="lp-logo">
+        <span className="lp-logo-icon">
+          <AnimatedHourglass />
+        </span>
+        <span className="otc-cap-logo-text">Our Time Capsule</span>
+      </Link>
+      <span className="lp-rule" aria-hidden="true" />
+      <nav className="lp-nav" aria-label="Capsule navigation">
+        {activeCapsule &&
+          links.map(({ route, label }) => (
+            <Link
+              key={route}
+              to={`${capsuleBase}/${route}`}
+              className={page === route ? "is-active" : undefined}
+              aria-current={page === route ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        <CapsulesMenu variant="site" />
+      </nav>
+      <div className="otc-cap-actions">
+        {activeCapsule && (
+          <span className="otc-cap-chip" title={activeCapsule.name}>
+            <span className="otc-cap-chip-name">{activeCapsule.name}</span>
+            <span className="otc-cap-chip-type">{activeCapsule.type}</span>
           </span>
-            <span className="font-script text-base text-primary sm:hidden" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>OTC</span>
-        </Link>
-          <div className="flex items-center gap-2 shrink-0">
-            <ProfileChip compact />
-            <MoodSelector textColor={pageNavbarTextColor} />
-            <SettingsPill pathname={pathname} navbarTextColor={pageNavbarTextColor} />
-          </div>
-        </div>
-
-        <div className="mt-1.5 -mx-1 overflow-x-auto nav-scrollbar">
-          <div className="flex w-max min-w-full items-center gap-1 px-1 pb-1">
-            {links.map(({ route, label, icon: Icon }) => (
-              <NavItem
-                key={route}
-                to={`${capsuleBase}/${route}`}
-                route={route}
-                label={label}
-                Icon={Icon}
-                pathname={pathname}
-                navbarTextColor={pageNavbarTextColor}
-              />
-            ))}
-            {activeCapsule && (
-              <div className="ml-1 flex items-center gap-1 rounded-full border border-border/60 bg-background/35 px-3 py-2 shrink-0">
-                <span className="text-xs font-semibold text-foreground truncate max-w-[140px]" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>
-                  {activeCapsule.name}
-                </span>
-                <span
-                  className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-primary"
-                  style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
-                >
-                  {activeCapsule.type}
-                </span>
-              </div>
-            )}
-            <CapsulesMenu variant="app" textColor={pageNavbarTextColor} />
-          </div>
-        </div>
-      </div>
-    </nav>
-  );
-}
-
-function SettingsPill({ pathname, navbarTextColor }: { pathname: string; navbarTextColor: string | null }) {
-  const isActive = pathname.endsWith("/settings");
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
+        )}
+        <MoodSelector textColor={pageNavbarTextColor} />
         <Link
-          to={pathname.includes("/capsule/") ? pathname.replace(/\/(home|timeline|gallery|add|edit\/[^/]+|customize|settings)$/, "/settings") : "/app/settings"}
-          className={cn(
-            "group relative flex items-center overflow-hidden rounded-full transition-all duration-300",
-            isActive
-              ? "w-[124px] bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.9)] ring-1 ring-primary/35"
-              : "w-10 text-muted-foreground hover:w-[124px] hover:text-foreground hover:bg-foreground/6"
-          )}
-          style={!isActive && navbarTextColor ? { color: navbarTextColor } : undefined}
+          to={settingsTo}
+          className={cn("otc-cap-icon", settingsActive && "is-active")}
+          aria-label="Capsule settings"
+          title="Settings"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center">
-            <Settings className="w-4 h-4" />
-          </div>
-          <span
-            className={cn(
-              "whitespace-nowrap pr-4 text-sm font-medium transition-all duration-300",
-              isActive ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
-            )}
-          >
-            Settings
-          </span>
+          <Settings className="h-[1.15em] w-[1.15em]" />
         </Link>
-      </TooltipTrigger>
-      {!isActive && <TooltipContent>Settings</TooltipContent>}
-    </Tooltip>
-  );
-}
-
-function NavItem({
-  to,
-  route,
-  label,
-  Icon,
-  pathname,
-  navbarTextColor,
-}: {
-  to: string;
-  route: string;
-  label: string;
-  Icon: React.ComponentType<{ className?: string }>;
-  pathname: string;
-  navbarTextColor: string | null;
-}) {
-  const isActive =
-    route === "home"
-      ? pathname.endsWith("/home")
-      : pathname.includes(`/${route}`);
-
-  return (
-    <Link
-      to={to}
-      className={cn(
-        "relative flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300 min-h-10 shrink-0",
-        isActive
-          ? "bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_hsl(var(--primary)/0.9)] ring-1 ring-primary/35"
-          : "text-muted-foreground hover:text-foreground hover:bg-foreground/6"
-      )}
-      style={!isActive && navbarTextColor ? { color: navbarTextColor } : undefined}
-    >
-      <Icon className="w-4 h-4 relative z-10" />
-      <span className="hidden sm:inline relative z-10">{label}</span>
-    </Link>
+        <ProfileChip compact />
+      </div>
+    </header>
   );
 }

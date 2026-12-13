@@ -1,0 +1,109 @@
+/* The in-capsule header: the landing page's header, always on dark glass so it reads on every mood. */
+.otc-cap-header {
+  background: linear-gradient(180deg, rgba(20, 10, 36, 0.9), rgba(14, 8, 28, 0.78));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.75);
+  padding-top: calc(0.9em + env(safe-area-inset-top));
+  padding-bottom: 0.9em;
+}
+
+.otc-cap-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-left: auto;
+  color: #fbeedd;
+}
+
+.otc-cap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 16em;
+  padding: 0.35em 0.9em;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-style: italic;
+  font-size: 1.05em;
+}
+
+.otc-cap-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otc-cap-chip-type {
+  flex: none;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  background: rgba(255, 210, 161, 0.16);
+  color: #ffd2a1;
+  font-style: normal;
+  font-size: 0.7em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.otc-cap-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 999px;
+  color: rgba(251, 238, 221, 0.85);
+  transition: color 0.2s, background-color 0.2s, transform 0.4s ease;
+}
+
+.otc-cap-icon:hover,
+.otc-cap-icon.is-active {
+  color: #ffd2a1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.otc-cap-icon:hover {
+  transform: rotate(40deg);
+}
+
+/* Custom themes can pick their own header text colour. */
+.otc-cap-custom-text .lp-logo,
+.otc-cap-custom-text .lp-nav a,
+.otc-cap-custom-text .lp-nav .lp-nav-btn,
+.otc-cap-custom-text .otc-cap-actions,
+.otc-cap-custom-text .otc-cap-icon {
+  color: var(--otc-nav-text);
+}
+
+@media (max-width: 960px) {
+  .otc-cap-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .otc-cap-header {
+    flex-wrap: wrap;
+    row-gap: 0.6em;
+  }
+
+  .otc-cap-header .lp-rule {
+    display: none;
+  }
+
+  .otc-cap-header .lp-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 1em;
+    overflow-x: auto;
+    padding-bottom: 0.3em;
+  }
+
+  .otc-cap-header .lp-nav a {
+    display: inline;
+  }
+}
