@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Clock, LayoutGrid, Plus, Sparkles, ArrowRight, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Heart, Clock, LayoutGrid, Plus, Sparkles, ArrowRight, ArrowDown, Users } from "lucide-react";
+import { AnimatedHourglass } from "@/components/LandingArt";
 import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
@@ -11,6 +11,10 @@ import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
+import "./CapsuleHero.css";
+
+// The couple hero picture is served from /public. If the file is missing we fall back to the bundled image.
+const COUPLE_HERO_SRC = "/capsule-hero.jpg";
 
 const coupleQuotes = [
   "Every love story is beautiful, but ours is my favorite.",
@@ -47,20 +51,24 @@ export default function Index() {
   const count = events?.length ?? 0;
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [entered, setEntered] = useState(false);
+  const [heroFailed, setHeroFailed] = useState(false);
   const isGroupCapsule = activeCapsule?.type === "group";
-  const defaultHeroImage = isGroupCapsule ? groupHeroBg : heroBg;
+  const defaultHeroImage = isGroupCapsule ? groupHeroBg : COUPLE_HERO_SRC;
   const homeCustomImage = getHomeBackgroundFromCapsule(activeCapsule?.custom_page_background_images);
   const homeCustomTextColor = getHomeTextColorFromCapsule(activeCapsule?.custom_page_text_colors);
   const isCustomMood = mood === "custom";
   const heroImage = isCustomMood
     ? homeCustomImage || activeCapsule?.hero_image_url || defaultHeroImage
     : defaultHeroImage;
+  const heroSrc = heroFailed ? (isGroupCapsule ? groupHeroBg : heroBg) : heroImage;
   const heroBrightness = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_brightness ?? 1, 0.4), 1.8)
     : 1;
   const heroOverlayOpacity = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_overlay_opacity ?? 0.62, 0), 1)
-    : 0.62;
+    : isGroupCapsule
+      ? 0.62
+      : 0.3;
   const heroMistOpacity = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_mist_opacity ?? 0.2, 0), 1)
     : 0.2;
@@ -77,37 +85,33 @@ export default function Index() {
     [quoteSource]
   );
   const heroTitle = activeCapsule?.name ?? (isGroupCapsule ? "Shared Time Capsule" : "Our Time Capsule");
+  const titleWords = heroTitle.trim().split(/\s+/);
+  const scriptWord = titleWords[titleWords.length - 1];
+  const topLine = titleWords.slice(0, -1).join(" ");
+  const customTitleStyle = isCustomMood
+    ? { color: heroTitleColor, WebkitTextFillColor: heroTitleColor, background: "none" }
+    : undefined;
+  const customQuoteStyle = isCustomMood ? { color: heroSubtitleColor } : undefined;
   const enterLabel = isGroupCapsule ? "Enter Shared Memories" : "Enter Our Memories";
   const welcomeTitle = isGroupCapsule ? `Welcome to ${activeCapsule?.name ?? "your capsule"}` : "Welcome Back";
   const description = isGroupCapsule
     ? "Your shared memories live here. Add moments, invite your people, and relive the best chapters together."
     : "Your memories are safe here. Explore, add, and relive your beautiful moments together.";
   const HeroIcon = isGroupCapsule ? Users : Heart;
-  const quoteStyle = {
-    color: heroSubtitleColor,
-    textShadow: "0 1px 8px rgba(255, 255, 255, 0.22)",
-    background: "transparent",
-    backdropFilter: "none",
-  };
-  const countStyle = {
-    color: heroSubtitleColor,
-    textShadow: "0 1px 8px rgba(255, 255, 255, 0.22)",
-    background: "transparent",
-    backdropFilter: "none",
-  };
 
   // Hero / landing view
   if (!entered) {
     return (
-      <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center overflow-hidden floral-bg-deep">
+      <div className="otc-hero">
         {/* Background image */}
         <img
-          src={heroImage}
+          src={heroSrc}
           alt=""
-          className="absolute inset-0 w-full h-full object-cover"
+          className="otc-hero-img"
           style={{ filter: `brightness(${heroBrightness})` }}
-          width={1920}
-          height={1080}
+          width={1933}
+          height={814}
+          onError={() => setHeroFailed(true)}
         />
         <div
           className="absolute inset-0"
@@ -128,37 +132,64 @@ export default function Index() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 text-center px-6 max-w-2xl space-y-8"
+          className="otc-hero-content"
         >
-          <motion.div
+          <motion.span
+            className="otc-hero-glass"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
+            aria-hidden="true"
           >
-            <HeroIcon
-              className="w-16 h-16 text-primary fill-primary mx-auto animate-heartbeat"
-              style={{ filter: "drop-shadow(0 0 20px hsl(340 60% 65% / 0.5))" }}
-            />
-          </motion.div>
+            <svg className="otc-hero-orbit" viewBox="0 0 100 56">
+              <ellipse cx="50" cy="28" rx="48" ry="20" />
+              <circle cx="96" cy="22" r="2.2" />
+            </svg>
+            <AnimatedHourglass />
+          </motion.span>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="font-display text-5xl sm:text-7xl font-bold leading-tight drop-shadow-lg"
-            style={{ color: heroTitleColor, textShadow: "0 8px 30px rgba(0, 0, 0, 0.45)" }}
+            className="otc-hero-title"
+            aria-label={heroTitle}
           >
-            {heroTitle}
+            {topLine && (
+              <span className="otc-hero-top" style={customTitleStyle} aria-hidden="true">
+                {topLine}
+              </span>
+            )}
+            <span className="otc-hero-script-wrap" aria-hidden="true">
+              <span className="otc-hero-script" style={customTitleStyle}>
+                {scriptWord}
+              </span>
+              <svg className="otc-hero-swash" viewBox="0 0 640 120">
+                <defs>
+                  <linearGradient id="otc-hero-swash-grad" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stopColor="#ffe7b3" stopOpacity="0" />
+                    <stop offset="0.25" stopColor="#ffe7b3" />
+                    <stop offset="1" stopColor="#f2a44e" />
+                  </linearGradient>
+                </defs>
+                <path d="M 8 52 C 60 8, 150 16, 130 58 C 118 84, 62 80, 96 46" />
+                <path d="M 96 46 C 200 112, 430 116, 610 70" />
+                <path
+                  className="otc-hero-star"
+                  d="M 624 52 L 628 66 L 642 70 L 628 74 L 624 88 L 620 74 L 606 70 L 620 66 Z"
+                />
+              </svg>
+            </span>
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
-            className="font-script text-xl sm:text-2xl font-semibold drop-shadow-md block mx-auto px-4 py-2 rounded-full"
-            style={quoteStyle}
+            className="otc-hero-quote"
+            style={customQuoteStyle}
           >
-            "{quote}"
+            <span>&ldquo;{quote}&rdquo;</span>
           </motion.p>
 
           {count > 0 && (
@@ -166,8 +197,8 @@ export default function Index() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
-              className="text-sm font-bold flex items-center justify-center gap-1.5 drop-shadow px-4 py-2 rounded-full w-fit mx-auto mt-2"
-              style={countStyle}
+              className="otc-hero-count"
+              style={customQuoteStyle}
             >
               <Sparkles className="w-4 h-4 text-warm-gold" />
               {count} {count === 1 ? "memory" : "memories"} waiting inside
@@ -179,17 +210,20 @@ export default function Index() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1 }}
           >
-            <Button
-              variant="romantic"
-              size="lg"
-              onClick={() => setEntered(true)}
-              className="text-lg px-10 py-6 gap-2"
-            >
+            <button type="button" className="otc-hero-cta" onClick={() => setEntered(true)}>
               {enterLabel} <ArrowRight className="w-5 h-5" />
-            </Button>
+            </button>
           </motion.div>
         </motion.div>
 
+        <button
+          type="button"
+          className="otc-hero-scroll"
+          onClick={() => setEntered(true)}
+          aria-label={enterLabel}
+        >
+          <ArrowDown className="w-4 h-4" />
+        </button>
       </div>
     );
   }

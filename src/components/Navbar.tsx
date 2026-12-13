@@ -68,7 +68,7 @@ export default function Navbar() {
       className={cn("lp-header lp-scale lp-header-sticky otc-cap-header", pageNavbarTextColor && "otc-cap-custom-text")}
       style={headerStyle}
     >
-      <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/profile"} className="lp-logo">
+      <Link to="/" className="lp-logo" aria-label="Our Time Capsule home">
         <span className="lp-logo-icon">
           <AnimatedHourglass />
         </span>

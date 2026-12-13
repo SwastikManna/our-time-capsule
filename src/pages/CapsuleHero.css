@@ -1,0 +1,254 @@
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
+
+/* Capsule home hero: sunset background, hourglass, big title with a script last word, quote and a gold button. */
+.otc-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 4.2rem);
+  min-height: calc(100svh - 4.2rem);
+  overflow: hidden;
+  background: #140b24;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.otc-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 22% 68%;
+}
+
+.otc-hero-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 64rem;
+  padding: 2rem 1.25rem 6.5rem;
+  text-align: center;
+}
+
+/* Hourglass with a thin orbit ring */
+.otc-hero-glass {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  color: #f6d08f;
+  filter: drop-shadow(0 0 14px rgba(255, 190, 110, 0.6));
+}
+
+.otc-hero-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6em;
+  height: 1.5em;
+  overflow: visible;
+  pointer-events: none;
+  translate: -50% -50%;
+  rotate: -18deg;
+}
+
+.otc-hero-orbit ellipse {
+  fill: none;
+  stroke: rgba(255, 224, 170, 0.75);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.otc-hero-orbit circle {
+  fill: #ffe4b0;
+}
+
+/* Title */
+.otc-hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.35rem 0 0;
+  font-weight: 500;
+  line-height: 0.95;
+}
+
+.otc-hero-top {
+  display: block;
+  font-size: clamp(2.7rem, 8.2vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #ffffff 0%, #f3dcc4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 4px 22px rgba(20, 6, 30, 0.45));
+}
+
+.otc-hero-script-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: -0.08em;
+}
+
+.otc-hero-script {
+  display: block;
+  padding: 0 0.14em 0.1em;
+  font-family: "Great Vibes", "Cormorant Garamond", cursive;
+  font-size: clamp(3.9rem, 13vw, 9.4rem);
+  font-weight: 400;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #fff3d3 0%, #f9d18a 48%, #e69a45 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 170, 70, 0.4));
+}
+
+/* A single-word name has no serif line, so the script word stands alone */
+.otc-hero-top + .otc-hero-script-wrap {
+  margin-top: -0.08em;
+}
+
+.otc-hero-swash {
+  position: absolute;
+  left: -9%;
+  bottom: -9%;
+  width: 118%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 110, 0.5));
+}
+
+.otc-hero-swash path {
+  fill: none;
+  stroke: url(#otc-hero-swash-grad);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.otc-hero-swash .otc-hero-star {
+  fill: #ffd994;
+  stroke: none;
+}
+
+/* Quote with a thin line on each side */
+.otc-hero-quote {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 100%;
+  margin: 1.4rem 0 0;
+  color: #fff1e0;
+  font-size: clamp(1.1rem, 2.4vw, 1.7rem);
+  font-style: italic;
+  line-height: 1.35;
+  text-shadow: 0 2px 16px rgba(30, 8, 40, 0.65);
+}
+
+.otc-hero-quote::before,
+.otc-hero-quote::after {
+  content: "";
+  flex: none;
+  width: clamp(1.2rem, 4vw, 3rem);
+  height: 1px;
+  background: rgba(255, 236, 214, 0.65);
+}
+
+.otc-hero-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  color: #ffe9cf;
+  font-size: 1rem;
+  font-weight: 600;
+  text-shadow: 0 2px 12px rgba(30, 8, 40, 0.7);
+}
+
+/* Gold button */
+.otc-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+  padding: 0.8em 2.3em;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #3a1d08;
+  font-family: inherit;
+  font-size: clamp(1.1rem, 1.9vw, 1.35rem);
+  font-weight: 700;
+  background: linear-gradient(180deg, #ffeabd 0%, #f6bd62 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 238, 200, 0.8),
+    0 0 0 6px rgba(255, 200, 120, 0.14),
+    0 12px 42px rgba(255, 170, 70, 0.5);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.otc-hero-cta:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 216, 0.9),
+    0 0 0 9px rgba(255, 200, 120, 0.2),
+    0 16px 52px rgba(255, 170, 70, 0.7);
+}
+
+.otc-hero-cta:focus-visible,
+.otc-hero-scroll:focus-visible {
+  outline: 2px solid #fff3d6;
+  outline-offset: 4px;
+}
+
+/* Scroll hint */
+.otc-hero-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 3.2rem;
+  padding: 0;
+  cursor: pointer;
+  color: #ffe6c8;
+  border: 1.5px solid rgba(255, 230, 200, 0.75);
+  border-radius: 999px;
+  background: rgba(20, 10, 30, 0.22);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  translate: -50% 0;
+  animation: otc-hero-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes otc-hero-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (max-width: 560px) {
+  .otc-hero-content {
+    padding-bottom: 6rem;
+  }
+
+  .otc-hero-img {
+    object-position: 18% 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otc-hero-scroll {
+    animation: none;
+  }
+}
