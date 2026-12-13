@@ -1,8 +1,12 @@
 /* "My Memories": a glass panel over the hero's own sunset, with neat tiles from newest to oldest. */
+/* The page itself never scrolls here: the menu stays put and only the memories panel scrolls. */
 .otc-home {
   position: relative;
-  min-height: calc(100svh - 4.2rem);
-  padding: clamp(1rem, 3vw, 2.2rem) clamp(0.75rem, 3vw, 2.5rem) 3rem;
+  box-sizing: border-box;
+  height: calc(100vh - 4.2rem);
+  height: calc(100svh - 4.2rem);
+  overflow: hidden;
+  padding: clamp(0.75rem, 2vw, 1.4rem) clamp(0.75rem, 3vw, 2.5rem);
   background: #140b24;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   color: #fbeedd;
@@ -29,6 +33,11 @@
 
 .otc-tiles-panel {
   position: relative;
+  /* Scrolls with the wheel, touch or keys, but never shows a scroll bar. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   z-index: 10;
   max-width: 78rem;
   margin: 0 auto;
@@ -39,6 +48,10 @@
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 30px 80px -34px rgba(6, 2, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.otc-tiles-panel::-webkit-scrollbar {
+  display: none;
 }
 
 .otc-tiles-head {
