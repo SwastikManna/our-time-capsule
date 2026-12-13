@@ -464,8 +464,8 @@
   position: relative;
   padding: 2.2em 2.4em 2.2em;
   border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: linear-gradient(135deg, rgba(28, 11, 40, 0.66), rgba(28, 11, 40, 0.46));
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: 0 24px 70px rgba(30, 8, 40, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -481,11 +481,12 @@
 
 .lp-card p {
   margin: 0 0 1em;
-  color: #fff4e6;
+  color: #fffaf2;
   font-style: italic;
+  font-weight: 500;
   font-size: 1.32em;
   line-height: 1.48;
-  text-shadow: 0 1px 12px rgba(40, 10, 40, 0.45);
+  text-shadow: 0 1px 3px rgba(20, 6, 30, 0.7), 0 2px 14px rgba(20, 6, 30, 0.55);
   transition: color 0.3s, transform 0.3s;
 }
 
@@ -518,13 +519,13 @@
   font-style: normal;
   font-weight: 600;
   font-size: 1.9em;
-  color: #2a1530;
-  text-shadow: none;
+  color: #ffd9ad;
+  text-shadow: 0 1px 3px rgba(20, 6, 30, 0.6);
   transform: rotate(-3deg);
 }
 
 .lp-card .lp-signature:hover {
-  color: #2a1530;
+  color: #ffe6c8;
   transform: rotate(-3deg);
   animation: lp-wiggle 0.7s ease-in-out;
 }
@@ -532,7 +533,7 @@
 .lp-signature-heart {
   width: 0.8em;
   height: 0.8em;
-  color: #2a1530;
+  color: #ffd9ad;
 }
 
 .lp-polaroid {

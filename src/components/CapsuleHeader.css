@@ -49,6 +49,7 @@
 }
 
 .otc-cap-icon {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -65,8 +66,13 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
-.otc-cap-icon:hover {
+.otc-cap-settings:hover {
   transform: rotate(40deg);
+}
+
+.otc-cap-icon .otc-bell-icon {
+  width: 1.2em;
+  height: 1.2em;
 }
 
 /* Custom themes can pick their own header text colour. */

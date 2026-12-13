@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Pencil, Save, ShieldCheck, UsersRound, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { AlertTriangle, LogOut, Pencil, Save, ShieldCheck, Trash2, UsersRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import AvatarLightbox from "@/components/profile/AvatarLightbox";
 import AvatarCropUploadDialog from "@/components/profile/AvatarCropUploadDialog";
+import { removeAccountFiles } from "@/lib/storageCleanup";
 
 type MemberRow = {
   capsule_id: string;
@@ -40,7 +42,11 @@ type FriendProfile = {
 };
 
 export default function MyProfilePage() {
-  const { profile, refreshCapsules, memberships, user } = useAuth();
+  const { profile, refreshCapsules, memberships, user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const displayNameInputRef = useRef<HTMLInputElement | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedFriend, setSelectedFriend] = useState<FriendProfile | null>(null);
@@ -188,6 +194,39 @@ export default function MyProfilePage() {
     setIsEditing(false);
   };
 
+  const onSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/auth");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not sign out");
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const onDeleteAccount = async () => {
+    if (confirmText.trim().toUpperCase() !== "DELETE") {
+      toast.error("Type DELETE to confirm account deletion");
+      return;
+    }
+    setDeleting(true);
+    try {
+      // Remove the files first: once the account is gone there is no way to find them.
+      if (user) await removeAccountFiles(user.id);
+      const { error } = await supabase.rpc("delete_current_user_account");
+      if (error) throw error;
+      toast.success("Account deleted permanently");
+      await signOut();
+      navigate("/auth");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete account");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const onSaveProfile = () => {
     updateMutation.mutate();
   };
@@ -195,39 +234,6 @@ export default function MyProfilePage() {
   return (
     <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
       <div className="container mx-auto max-w-6xl space-y-6">
-        <section className="account-card rounded-3xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-display text-4xl">My Profile</h1>
-              <p className="account-muted mt-2">Your account identity and personal connections.</p>
-            </div>
-            {!isEditing ? (
-              <Button
-                className="account-outline-btn rounded-full shadow-[0_0_0_1px_hsl(var(--primary)/0.25),0_0_18px_hsl(var(--primary)/0.22)]"
-                onClick={() => setIsEditing(true)}
-              >
-                <Pencil className="w-4 h-4 mr-1" />
-                Edit Data
-              </Button>
-            ) : (
-              <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
-                <Button
-                  className="account-primary-btn rounded-full"
-                  onClick={onSaveProfile}
-                  disabled={updateMutation.isPending}
-                >
-                  <Save className="w-4 h-4 mr-1" />
-                  {updateMutation.isPending ? "Saving..." : "Save Profile"}
-                </Button>
-                <Button className="account-outline-btn rounded-full" onClick={onCancelEdit} disabled={updateMutation.isPending}>
-                  <X className="w-4 h-4 mr-1" />
-                  Cancel Edit
-                </Button>
-              </div>
-            )}
-          </div>
-        </section>
-
         <section className="grid lg:grid-cols-[0.95fr_1.05fr] gap-4">
           <article className="account-card rounded-3xl p-6">
             <div className="flex flex-col items-center text-center">
@@ -313,6 +319,28 @@ export default function MyProfilePage() {
           </article>
 
           <article className="account-card rounded-3xl p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
+              {!isEditing ? (
+                <Button
+                  className="account-outline-btn rounded-full shadow-[0_0_0_1px_hsl(var(--primary)/0.25),0_0_18px_hsl(var(--primary)/0.22)]"
+                  onClick={() => setIsEditing(true)}
+                >
+                  <Pencil className="w-4 h-4 mr-1" />
+                  Edit Data
+                </Button>
+              ) : (
+                <>
+                  <Button className="account-primary-btn rounded-full" onClick={onSaveProfile} disabled={updateMutation.isPending}>
+                    <Save className="w-4 h-4 mr-1" />
+                    {updateMutation.isPending ? "Saving..." : "Save Profile"}
+                  </Button>
+                  <Button className="account-outline-btn rounded-full" onClick={onCancelEdit} disabled={updateMutation.isPending}>
+                    <X className="w-4 h-4 mr-1" />
+                    Cancel Edit
+                  </Button>
+                </>
+              )}
+            </div>
             <div className="grid md:grid-cols-2 gap-4">
               <ProfileField label="Full Name" value={fullName || "Not set"} editing={isEditing}>
                 <Input className="account-edit-input" value={fullName} onChange={(e) => setFullName(e.target.value)} />
@@ -350,9 +378,44 @@ export default function MyProfilePage() {
 
             {isEditing && (
               <div className="mt-6 text-xs account-muted">
-                Review your changes, then use <span className="font-semibold">Save Profile</span> in the top-right.
+                Review your changes, then use <span className="font-semibold">Save Profile</span> above.
               </div>
             )}
+          </article>
+        </section>
+
+        <section className="grid md:grid-cols-2 gap-4">
+          <article className="account-card rounded-3xl p-6 flex flex-col justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl">Sign Out</h2>
+              <p className="text-sm account-muted mt-1">End this session on this device.</p>
+            </div>
+            <Button className="account-outline-btn rounded-full self-start" onClick={() => void onSignOut()} disabled={signingOut}>
+              <LogOut className="w-4 h-4 mr-1" />
+              {signingOut ? "Signing out..." : "Sign Out"}
+            </Button>
+          </article>
+
+          <article className="account-card rounded-3xl p-6 border-red-400/35">
+            <div className="flex items-center gap-2 text-red-200">
+              <AlertTriangle className="w-5 h-5" />
+              <h2 className="font-display text-2xl">Delete Account</h2>
+            </div>
+            <p className="text-sm account-muted mt-2">
+              This permanently deletes your account and everything in it. It cannot be undone.
+            </p>
+            <div className="mt-3 max-w-sm space-y-2">
+              <p className="text-xs account-muted">Type <span className="font-semibold text-rose-100">DELETE</span> to confirm.</p>
+              <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="DELETE" className="bg-background/60" />
+            </div>
+            <Button
+              className="mt-4 rounded-full bg-red-600 hover:bg-red-600/90 text-white"
+              onClick={() => void onDeleteAccount()}
+              disabled={deleting}
+            >
+              <Trash2 className="w-4 h-4 mr-1" />
+              {deleting ? "Deleting..." : "Delete Account Forever"}
+            </Button>
           </article>
         </section>
       </div>

@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import ProfileChip from "@/components/ProfileChip";
 import CapsulesMenu from "@/components/CapsulesMenu";
+import NotificationBell from "@/components/NotificationBell";
 import "@/pages/PublicLandingPage.css";
 import "./SiteHeader.css";
 
@@ -13,8 +14,6 @@ export type SiteLink = { to: string; label: string; menu?: boolean };
 /** The account areas. The landing page and the account pages share this list and this header. */
 export const ACCOUNT_LINKS: SiteLink[] = [
   { to: "/app/capsules", label: "My Capsules", menu: true },
-  { to: "/app/activity", label: "Activity" },
-  { to: "/app/settings", label: "Settings" },
 ];
 
 export default function SiteHeader({
@@ -56,6 +55,7 @@ export default function SiteHeader({
           </NavLink>
           )
         )}
+        <NotificationBell />
         <ProfileChip />
         {trailing}
       </nav>

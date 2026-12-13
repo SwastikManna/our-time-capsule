@@ -1,128 +1,45 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Bell, Clock3, PenSquare, UserPlus2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  NOTIFICATION_PREFS_KEY,
+  markActivitySeen,
+  readNotificationPrefs,
+  useActivityFeed,
+  type NotificationPrefs,
+} from "@/hooks/useActivityFeed";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
-type FeedItem = {
-  id: string;
-  type: "memory" | "member";
-  capsuleId: string;
-  capsuleName: string;
-  title: string;
-  at: string;
-};
-
-type NotificationPrefs = {
-  memoryAdds: boolean;
-  memberJoins: boolean;
-  weeklyDigest: boolean;
-};
-
-const PREFS_KEY = "otc-notification-prefs";
-
-export default function ActivityPage() {
-  const { memberships, user } = useAuth();
-  const capsuleIds = useMemo(
-    () => memberships.map((membership) => membership.capsule_id),
-    [memberships]
-  );
-
-  const [prefs, setPrefs] = useState<NotificationPrefs>({
-    memoryAdds: true,
-    memberJoins: true,
-    weeklyDigest: false,
-  });
+export default function NotificationsPage() {
+  const { user } = useAuth();
+  const [prefs, setPrefs] = useState<NotificationPrefs>(readNotificationPrefs);
+  const { data: feedItems } = useActivityFeed();
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(PREFS_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<NotificationPrefs>;
-      setPrefs((prev) => ({
-        memoryAdds: parsed.memoryAdds ?? prev.memoryAdds,
-        memberJoins: parsed.memberJoins ?? prev.memberJoins,
-        weeklyDigest: parsed.weeklyDigest ?? prev.weeklyDigest,
-      }));
-    } catch {
-      // no-op
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    localStorage.setItem(NOTIFICATION_PREFS_KEY, JSON.stringify(prefs));
   }, [prefs]);
 
-  const { data: feedItems } = useQuery({
-    queryKey: ["activity-feed", user?.id, capsuleIds.join(",")],
-    enabled: !!user && capsuleIds.length > 0,
-    queryFn: async () => {
-      const [eventsResult, membersResult] = await Promise.all([
-        supabase
-          .from("events")
-          .select("id, title, capsule_id, created_at")
-          .in("capsule_id", capsuleIds)
-          .order("created_at", { ascending: false })
-          .limit(40),
-        supabase
-          .from("capsule_members")
-          .select("id, capsule_id, joined_at, user_id")
-          .in("capsule_id", capsuleIds)
-          .order("joined_at", { ascending: false })
-          .limit(40),
-      ]);
-
-      if (eventsResult.error) throw eventsResult.error;
-      if (membersResult.error) throw membersResult.error;
-
-      const capsuleNameMap = new Map(
-        memberships.map((membership) => [membership.capsule_id, membership.capsule.name])
-      );
-
-      const eventItems: FeedItem[] = (eventsResult.data ?? []).map((event) => ({
-        id: `event-${event.id}`,
-        type: "memory",
-        capsuleId: event.capsule_id,
-        capsuleName: capsuleNameMap.get(event.capsule_id) ?? "Capsule",
-        title: event.title,
-        at: event.created_at,
-      }));
-
-      const memberItems: FeedItem[] = (membersResult.data ?? []).map((row) => ({
-        id: `member-${row.id}`,
-        type: "member",
-        capsuleId: row.capsule_id,
-        capsuleName: capsuleNameMap.get(row.capsule_id) ?? "Capsule",
-        title:
-          row.user_id === user?.id
-            ? "You joined this capsule"
-            : "A member joined this capsule",
-        at: row.joined_at,
-      }));
-
-      return [...eventItems, ...memberItems]
-        .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
-        .slice(0, 40);
-    },
-  });
+  // Opening this page counts as seeing everything, so the bell's blue dot goes away.
+  useEffect(() => {
+    if (user) markActivitySeen(user.id);
+  }, [user, feedItems]);
 
   return (
     <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
       <div className="container mx-auto max-w-5xl">
         <section className="account-card rounded-3xl p-6">
-          <h1 className="font-display text-4xl">Activity & Notifications</h1>
+          <h1 className="font-display text-4xl">Notifications</h1>
           <p className="account-muted mt-2">
-            Track updates from all capsules and tune how you want to be notified.
+            What\u2019s new across your capsules, and how you want to hear about it.
           </p>
 
           <Tabs defaultValue="feed" className="mt-6">
             <TabsList>
-              <TabsTrigger value="feed">Activity Feed</TabsTrigger>
-              <TabsTrigger value="notifications">Notifications</TabsTrigger>
+              <TabsTrigger value="feed">Recent</TabsTrigger>
+              <TabsTrigger value="notifications">Preferences</TabsTrigger>
             </TabsList>
 
             <TabsContent value="feed" className="mt-4 space-y-2">

@@ -54,7 +54,11 @@
 
 .otc-chip.is-active .otc-chip-avatar {
   border-color: #ffd9ad;
-  box-shadow: 0 0 0 2px rgba(255, 200, 140, 0.35);
+  box-shadow: 0 0 0 3px rgba(255, 200, 140, 0.4), 0 0 18px rgba(255, 190, 120, 0.75);
+}
+
+.otc-chip.is-active .otc-chip-name {
+  text-shadow: 0 0 12px rgba(255, 190, 120, 0.7);
 }
 
 /* Inside the landing-style header: separated from the links by a thin line, without the links' underline effect. */

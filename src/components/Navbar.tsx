@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import CapsulesMenu from "@/components/CapsulesMenu";
 import MoodSelector from "@/components/MoodSelector";
+import NotificationBell from "@/components/NotificationBell";
 import ProfileChip from "@/components/ProfileChip";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
@@ -60,7 +61,7 @@ export default function Navbar() {
 
   const settingsTo = pathname.includes("/capsule/")
     ? pathname.replace(/\/(home|timeline|gallery|add|edit\/[^/]+|customize|settings)$/, "/settings")
-    : "/app/settings";
+    : "/app/profile";
   const settingsActive = pathname.endsWith("/settings");
 
   return (
@@ -97,9 +98,10 @@ export default function Navbar() {
           </span>
         )}
         <MoodSelector textColor={pageNavbarTextColor} />
+        <NotificationBell className="otc-cap-icon" />
         <Link
           to={settingsTo}
-          className={cn("otc-cap-icon", settingsActive && "is-active")}
+          className={cn("otc-cap-icon otc-cap-settings", settingsActive && "is-active")}
           aria-label="Capsule settings"
           title="Settings"
         >

@@ -23,8 +23,7 @@ const AuthPage = lazy(() => import("./pages/AuthPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const CustomizePage = lazy(() => import("./pages/CustomizePage"));
 const MyProfilePage = lazy(() => import("./pages/MyProfilePage"));
-const ActivityPage = lazy(() => import("./pages/ActivityPage"));
-const AccountSettingsPage = lazy(() => import("./pages/AccountSettingsPage"));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const CreateCapsulePage = lazy(() => import("./pages/CreateCapsulePage"));
 const JoinCapsulePage = lazy(() => import("./pages/JoinCapsulePage"));
 
@@ -87,8 +86,9 @@ function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; i
             <Route path="/app/capsules" element={<Navigate to="/app/profile" replace />} />
             <Route path="/app/capsules/new" element={<CreateCapsulePage />} />
             <Route path="/app/capsules/join" element={<JoinCapsulePage />} />
-            <Route path="/app/activity" element={<ActivityPage />} />
-            <Route path="/app/settings" element={<AccountSettingsPage />} />
+            <Route path="/app/notifications" element={<NotificationsPage />} />
+            <Route path="/app/activity" element={<Navigate to="/app/notifications" replace />} />
+            <Route path="/app/settings" element={<Navigate to="/app/profile" replace />} />
             <Route path="*" element={<Navigate to="/app/profile" replace />} />
           </Routes>
         </Suspense>
