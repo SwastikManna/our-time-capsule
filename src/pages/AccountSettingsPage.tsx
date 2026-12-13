@@ -6,9 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { removeAccountFiles } from "@/lib/storageCleanup";
 
 export default function AccountSettingsPage() {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -34,6 +35,8 @@ export default function AccountSettingsPage() {
 
     setDeleting(true);
     try {
+      // Remove the files first: once the account is gone there is no way to find them.
+      if (user) await removeAccountFiles(user.id);
       const { error } = await supabase.rpc("delete_current_user_account");
       if (error) throw error;
       toast.success("Account deleted permanently");
