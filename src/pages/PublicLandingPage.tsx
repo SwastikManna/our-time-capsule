@@ -2,13 +2,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Heart } from "lucide-react";
-import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
+import { useEvents } from "@/hooks/useEvents";
 import { AnimatedHourglass, DaisyPhoto, SunsetPhoto } from "@/components/LandingArt";
 import IntroSplash from "@/components/IntroSplash";
 import "./PublicLandingPage.css";
+import "./PublicLandingPage.extra.css";
 
 type MemoryPhoto = { url: string; title: string };
+
+type LandingLinks = {
+  explore: string;
+  moments: string;
+  add: string;
+  cta: { to: string; label: string };
+  hint: { text: string; to?: string; linkText?: string };
+};
 
 function delay(seconds: number): CSSProperties {
   return { ["--d" as string]: `${seconds}s` } as CSSProperties;
@@ -66,19 +75,44 @@ function Polaroid({
 export default function PublicLandingPage() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
+  const { session, memberships, activeCapsule } = useAuth();
   const { data: events } = useEvents();
-  const { session, memberships } = useAuth();
 
-  // Where the landing buttons send people:
-  // signed out -> sign in; signed in without a capsule -> create/join; otherwise -> their capsules.
-  const isSignedIn = !!session;
-  const hasCapsule = memberships.length > 0;
-  const primaryTo = !isSignedIn ? "/auth" : hasCapsule ? "/app/capsules" : "/app/capsules/new";
-  const primaryLabel = !isSignedIn
-    ? "Sign In to Explore"
-    : hasCapsule
-      ? "Open My Capsules"
-      : "Create Your Capsule";
+  const signedIn = !!session;
+  const capsuleId = activeCapsule?.id ?? memberships[0]?.capsule_id ?? null;
+
+  // Where every button goes depends on where the visitor is in the journey:
+  // signed out -> sign in, signed in without a capsule -> create or join one, otherwise -> their capsule.
+  const links = useMemo<LandingLinks>(() => {
+    if (!signedIn) {
+      return {
+        explore: "/auth",
+        moments: "/auth",
+        add: "/auth",
+        cta: { to: "/auth", label: "Sign in to begin" },
+        hint: { text: "Sign in with Google or email. It only takes a moment." },
+      };
+    }
+
+    if (!capsuleId) {
+      return {
+        explore: "/app/capsules/new",
+        moments: "/app/capsules/new",
+        add: "/app/capsules/new",
+        cta: { to: "/app/capsules/new", label: "Create your capsule" },
+        hint: { text: "Have an invite code?", to: "/app/capsules/join", linkText: "Join a capsule" },
+      };
+    }
+
+    const base = `/capsule/${capsuleId}`;
+    return {
+      explore: `${base}/home`,
+      moments: `${base}/timeline`,
+      add: `${base}/add`,
+      cta: { to: `${base}/home`, label: "Open my capsule" },
+      hint: { text: "Looking for another one?", to: "/app/capsules", linkText: "See all my capsules" },
+    };
+  }, [signedIn, capsuleId]);
 
   // Signed-in visitors with saved memories see their own photos; everyone else sees the defaults.
   const memoryPhotos = useMemo<MemoryPhoto[]>(() => {
@@ -131,7 +165,7 @@ export default function PublicLandingPage() {
       <div className="lp-shade" aria-hidden="true" />
 
       <header className="lp-header">
-        <Link to="/landing" className="lp-logo">
+        <Link to="/" className="lp-logo">
           <span className="lp-logo-icon">
             <AnimatedHourglass />
           </span>
@@ -140,9 +174,10 @@ export default function PublicLandingPage() {
         <span className="lp-rule" aria-hidden="true" />
         <nav className="lp-nav" aria-label="Main">
           <Heart className="lp-nav-heart" strokeWidth={1.5} aria-hidden="true" />
-          <Link to={primaryTo}>Explore</Link>
-          <Link to={primaryTo}>Our Moments</Link>
-          <Link to={primaryTo}>Add Memory</Link>
+          <Link to={links.explore}>Explore</Link>
+          <Link to={links.moments}>Our Moments</Link>
+          <Link to={links.add}>Add Memory</Link>
+          {signedIn && <Link to="/app/profile">My Profile</Link>}
         </nav>
       </header>
 
@@ -183,17 +218,15 @@ export default function PublicLandingPage() {
           </p>
           <span className="lp-flourish lp-reveal" style={delay(0.45)} aria-hidden="true" />
 
-          <Link to={primaryTo} className="lp-cta lp-reveal" style={delay(0.55)}>
-            <span>{primaryLabel}</span>
+          <Link to={links.cta.to} className="lp-cta lp-reveal" style={delay(0.55)}>
+            <span>{links.cta.label}</span>
             <ArrowRight className="lp-cta-arrow" strokeWidth={1.6} />
           </Link>
 
-          {isSignedIn && !hasCapsule && (
-            <Link to="/app/capsules/join" className="lp-cta lp-reveal" style={delay(0.65)}>
-              <span>Join with an Invite Code</span>
-              <ArrowRight className="lp-cta-arrow" strokeWidth={1.6} />
-            </Link>
-          )}
+          <p className="lp-hint lp-reveal" style={delay(0.7)}>
+            {links.hint.text}
+            {links.hint.to && links.hint.linkText && <Link to={links.hint.to}>{links.hint.linkText}</Link>}
+          </p>
         </section>
 
         <section className="lp-right">

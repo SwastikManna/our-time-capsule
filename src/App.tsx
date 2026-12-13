@@ -102,7 +102,8 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
         </>
       ) : (
         <>
-          <Route path="/" element={<Navigate to="/app/profile" replace />} />
+          {/* Signed-in visitors also see the landing page first; its buttons lead them on to their capsule or profile. */}
+          <Route path="/" element={<PublicLandingPage />} />
           <Route path="/landing" element={<PublicLandingPage />} />
           <Route path="/auth" element={<Navigate to="/app/profile" replace />} />
           <Route path="/setup" element={<CapsuleSetupPage />} />
