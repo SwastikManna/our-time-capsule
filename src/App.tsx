@@ -8,6 +8,7 @@ import { MoodProvider } from "@/hooks/useMood";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import Navbar from "@/components/Navbar";
 import AccountNavbar from "@/components/AccountNavbar";
+import AccountShell from "@/components/AccountShell";
 import CapsuleRouteGuard from "@/components/CapsuleRouteGuard";
 import FloatingHearts from "@/components/FloatingHearts";
 import Index from "./pages/Index";
@@ -75,7 +76,7 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
 
   if (sessionExists && pathname.startsWith("/app/")) {
     return (
-      <>
+      <AccountShell>
         <AccountNavbar />
         <Routes>
           <Route path="/app/dashboard" element={<Navigate to="/app/profile" replace />} />
@@ -87,7 +88,7 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
           <Route path="/app/settings" element={<AccountSettingsPage />} />
           <Route path="*" element={<Navigate to="/app/profile" replace />} />
         </Routes>
-      </>
+      </AccountShell>
     );
   }
 

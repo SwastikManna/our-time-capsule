@@ -1,0 +1,59 @@
+.otc-app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  color: #fbeedd;
+
+  /* Dark palette for every form control and card inside the account area. */
+  --background: 352 38% 11%;
+  --foreground: 10 42% 88%;
+  --card: 352 32% 16%;
+  --card-foreground: 10 35% 90%;
+  --popover: 352 32% 16%;
+  --popover-foreground: 10 35% 90%;
+  --primary: 354 72% 58%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 350 24% 22%;
+  --secondary-foreground: 10 28% 85%;
+  --muted: 350 18% 19%;
+  --muted-foreground: 10 18% 68%;
+  --accent: 8 52% 28%;
+  --accent-foreground: 12 36% 88%;
+  --border: 352 24% 26%;
+  --input: 352 24% 26%;
+  --ring: 354 72% 58%;
+}
+
+.otc-app-backdrop {
+  --lp-x: 0;
+  --lp-y: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #140b24;
+}
+
+/* The account pages used to paint their own crimson background. Let the shared backdrop show through instead. */
+.otc-app-shell .app-account-shell,
+.otc-app-shell .app-account-shell.page-theme-bg {
+  background: transparent !important;
+  min-height: calc(100svh - 4.6rem);
+}
+
+.otc-app-shell .account-card {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, rgba(38, 14, 40, 0.62), rgba(24, 10, 30, 0.5));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -30px rgba(10, 4, 20, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.otc-app-shell .account-soft-card {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(30, 12, 34, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}

@@ -4,17 +4,15 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Heart } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useEvents } from "@/hooks/useEvents";
-import { AnimatedHourglass, DaisyPhoto, SunsetPhoto } from "@/components/LandingArt";
+import { DaisyPhoto, SunsetPhoto } from "@/components/LandingArt";
 import IntroSplash from "@/components/IntroSplash";
+import SiteHeader, { ACCOUNT_LINKS } from "@/components/SiteHeader";
 import "./PublicLandingPage.css";
 import "./PublicLandingPage.extra.css";
 
 type MemoryPhoto = { url: string; title: string };
 
 type LandingLinks = {
-  explore: string;
-  moments: string;
-  add: string;
   cta: { to: string; label: string };
   hint: { text: string; to?: string; linkText?: string };
 };
@@ -81,14 +79,17 @@ export default function PublicLandingPage() {
   const signedIn = !!session;
   const capsuleId = activeCapsule?.id ?? memberships[0]?.capsule_id ?? null;
 
-  // Where every button goes depends on where the visitor is in the journey:
+  // The top links are the account areas. Visitors who are not signed in are asked to sign in first.
+  const navLinks = useMemo(
+    () => (signedIn ? ACCOUNT_LINKS : ACCOUNT_LINKS.map((link) => ({ ...link, to: "/auth" }))),
+    [signedIn],
+  );
+
+  // The big button depends on where the visitor is in the journey:
   // signed out -> sign in, signed in without a capsule -> create or join one, otherwise -> their capsule.
   const links = useMemo<LandingLinks>(() => {
     if (!signedIn) {
       return {
-        explore: "/auth",
-        moments: "/auth",
-        add: "/auth",
         cta: { to: "/auth", label: "Sign in to begin" },
         hint: { text: "Sign in with Google or email. It only takes a moment." },
       };
@@ -96,20 +97,13 @@ export default function PublicLandingPage() {
 
     if (!capsuleId) {
       return {
-        explore: "/app/capsules/new",
-        moments: "/app/capsules/new",
-        add: "/app/capsules/new",
         cta: { to: "/app/capsules/new", label: "Create your capsule" },
         hint: { text: "Have an invite code?", to: "/app/capsules/join", linkText: "Join a capsule" },
       };
     }
 
-    const base = `/capsule/${capsuleId}`;
     return {
-      explore: `${base}/home`,
-      moments: `${base}/timeline`,
-      add: `${base}/add`,
-      cta: { to: `${base}/home`, label: "Open my capsule" },
+      cta: { to: `/capsule/${capsuleId}/home`, label: "Open my capsule" },
       hint: { text: "Looking for another one?", to: "/app/capsules", linkText: "See all my capsules" },
     };
   }, [signedIn, capsuleId]);
@@ -164,22 +158,7 @@ export default function PublicLandingPage() {
       <div className="lp-shoot" aria-hidden="true" />
       <div className="lp-shade" aria-hidden="true" />
 
-      <header className="lp-header">
-        <Link to="/" className="lp-logo">
-          <span className="lp-logo-icon">
-            <AnimatedHourglass />
-          </span>
-          <span>Our Time Capsule</span>
-        </Link>
-        <span className="lp-rule" aria-hidden="true" />
-        <nav className="lp-nav" aria-label="Main">
-          <Heart className="lp-nav-heart" strokeWidth={1.5} aria-hidden="true" />
-          <Link to={links.explore}>Explore</Link>
-          <Link to={links.moments}>Our Moments</Link>
-          <Link to={links.add}>Add Memory</Link>
-          {signedIn && <Link to="/app/profile">My Profile</Link>}
-        </nav>
-      </header>
+      <SiteHeader links={navLinks} />
 
       <main className="lp-main">
         <section className="lp-left">

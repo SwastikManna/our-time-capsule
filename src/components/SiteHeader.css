@@ -1,0 +1,73 @@
+/* Same sizing and fonts as the landing page, so the header looks identical everywhere. */
+.lp-scale {
+  color: #fbeedd;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: clamp(11px, min(0.5vw + 8px, 2.05vh + 1px), 17px);
+}
+
+.lp-nav a.is-active {
+  color: #ffd2a1;
+  opacity: 1;
+}
+
+.lp-nav a.is-active::after {
+  transform: scaleX(1);
+}
+
+.lp-who {
+  max-width: 10em;
+  padding-left: 1.3em;
+  overflow: hidden;
+  color: rgba(255, 238, 220, 0.72);
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* In the account area the header stays reachable. At the top it is see-through, exactly like the landing page. */
+.lp-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+.lp-header-sticky.is-scrolled {
+  background: rgba(14, 8, 28, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.75);
+}
+
+@media (max-width: 960px) {
+  /* The landing styles hide every link but the first on small screens. Here all four stay reachable. */
+  .lp-header .lp-nav a:not(:first-of-type) {
+    display: inline;
+  }
+
+  .lp-who {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .lp-header {
+    flex-wrap: wrap;
+    row-gap: 0.6em;
+  }
+
+  .lp-header .lp-rule {
+    display: none;
+  }
+
+  .lp-header .lp-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 1em;
+    overflow-x: auto;
+    padding-bottom: 0.3em;
+    font-size: 1em;
+  }
+}
