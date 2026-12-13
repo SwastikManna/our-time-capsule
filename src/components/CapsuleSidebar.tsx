@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Clock, Heart, LayoutGrid, Plus } from "lucide-react";
+import { Clock, Heart, LayoutGrid, Plus, Shuffle } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import CapsulesMenu from "@/components/CapsulesMenu";
 import "./CapsuleSidebar.css";
@@ -15,7 +15,17 @@ function Divider() {
 }
 
 /** The capsule's own menu, shown beside the memories: name, the main places, and a capsule switcher. */
-export default function CapsuleSidebar({ capsuleBase, isGroup }: { capsuleBase: string; isGroup: boolean }) {
+export default function CapsuleSidebar({
+  capsuleBase,
+  isGroup,
+  onSurprise,
+  canSurprise,
+}: {
+  capsuleBase: string;
+  isGroup: boolean;
+  onSurprise: () => void;
+  canSurprise: boolean;
+}) {
   return (
     <aside className="otc-side" aria-label="Capsule menu">
       <div className="otc-side-brand">
@@ -44,6 +54,10 @@ export default function CapsuleSidebar({ capsuleBase, isGroup }: { capsuleBase: 
           <LayoutGrid className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
           Gallery
         </Link>
+        <button type="button" className="otc-side-item" onClick={onSurprise} disabled={!canSurprise}>
+          <Shuffle className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
+          Surprise me
+        </button>
         <CapsulesMenu variant="side" />
       </nav>
 

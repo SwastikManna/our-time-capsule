@@ -231,6 +231,11 @@ export default function Index() {
         <CapsuleSidebar
           capsuleBase={activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile"}
           isGroup={isGroupCapsule}
+          canSurprise={count > 0}
+          onSurprise={() => {
+            if (!events || events.length === 0) return;
+            setSelectedEvent(events[Math.floor(Math.random() * events.length)]);
+          }}
         />
         <MemoryTiles
           events={events ?? []}

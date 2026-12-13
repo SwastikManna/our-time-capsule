@@ -149,21 +149,11 @@
   box-shadow: 0 12px 28px -12px rgba(255, 190, 110, 1);
 }
 
-.otc-tiles-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  margin: 1.2rem 0 1.1rem;
-  padding-top: 1rem;
+.otc-tiles-rows,
+.otc-tiles-empty {
+  margin-top: 1.3rem;
+  padding-top: 1.2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.otc-tiles-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
 }
 
 .otc-tiles-rows {

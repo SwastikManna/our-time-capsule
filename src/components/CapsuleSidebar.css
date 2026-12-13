@@ -142,6 +142,11 @@
   color: #ffe6c8;
 }
 
+.otc-side-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .otc-side-icon {
   width: 1.35rem;
   height: 1.35rem;

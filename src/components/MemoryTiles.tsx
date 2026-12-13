@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
-import { ArrowUp, Heart, Plus, Shuffle, Sparkles } from "lucide-react";
+import { ArrowUp, Heart, Plus, Sparkles } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
 import "./MemoryTiles.css";
 
@@ -116,11 +116,6 @@ export default function MemoryTiles({
 
   const rows = useMemo(() => justify(sorted, ratios, gridWidth), [sorted, ratios, gridWidth]);
 
-  const surprise = () => {
-    if (sorted.length === 0) return;
-    onOpen(sorted[Math.floor(Math.random() * sorted.length)]);
-  };
-
   return (
     <motion.section
       className="otc-tiles-panel"
@@ -147,17 +142,6 @@ export default function MemoryTiles({
           </button>
         </div>
       </header>
-
-      <div className="otc-tiles-toolbar">
-        <button type="button" className="otc-tiles-ghost" onClick={surprise} disabled={sorted.length === 0}>
-          <Shuffle className="h-4 w-4" aria-hidden="true" />
-          Surprise me
-        </button>
-        <Link to={addTo} className="otc-tiles-add">
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Add Memory
-        </Link>
-      </div>
 
       {sorted.length === 0 ? (
         <div className="otc-tiles-empty">
