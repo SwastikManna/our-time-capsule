@@ -10,9 +10,8 @@ import "./SiteHeader.css";
 
 export type SiteLink = { to: string; label: string; menu?: boolean };
 
-/** The four account areas. The landing page and the account pages share this list and this header. */
+/** The account areas. The landing page and the account pages share this list and this header. */
 export const ACCOUNT_LINKS: SiteLink[] = [
-  { to: "/app/profile", label: "My Profile" },
   { to: "/app/capsules", label: "My Capsules", menu: true },
   { to: "/app/activity", label: "Activity" },
   { to: "/app/settings", label: "Settings" },
