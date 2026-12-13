@@ -6,23 +6,6 @@ import { ArrowUp, Heart, Plus, Shuffle, Sparkles } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
 import "./MemoryTiles.css";
 
-/** How many typical photos fit in a row for the current screen width. */
-function useMaxColumns() {
-  const compute = () => {
-    const width = typeof window === "undefined" ? 1280 : window.innerWidth;
-    if (width < 640) return 2;
-    if (width < 1250) return 3;
-    return 4;
-  };
-  const [max, setMax] = useState(compute);
-  useEffect(() => {
-    const onResize = () => setMax(compute());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return max;
-}
-
 const GAP = 12;
 const DEFAULT_RATIO = 1.5;
 const MIN_RATIO = 0.45;
@@ -63,11 +46,11 @@ type Placed = { event: Event; width: number; height: number };
 
 /**
  * Justified rows, like Google Photos: every photo keeps its own shape, each row is stretched to exactly
- * fill the width, and the order stays newest first. `perRow` sets roughly how many typical photos fit a row.
+ * fill the width, and the order stays newest first. Rows aim for a comfortable, clearly visible height.
  */
-function justify(events: Event[], ratios: Record<string, number>, width: number, perRow: number): Placed[][] {
+function justify(events: Event[], ratios: Record<string, number>, width: number): Placed[][] {
   if (width <= 0) return [];
-  const target = (width - GAP * (perRow - 1)) / (perRow * 1.4);
+  const target = Math.max(210, Math.min(310, width / 3.2));
   const rows: Placed[][] = [];
   let current: { event: Event; ratio: number }[] = [];
   let ratioSum = 0;
@@ -76,8 +59,8 @@ function justify(events: Event[], ratios: Record<string, number>, width: number,
     if (current.length === 0) return;
     const usable = width - GAP * (current.length - 1);
     let height = usable / ratioSum;
-    // A short last row keeps its natural height instead of being blown up.
-    if (!stretch && height > target * 1.35) height = target;
+    // A short last row is not blown up to fill the width; it stays a sensible size.
+    if (!stretch) height = Math.min(height, target * 1.5);
     rows.push(current.map(({ event, ratio }) => ({ event, width: ratio * height, height })));
     current = [];
     ratioSum = 0;
@@ -107,7 +90,6 @@ export default function MemoryTiles({
   onOpen: (event: Event) => void;
   onExit: () => void;
 }) {
-  const effective = useMaxColumns();
   const ratios = usePhotoRatios(events);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [gridWidth, setGridWidth] = useState(0);
@@ -132,7 +114,7 @@ export default function MemoryTiles({
     [events],
   );
 
-  const rows = useMemo(() => justify(sorted, ratios, gridWidth, effective), [sorted, ratios, gridWidth, effective]);
+  const rows = useMemo(() => justify(sorted, ratios, gridWidth), [sorted, ratios, gridWidth]);
 
   const surprise = () => {
     if (sorted.length === 0) return;
@@ -167,18 +149,14 @@ export default function MemoryTiles({
       </header>
 
       <div className="otc-tiles-toolbar">
-        <div className="otc-tiles-tools">
-          {sorted.length > 1 && (
-            <button type="button" className="otc-tiles-ghost" onClick={surprise}>
-              <Shuffle className="h-4 w-4" aria-hidden="true" />
-              Surprise me
-            </button>
-          )}
-          <Link to={addTo} className="otc-tiles-add">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add Memory
-          </Link>
-        </div>
+        <button type="button" className="otc-tiles-ghost" onClick={surprise} disabled={sorted.length === 0}>
+          <Shuffle className="h-4 w-4" aria-hidden="true" />
+          Surprise me
+        </button>
+        <Link to={addTo} className="otc-tiles-add">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Add Memory
+        </Link>
       </div>
 
       {sorted.length === 0 ? (
