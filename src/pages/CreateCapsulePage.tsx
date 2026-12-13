@@ -28,35 +28,52 @@ export default function CreateCapsulePage() {
     }
   };
 
+  const types = [
+    { value: "couple" as const, label: "Couple Capsule", hint: "A private space for two", Icon: Heart },
+    { value: "group" as const, label: "Group Capsule", hint: "Family, friends, or a crew", Icon: Users },
+  ];
+
   return (
     <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
-      <div className="container mx-auto max-w-3xl">
-        <section className="account-card rounded-3xl p-6 space-y-4">
-          <h1 className="font-display text-4xl">Create Capsule</h1>
-          <p className="account-muted">Start a private memory space for your people.</p>
+      <div className="container mx-auto max-w-xl">
+        <section className="account-card rounded-3xl p-8 space-y-8">
+          <div className="space-y-2 text-center">
+            <h1 className="font-display text-4xl">Create Capsule</h1>
+            <p className="account-muted">Start a private memory space for your people.</p>
+          </div>
           <div className="space-y-2">
             <Label>Capsule Name</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Our Memory Space" />
           </div>
-          <div className="flex gap-2">
-            <Button type="button" className={type === "couple" ? "account-primary-btn rounded-full" : "account-outline-btn rounded-full"} onClick={() => setType("couple")}>
-              <Heart className="w-4 h-4 mr-1" />
-              Couple Capsule
-            </Button>
-            <Button type="button" className={type === "group" ? "account-primary-btn rounded-full" : "account-outline-btn rounded-full"} onClick={() => setType("group")}>
-              <Users className="w-4 h-4 mr-1" />
-              Group Capsule
-            </Button>
+          <div className="space-y-2">
+            <Label>Capsule Type</Label>
+            <div className="grid grid-cols-2 gap-3">
+              {types.map(({ value, label, hint, Icon }) => {
+                const selected = type === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setType(value)}
+                    className={`flex flex-col items-center gap-2 rounded-2xl border px-4 py-5 text-center transition-colors ${
+                      selected
+                        ? "border-primary bg-primary/15 shadow-[0_0_0_1px_hsl(var(--primary)/0.4)]"
+                        : "border-white/10 bg-white/5 hover:bg-white/10"
+                    }`}
+                  >
+                    <Icon className={`h-6 w-6 ${selected ? "text-primary" : "opacity-70"}`} />
+                    <span className="font-semibold">{label}</span>
+                    <span className="account-muted text-xs">{hint}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button className="account-primary-btn rounded-full" onClick={() => void onCreate()} disabled={loading}>
-              <Sparkles className="w-4 h-4 mr-1" />
-              {loading ? "Creating..." : "Create and Enter"}
-            </Button>
-            <Button className="account-outline-btn rounded-full" onClick={() => navigate("/app/profile")}>
-              Back
-            </Button>
-          </div>
+          <Button className="account-primary-btn h-12 w-full rounded-full text-base" onClick={() => void onCreate()} disabled={loading}>
+            <Sparkles className="w-4 h-4 mr-2" />
+            {loading ? "Creating..." : "Create and Enter"}
+          </Button>
         </section>
       </div>
     </div>

@@ -29,29 +29,25 @@ export default function JoinCapsulePage() {
 
   return (
     <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
-      <div className="container mx-auto max-w-3xl">
-        <section className="account-card rounded-3xl p-6 space-y-4">
-          <h1 className="font-display text-4xl">Join Capsule</h1>
-          <p className="account-muted">
-            Enter an invite code to join a private memory space.
-          </p>
+      <div className="container mx-auto max-w-xl">
+        <section className="account-card rounded-3xl p-8 space-y-8">
+          <div className="space-y-2 text-center">
+            <h1 className="font-display text-4xl">Join Capsule</h1>
+            <p className="account-muted">Enter an invite code to join a private memory space.</p>
+          </div>
           <div className="space-y-2">
             <Label>Invite Code</Label>
             <Input
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
               placeholder="AB12CD34"
+              className="text-center tracking-[0.3em]"
             />
           </div>
-          <div className="flex gap-2">
-            <Button className="account-primary-btn rounded-full" onClick={() => void onJoin()} disabled={loading}>
-              <ArrowRight className="w-4 h-4 mr-1" />
-              {loading ? "Joining..." : "Join and Enter"}
-            </Button>
-            <Button className="account-outline-btn rounded-full" onClick={() => navigate("/app/profile")}>
-              Back
-            </Button>
-          </div>
+          <Button className="account-primary-btn h-12 w-full rounded-full text-base" onClick={() => void onJoin()} disabled={loading}>
+            <ArrowRight className="w-4 h-4 mr-2" />
+            {loading ? "Joining..." : "Join and Enter"}
+          </Button>
         </section>
       </div>
     </div>
