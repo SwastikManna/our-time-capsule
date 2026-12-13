@@ -1,0 +1,306 @@
+/* "My Memories": a glass panel over the hero's own sunset, with neat tiles from newest to oldest. */
+.otc-home {
+  position: relative;
+  min-height: calc(100svh - 4.2rem);
+  padding: clamp(1rem, 3vw, 2.2rem) clamp(0.75rem, 3vw, 2.5rem) 3rem;
+  background: #140b24;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  color: #fbeedd;
+}
+
+.otc-home-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 22% 68%;
+}
+
+.otc-home-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(12, 6, 26, 0.55) 0%, rgba(12, 6, 26, 0.35) 40%, rgba(12, 6, 26, 0.6) 100%);
+}
+
+.otc-tiles-panel {
+  position: relative;
+  z-index: 10;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 2.5vw, 1.8rem);
+  border: 1px solid rgba(255, 214, 160, 0.28);
+  border-radius: 1.6rem;
+  background: linear-gradient(160deg, rgba(26, 12, 44, 0.62), rgba(20, 9, 36, 0.5));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -34px rgba(6, 2, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.otc-tiles-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.otc-tiles-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.otc-tiles-spark {
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.35rem;
+  color: #ffd2a1;
+  flex: none;
+}
+
+.otc-tiles-title h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: #fff3e3;
+}
+
+.otc-tiles-title p {
+  margin: 0.3rem 0 0;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: rgba(251, 238, 221, 0.82);
+}
+
+.otc-tiles-count {
+  font-style: normal;
+  color: #ffd2a1;
+}
+
+.otc-tiles-exit,
+.otc-tiles-ghost,
+.otc-tiles-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.25s, box-shadow 0.25s;
+}
+
+.otc-tiles-exit,
+.otc-tiles-ghost {
+  color: #fbeedd;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.otc-tiles-exit:hover,
+.otc-tiles-ghost:hover {
+  border-color: rgba(255, 214, 160, 0.7);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffe6c8;
+}
+
+.otc-tiles-exit:hover {
+  transform: translateY(-2px);
+}
+
+.otc-tiles-add {
+  color: #3a1f12;
+  border: 1px solid rgba(255, 236, 200, 0.8);
+  background: linear-gradient(135deg, #ffe9bf, #f6b865);
+  box-shadow: 0 8px 22px -12px rgba(255, 190, 110, 0.9);
+}
+
+.otc-tiles-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(255, 190, 110, 1);
+}
+
+.otc-tiles-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin: 1.2rem 0 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.otc-tiles-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.otc-tiles-density {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1.05rem;
+  color: rgba(251, 238, 221, 0.85);
+}
+
+.otc-tiles-density span {
+  margin-right: 0.35rem;
+  font-style: italic;
+}
+
+.otc-tiles-density button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.otc-tiles-density button:hover:not(:disabled) {
+  border-color: rgba(255, 214, 160, 0.7);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.otc-tiles-density button.is-on {
+  border-color: #ffd9ad;
+  background: rgba(255, 210, 161, 0.22);
+  color: #ffe6c8;
+}
+
+.otc-tiles-density button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.otc-tiles-grid {
+  display: grid;
+  gap: clamp(0.7rem, 1.6vw, 1.15rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.otc-tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.55rem 0.55rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1rem;
+  background: rgba(255, 248, 240, 0.08);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.5, 1), border-color 0.25s, background-color 0.25s, box-shadow 0.3s;
+}
+
+.otc-tile:hover,
+.otc-tile:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(255, 214, 160, 0.65);
+  background: rgba(255, 248, 240, 0.14);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.8), 0 0 24px rgba(255, 190, 120, 0.14);
+  outline: none;
+}
+
+.otc-tile-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.otc-tile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.otc-tile:hover .otc-tile-photo img {
+  transform: scale(1.05);
+}
+
+.otc-tile-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(240, 150, 100, 0.28), rgba(150, 70, 140, 0.3));
+  color: rgba(255, 226, 190, 0.8);
+}
+
+.otc-tile-blank svg {
+  width: 32%;
+  height: 32%;
+}
+
+.otc-tile-date {
+  margin: 0.65rem 0.25rem 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: #ffd2a1;
+}
+
+.otc-tile-name {
+  margin: 0.1rem 0.25rem 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff3e3;
+}
+
+.otc-tiles-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 3rem 1rem;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: rgba(251, 238, 221, 0.85);
+}
+
+@media (max-width: 560px) {
+  .otc-tiles-exit {
+    order: -1;
+  }
+
+  .otc-tile-name {
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otc-tile,
+  .otc-tile-photo img {
+    transition: none;
+  }
+}

@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Clock, LayoutGrid, Plus, Sparkles, ArrowRight, ArrowDown, Users } from "lucide-react";
+import { Sparkles, ArrowRight, ArrowDown } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
-import MemoryHighlights from "@/components/MemoryHighlights";
+import MemoryTiles from "@/components/MemoryTiles";
 import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import "./CapsuleHero.css";
+import "@/components/MemoryTiles.css";
 
 // The couple hero picture is served from /public. If the file is missing we fall back to the bundled image.
 const COUPLE_HERO_SRC = "/capsule-hero.jpg";
@@ -93,11 +93,6 @@ export default function Index() {
     : undefined;
   const customQuoteStyle = isCustomMood ? { color: heroSubtitleColor } : undefined;
   const enterLabel = isGroupCapsule ? "Enter Shared Memories" : "Enter Our Memories";
-  const welcomeTitle = isGroupCapsule ? `Welcome to ${activeCapsule?.name ?? "your capsule"}` : "Welcome Back";
-  const description = isGroupCapsule
-    ? "Your shared memories live here. Add moments, invite your people, and relive the best chapters together."
-    : "Your memories are safe here. Explore, add, and relive your beautiful moments together.";
-  const HeroIcon = isGroupCapsule ? Users : Heart;
 
   // Hero / landing view
   if (!entered) {
@@ -228,100 +223,28 @@ export default function Index() {
     );
   }
 
-  // Inner home view
+  // Inner home view: the same sunset as the cover, with the memories laid out as neat tiles.
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-12 relative overflow-hidden floral-bg-romantic floral-vignette page-theme-bg custom-page-home">
-      {/* Decorative gradient orbs */}
-      <div className="floral-glow top-20 left-10 w-72 h-72 bg-primary/10" />
-      <div className="floral-glow bottom-20 right-10 w-64 h-64 bg-lavender/20" />
+    <div className="otc-home">
+      <img
+        src={heroSrc}
+        alt=""
+        className="otc-home-bg"
+        style={{ filter: `brightness(${heroBrightness})` }}
+        onError={() => setHeroFailed(true)}
+      />
+      <div className="otc-home-shade" aria-hidden="true" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="container mx-auto max-w-4xl space-y-12 relative z-10"
-      >
-        {/* Welcome section */}
-        <div className="text-center space-y-4">
-          <HeroIcon className="w-10 h-10 text-primary fill-primary mx-auto animate-heartbeat" style={{ filter: "drop-shadow(0 0 12px hsl(var(--primary) / 0.4))" }} />
-          <h1
-            className="font-display text-3xl sm:text-5xl font-bold"
-            style={{
-              color: "hsl(var(--foreground) / 0.98)",
-              textShadow: "0 1px 8px hsl(0 0% 100% / 0.16)",
-            }}
-          >
-            {welcomeTitle}
-          </h1>
-          <p
-            className="font-script text-xl"
-            style={{
-              color: "hsl(var(--foreground) / 0.82)",
-              textShadow: "0 1px 6px hsl(0 0% 100% / 0.12)",
-            }}
-          >
-            "{quote}"
-          </p>
-          <p className="text-muted-foreground max-w-md mx-auto">
-            {description}
-          </p>
-        </div>
-        {/* Quick actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {[
-            {
-              to: activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/profile",
-              icon: Plus,
-              label: isGroupCapsule ? "Add Shared Memory" : "Add Memory",
-              desc: isGroupCapsule ? "Capture a new chapter together" : "Capture a new moment",
-              variant: "romantic" as const,
-            },
-            {
-              to: activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/profile",
-              icon: Clock,
-              label: isGroupCapsule ? "Shared Timeline" : "Timeline",
-              desc: isGroupCapsule ? "See your group's story unfold" : "Journey through time",
-              variant: "outline" as const,
-            },
-            {
-              to: activeCapsule ? `/capsule/${activeCapsule.id}/gallery` : "/app/profile",
-              icon: LayoutGrid,
-              label: isGroupCapsule ? "Shared Gallery" : "Gallery",
-              desc: isGroupCapsule ? "Browse the capsule collection" : "Browse all memories",
-              variant: "outline" as const,
-            },
-          ].map((item, i) => (
-            <motion.div
-              key={item.to}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + i * 0.1 }}
-            >
-              <Link to={item.to}>
-                <div className="glass-card-strong rounded-2xl p-6 text-center space-y-3 glow-hover cursor-pointer h-full">
-                  <item.icon className="w-8 h-8 text-primary mx-auto" />
-                  <h3 className="font-display text-lg font-semibold">{item.label}</h3>
-                  <p className="text-sm text-muted-foreground">{item.desc}</p>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Memory highlights */}
-        {events && events.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-          >
-            <MemoryHighlights
-              events={events}
-              onEventClick={(event) => setSelectedEvent(event)}
-            />
-          </motion.div>
-        )}
-      </motion.div>
+      <MemoryTiles
+        events={events ?? []}
+        addTo={activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/profile"}
+        isGroup={isGroupCapsule}
+        onOpen={(event) => setSelectedEvent(event)}
+        onExit={() => {
+          setEntered(false);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       <AnimatePresence>
         {selectedEvent && (
