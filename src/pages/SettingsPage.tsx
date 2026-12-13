@@ -27,6 +27,7 @@ import {
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { removeAccountFiles, removeCapsuleFiles } from "@/lib/storageCleanup";
 import { cn } from "@/lib/utils";
 
 type CapsuleMemberProfile = {
@@ -225,6 +226,9 @@ export default function SettingsPage() {
     mutationFn: async () => {
       if (!activeCapsule?.id) throw new Error("No active capsule found");
 
+      // Remove the files first: once the capsule rows are gone there is no way to find them.
+      await removeCapsuleFiles(activeCapsule.id);
+
       const { error } = await supabase.from("capsules").delete().eq("id", activeCapsule.id);
       if (error) throw error;
     },
@@ -239,6 +243,8 @@ export default function SettingsPage() {
 
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {
+      if (user) await removeAccountFiles(user.id);
+
       const { error } = await supabase.rpc("delete_current_user_account");
       if (error) throw error;
     },
