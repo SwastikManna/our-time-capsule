@@ -128,6 +128,8 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
           </div>
         )}
 
+        <div className="otc-cols">
+        <div className="otc-col">
         <div className="otc-field">
           <label htmlFor="title" className="otc-label"><Star /> Title</label>
           <input
@@ -152,7 +154,7 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
           />
         </div>
 
-        <div className="otc-field">
+        <div className="otc-field otc-grow">
           <label htmlFor="description" className="otc-label"><FileText /> Description</label>
           <textarea
             id="description"
@@ -164,6 +166,9 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
           />
         </div>
 
+        </div>
+        <span className="otc-sep" aria-hidden="true" />
+        <div className="otc-col">
         <div className="otc-field">
           <label className="otc-label"><Tag /> Tags</label>
           <div className="otc-row">
@@ -194,7 +199,7 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
           )}
         </div>
 
-        <div className="otc-field">
+        <div className="otc-field otc-grow">
           <label className="otc-label"><ImageIcon /> Media</label>
           <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleFiles} className="hidden" />
           <button
@@ -234,6 +239,8 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
               ))}
             </div>
           )}
+        </div>
+        </div>
         </div>
       </div>
 
