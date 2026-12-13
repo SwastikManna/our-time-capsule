@@ -17,6 +17,7 @@ const ROOT_ASSETS: Record<string, string> = {
   "splash.jpg": "splash.jpg",
   "splash-logo.png": "splash-logo.png",
   "Starry Sunset Over the City in Bloom.png": "landing-bg.png",
+  "capsule-hero.jpg": "capsule-hero.jpg",
 };
 
 const MIME: Record<string, string> = {

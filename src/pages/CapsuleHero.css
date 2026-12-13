@@ -6,8 +6,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - 4.2rem);
-  min-height: calc(100svh - 4.2rem);
+  height: calc(100vh - 4.2rem);
+  height: calc(100svh - 4.2rem);
+  min-height: 26rem;
   overflow: hidden;
   background: #140b24;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -29,7 +30,7 @@
   flex-direction: column;
   align-items: center;
   max-width: 64rem;
-  padding: 2rem 1.25rem 6.5rem;
+  padding: 0.75rem 1.25rem 4.2rem;
   text-align: center;
 }
 
@@ -39,7 +40,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-size: clamp(1.9rem, 6vh, 3.3rem);
   color: #f6d08f;
   filter: drop-shadow(0 0 14px rgba(255, 190, 110, 0.6));
 }
@@ -72,14 +73,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0.35rem 0 0;
+  margin: 0.2rem 0 0;
   font-weight: 500;
   line-height: 0.95;
 }
 
 .otc-hero-top {
   display: block;
-  font-size: clamp(2.7rem, 8.2vw, 6rem);
+  padding: 0 0.1em;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.9rem, min(5.6vw, 8.8vh), 4.4rem);
   font-weight: 500;
   letter-spacing: -0.01em;
   background: linear-gradient(180deg, #ffffff 0%, #f3dcc4 100%);
@@ -98,9 +101,10 @@
 
 .otc-hero-script {
   display: block;
-  padding: 0 0.14em 0.1em;
+  /* Roomy, even padding: the clipped gradient text would otherwise cut off the big swashes of C and p */
+  padding: 0.1em 0.32em 0.24em;
   font-family: "Great Vibes", "Cormorant Garamond", cursive;
-  font-size: clamp(3.9rem, 13vw, 9.4rem);
+  font-size: clamp(3rem, min(10vw, 15vh), 7.2rem);
   font-weight: 400;
   line-height: 1.05;
   background: linear-gradient(180deg, #fff3d3 0%, #f9d18a 48%, #e69a45 100%);
@@ -146,9 +150,9 @@
   align-items: center;
   gap: 1.1rem;
   max-width: 100%;
-  margin: 1.4rem 0 0;
+  margin: clamp(0.5rem, 1.8vh, 1.1rem) 0 0;
   color: #fff1e0;
-  font-size: clamp(1.1rem, 2.4vw, 1.7rem);
+  font-size: clamp(0.95rem, min(2.1vw, 2.9vh), 1.45rem);
   font-style: italic;
   line-height: 1.35;
   text-shadow: 0 2px 16px rgba(30, 8, 40, 0.65);
@@ -167,9 +171,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.9rem 0 0;
+  margin: clamp(0.35rem, 1.2vh, 0.7rem) 0 0;
   color: #ffe9cf;
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-shadow: 0 2px 12px rgba(30, 8, 40, 0.7);
 }
@@ -179,14 +183,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 1.6rem;
-  padding: 0.8em 2.3em;
+  margin-top: clamp(0.7rem, 2.2vh, 1.3rem);
+  padding: 0.62em 1.9em;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   color: #3a1d08;
   font-family: inherit;
-  font-size: clamp(1.1rem, 1.9vw, 1.35rem);
+  font-size: clamp(0.95rem, min(1.7vw, 2.6vh), 1.2rem);
   font-weight: 700;
   background: linear-gradient(180deg, #ffeabd 0%, #f6bd62 100%);
   box-shadow:
@@ -214,12 +218,12 @@
 .otc-hero-scroll {
   position: absolute;
   left: 50%;
-  bottom: 1.5rem;
+  bottom: 0.9rem;
   z-index: 10;
   display: grid;
   place-items: center;
-  width: 2.1rem;
-  height: 3.2rem;
+  width: 1.8rem;
+  height: 2.7rem;
   padding: 0;
   cursor: pointer;
   color: #ffe6c8;
@@ -237,9 +241,15 @@
   50% { transform: translateY(6px); }
 }
 
+@media (max-height: 520px) {
+  .otc-hero-scroll {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
   .otc-hero-content {
-    padding-bottom: 6rem;
+    padding-bottom: 4.6rem;
   }
 
   .otc-hero-img {
