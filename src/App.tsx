@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -10,24 +11,28 @@ import AccountNavbar from "@/components/AccountNavbar";
 import AccountShell from "@/components/AccountShell";
 import CapsuleRouteGuard from "@/components/CapsuleRouteGuard";
 import FloatingHearts from "@/components/FloatingHearts";
-import Index from "./pages/Index";
-import TimelinePage from "./pages/TimelinePage";
-import GalleryPage from "./pages/GalleryPage";
-import AddEventPage from "./pages/AddEventPage";
-import EditEventPage from "./pages/EditEventPage";
-import AuthPage from "./pages/AuthPage";
-import CapsuleSetupPage from "./pages/CapsuleSetupPage";
-import SettingsPage from "./pages/SettingsPage";
-import CustomizePage from "./pages/CustomizePage";
-import NotFound from "./pages/NotFound";
 import PublicLandingPage from "./pages/PublicLandingPage";
-import MyProfilePage from "./pages/MyProfilePage";
-import ActivityPage from "./pages/ActivityPage";
-import AccountSettingsPage from "./pages/AccountSettingsPage";
-import CreateCapsulePage from "./pages/CreateCapsulePage";
-import JoinCapsulePage from "./pages/JoinCapsulePage";
+
+// Pages other than the landing page are loaded on demand to keep the first download small.
+const Index = lazy(() => import("./pages/Index"));
+const TimelinePage = lazy(() => import("./pages/TimelinePage"));
+const GalleryPage = lazy(() => import("./pages/GalleryPage"));
+const AddEventPage = lazy(() => import("./pages/AddEventPage"));
+const EditEventPage = lazy(() => import("./pages/EditEventPage"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const CapsuleSetupPage = lazy(() => import("./pages/CapsuleSetupPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const CustomizePage = lazy(() => import("./pages/CustomizePage"));
+const MyProfilePage = lazy(() => import("./pages/MyProfilePage"));
+const ActivityPage = lazy(() => import("./pages/ActivityPage"));
+const AccountSettingsPage = lazy(() => import("./pages/AccountSettingsPage"));
+const CreateCapsulePage = lazy(() => import("./pages/CreateCapsulePage"));
+const JoinCapsulePage = lazy(() => import("./pages/JoinCapsulePage"));
 
 const queryClient = new QueryClient();
+
+// Plain placeholder while a page chunk loads; the navbars stay on screen around it.
+const pageFallback = <div className="min-h-[60vh]" />;
 
 function AppShell() {
   const { session, isLoading } = useAuth();
@@ -53,19 +58,21 @@ function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; i
       <>
         <FloatingHearts />
         <Navbar />
-        <Routes>
-          <Route path="/capsule/:capsuleId" element={<CapsuleRouteGuard />}>
-            <Route index element={<Navigate to="home" replace />} />
-            <Route path="home" element={<Index />} />
-            <Route path="timeline" element={<TimelinePage />} />
-            <Route path="gallery" element={<GalleryPage />} />
-            <Route path="add" element={<AddEventPage />} />
-            <Route path="edit/:id" element={<EditEventPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-            <Route path="customize" element={<CustomizePage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/app/profile" replace />} />
-        </Routes>
+        <Suspense fallback={pageFallback}>
+          <Routes>
+            <Route path="/capsule/:capsuleId" element={<CapsuleRouteGuard />}>
+              <Route index element={<Navigate to="home" replace />} />
+              <Route path="home" element={<Index />} />
+              <Route path="timeline" element={<TimelinePage />} />
+              <Route path="gallery" element={<GalleryPage />} />
+              <Route path="add" element={<AddEventPage />} />
+              <Route path="edit/:id" element={<EditEventPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="customize" element={<CustomizePage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/app/profile" replace />} />
+          </Routes>
+        </Suspense>
       </>
     );
   }
@@ -74,40 +81,44 @@ function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; i
     return (
       <AccountShell>
         <AccountNavbar />
-        <Routes>
-          <Route path="/app/dashboard" element={<Navigate to="/app/profile" replace />} />
-          <Route path="/app/profile" element={<MyProfilePage />} />
-          <Route path="/app/capsules" element={<Navigate to="/app/profile" replace />} />
-          <Route path="/app/capsules/new" element={<CreateCapsulePage />} />
-          <Route path="/app/capsules/join" element={<JoinCapsulePage />} />
-          <Route path="/app/activity" element={<ActivityPage />} />
-          <Route path="/app/settings" element={<AccountSettingsPage />} />
-          <Route path="*" element={<Navigate to="/app/profile" replace />} />
-        </Routes>
+        <Suspense fallback={pageFallback}>
+          <Routes>
+            <Route path="/app/dashboard" element={<Navigate to="/app/profile" replace />} />
+            <Route path="/app/profile" element={<MyProfilePage />} />
+            <Route path="/app/capsules" element={<Navigate to="/app/profile" replace />} />
+            <Route path="/app/capsules/new" element={<CreateCapsulePage />} />
+            <Route path="/app/capsules/join" element={<JoinCapsulePage />} />
+            <Route path="/app/activity" element={<ActivityPage />} />
+            <Route path="/app/settings" element={<AccountSettingsPage />} />
+            <Route path="*" element={<Navigate to="/app/profile" replace />} />
+          </Routes>
+        </Suspense>
       </AccountShell>
     );
   }
 
   return (
-    <Routes>
-      {!sessionExists ? (
-        <>
-          <Route path="/" element={<PublicLandingPage />} />
-          <Route path="/landing" element={<Navigate to="/" replace />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="*" element={<PublicLandingPage />} />
-        </>
-      ) : (
-        <>
-          {/* Signed-in visitors also see the landing page first; its buttons lead them on to their capsule or profile. */}
-          <Route path="/" element={<PublicLandingPage />} />
-          <Route path="/landing" element={<Navigate to="/" replace />} />
-          <Route path="/auth" element={<Navigate to="/app/profile" replace />} />
-          <Route path="/setup" element={<CapsuleSetupPage />} />
-          <Route path="*" element={<Navigate to="/app/profile" replace />} />
-        </>
-      )}
-    </Routes>
+    <Suspense fallback={pageFallback}>
+      <Routes>
+        {!sessionExists ? (
+          <>
+            <Route path="/" element={<PublicLandingPage />} />
+            <Route path="/landing" element={<Navigate to="/" replace />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="*" element={<PublicLandingPage />} />
+          </>
+        ) : (
+          <>
+            {/* Signed-in visitors also see the landing page first; its buttons lead them on to their capsule or profile. */}
+            <Route path="/" element={<PublicLandingPage />} />
+            <Route path="/landing" element={<Navigate to="/" replace />} />
+            <Route path="/auth" element={<Navigate to="/app/profile" replace />} />
+            <Route path="/setup" element={<CapsuleSetupPage />} />
+            <Route path="*" element={<Navigate to="/app/profile" replace />} />
+          </>
+        )}
+      </Routes>
+    </Suspense>
   );
 }
 

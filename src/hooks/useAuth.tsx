@@ -202,6 +202,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
+          // Send confirmation links back to the site the person signed up on.
+          options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
       },
@@ -250,6 +252,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
 
         if (error) throw error;
+        // The database returns null for an unknown code so that the failed attempt is still counted.
+        if (!data) throw new Error("Invalid invite code");
         await loadCapsuleState(session.user);
         return data as string;
       },

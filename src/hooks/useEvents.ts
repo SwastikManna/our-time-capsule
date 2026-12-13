@@ -5,12 +5,41 @@ import { useAuth } from "@/hooks/useAuth";
 
 export type Event = Tables<"events"> & { images: Tables<"event_images">[] };
 
+// Memory photos live in a private bucket and are shown through signed URLs that expire.
+const PHOTO_BUCKET = "memory-photos";
+const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24;
+const EVENTS_STALE_TIME_MS = 1000 * 60 * 30;
+
+async function attachSignedUrls(events: Event[]): Promise<Event[]> {
+  const paths = events.flatMap((event) => event.images.map((image) => image.storage_path));
+  if (paths.length === 0) return events;
+
+  const { data, error } = await supabase.storage
+    .from(PHOTO_BUCKET)
+    .createSignedUrls(paths, SIGNED_URL_TTL_SECONDS);
+  if (error) console.error("Could not sign photo URLs", error);
+
+  const urlByPath = new Map<string, string>();
+  for (const item of data ?? []) {
+    if (item.path && item.signedUrl) urlByPath.set(item.path, item.signedUrl);
+  }
+
+  return events.map((event) => ({
+    ...event,
+    images: event.images.map((image) => ({
+      ...image,
+      url: urlByPath.get(image.storage_path) ?? "",
+    })),
+  }));
+}
+
 export function useEvents() {
   const { activeCapsule } = useAuth();
 
   return useQuery({
     queryKey: ["events", activeCapsule?.id],
     enabled: !!activeCapsule?.id,
+    staleTime: EVENTS_STALE_TIME_MS,
     queryFn: async () => {
       const { data: events, error } = await supabase
         .from("events")
@@ -18,7 +47,7 @@ export function useEvents() {
         .eq("capsule_id", activeCapsule!.id)
         .order("event_date", { ascending: true });
       if (error) throw error;
-      return events as Event[];
+      return attachSignedUrls(events as Event[]);
     },
   });
 }
@@ -29,6 +58,7 @@ export function useEvent(id: string | undefined) {
   return useQuery({
     queryKey: ["events", activeCapsule?.id, id],
     enabled: !!id && !!activeCapsule?.id,
+    staleTime: EVENTS_STALE_TIME_MS,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("events")
@@ -37,7 +67,8 @@ export function useEvent(id: string | undefined) {
         .eq("id", id!)
         .single();
       if (error) throw error;
-      return data as Event;
+      const [event] = await attachSignedUrls([data as Event]);
+      return event;
     },
   });
 }
@@ -108,7 +139,7 @@ export function useUpdateEvent() {
           .select("storage_path")
           .in("id", removedImageIds);
         if (imgs?.length) {
-          await supabase.storage.from("event-images").remove(imgs.map((i) => i.storage_path));
+          await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
         }
         await supabase.from("event_images").delete().in("id", removedImageIds);
       }
@@ -137,7 +168,7 @@ export function useDeleteEvent() {
         .select("storage_path")
         .eq("event_id", id);
       if (imgs?.length) {
-        await supabase.storage.from("event-images").remove(imgs.map((i) => i.storage_path));
+        await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
       }
       const { error } = await supabase
         .from("events")
@@ -152,19 +183,22 @@ export function useDeleteEvent() {
 
 async function uploadImages(eventId: string, files: File[]) {
   for (const file of files) {
-    const ext = file.name.split(".").pop();
+    const ext = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
     const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
     const { error: uploadError } = await supabase.storage
-      .from("event-images")
-      .upload(path, file);
+      .from(PHOTO_BUCKET)
+      .upload(path, file, { contentType: file.type || undefined });
     if (uploadError) throw uploadError;
 
-    const { data: urlData } = supabase.storage.from("event-images").getPublicUrl(path);
-
-    await supabase.from("event_images").insert({
+    // The bucket is private, so no durable URL is stored: it is signed at read time.
+    const { error: insertError } = await supabase.from("event_images").insert({
       event_id: eventId,
       storage_path: path,
-      url: urlData.publicUrl,
+      url: "",
     });
+    if (insertError) {
+      await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+      throw insertError;
+    }
   }
 }
