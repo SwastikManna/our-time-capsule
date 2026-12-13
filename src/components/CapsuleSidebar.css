@@ -1,0 +1,255 @@
+/* Left menu on the capsule home, in the same gold-on-dark-glass style as the rest of the site. */
+.otc-home-layout {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.6rem);
+  align-items: start;
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
+.otc-home-layout .otc-tiles-panel {
+  max-width: none;
+  margin: 0;
+}
+
+.otc-side {
+  position: sticky;
+  top: 5.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.6rem 1.2rem 1.3rem;
+  border: 1px solid rgba(255, 214, 160, 0.28);
+  border-radius: 1.6rem;
+  background: linear-gradient(170deg, rgba(34, 15, 46, 0.66), rgba(22, 10, 36, 0.52));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -34px rgba(6, 2, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #fbeedd;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.otc-side-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.otc-side-glass {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.6rem;
+  height: 4.6rem;
+  color: #f0c58f;
+  filter: drop-shadow(0 0 12px rgba(255, 190, 120, 0.45));
+}
+
+.otc-side-glass .lp-hg {
+  width: 2.2rem;
+  height: 3rem;
+}
+
+.otc-side-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.75;
+  transform: rotate(-14deg);
+}
+
+.otc-side-orbit circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.otc-side-name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #fff3e3;
+}
+
+.otc-side-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #ffd2a1;
+}
+
+.otc-side-divider::before,
+.otc-side-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 160, 0.45), transparent);
+}
+
+.otc-side-divider svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  fill: currentColor;
+}
+
+.otc-side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.otc-side-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: rgba(251, 238, 221, 0.92);
+  font: inherit;
+  font-size: 1.25rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.25s;
+}
+
+.otc-side-item:hover,
+.otc-side-item[aria-expanded="true"] {
+  border-color: rgba(255, 214, 160, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffe6c8;
+}
+
+.otc-side-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+}
+
+.otc-side-primary {
+  border-color: rgba(255, 214, 160, 0.7);
+  background: linear-gradient(135deg, rgba(255, 214, 160, 0.2), rgba(255, 170, 110, 0.12));
+  color: #fff3e3;
+  box-shadow: 0 0 22px rgba(255, 190, 120, 0.22), inset 0 0 0 1px rgba(255, 236, 200, 0.12);
+}
+
+.otc-side-primary:hover {
+  background: linear-gradient(135deg, rgba(255, 214, 160, 0.32), rgba(255, 170, 110, 0.2));
+  box-shadow: 0 0 28px rgba(255, 190, 120, 0.35);
+}
+
+.otc-side-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.otc-side-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fbeedd;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.otc-side-pill:hover,
+.otc-side-pill[aria-expanded="true"] {
+  border-color: rgba(255, 214, 160, 0.6);
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.otc-side-heart {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  color: #ff6f8a;
+  fill: #ff6f8a;
+}
+
+.otc-side-pill-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otc-side-tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: rgba(251, 238, 221, 0.85);
+}
+
+.otc-side-tag-heart {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* Narrow screens: the menu becomes a compact row above the memories. */
+@media (max-width: 900px) {
+  .otc-home-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otc-side {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 0.8rem;
+    gap: 0.6rem;
+  }
+
+  .otc-side-brand,
+  .otc-side-divider,
+  .otc-side-tagline {
+    display: none;
+  }
+
+  .otc-side-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .otc-side-item {
+    width: auto;
+    padding: 0.5rem 0.9rem;
+    font-size: 1.1rem;
+  }
+
+  .otc-side-foot {
+    width: 100%;
+  }
+}

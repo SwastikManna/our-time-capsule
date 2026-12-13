@@ -24,7 +24,9 @@ function useMaxColumns() {
     const width = typeof window === "undefined" ? 1280 : window.innerWidth;
     if (width < 640) return 2;
     if (width < 900) return 3;
-    if (width < 1150) return 4;
+    if (width < 1250) return 3;
+    if (width < 1450) return 4;
+    if (width < 1700) return 5;
     return 6;
   };
   const [max, setMax] = useState(compute);

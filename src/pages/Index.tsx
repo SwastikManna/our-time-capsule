@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, ArrowRight, ArrowDown } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
 import MemoryTiles from "@/components/MemoryTiles";
+import CapsuleSidebar from "@/components/CapsuleSidebar";
 import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -210,15 +211,6 @@ export default function Index() {
             </button>
           </motion.div>
         </motion.div>
-
-        <button
-          type="button"
-          className="otc-hero-scroll"
-          onClick={() => setEntered(true)}
-          aria-label={enterLabel}
-        >
-          <ArrowDown className="w-4 h-4" />
-        </button>
       </div>
     );
   }
@@ -235,16 +227,22 @@ export default function Index() {
       />
       <div className="otc-home-shade" aria-hidden="true" />
 
-      <MemoryTiles
-        events={events ?? []}
-        addTo={activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/profile"}
-        isGroup={isGroupCapsule}
-        onOpen={(event) => setSelectedEvent(event)}
-        onExit={() => {
-          setEntered(false);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-      />
+      <div className="otc-home-layout">
+        <CapsuleSidebar
+          capsuleBase={activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile"}
+          isGroup={isGroupCapsule}
+        />
+        <MemoryTiles
+          events={events ?? []}
+          addTo={activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/profile"}
+          isGroup={isGroupCapsule}
+          onOpen={(event) => setSelectedEvent(event)}
+          onExit={() => {
+            setEntered(false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      </div>
 
       <AnimatePresence>
         {selectedEvent && (
