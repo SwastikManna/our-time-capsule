@@ -1,8 +1,10 @@
 .lp-hint {
-  margin: 1.1em 0 0 4.1em;
+  max-width: 28em;
+  margin: 1.1em 0 0;
   color: rgba(255, 238, 220, 0.88);
   font-size: 1.1em;
   font-style: italic;
+  text-align: center;
   text-shadow: 0 1px 10px rgba(30, 8, 40, 0.65);
 }
 
@@ -17,10 +19,4 @@
 .lp-hint a:hover {
   color: #fff;
   border-color: #fff;
-}
-
-@media (max-width: 960px) {
-  .lp-hint {
-    margin-left: 0;
-  }
 }

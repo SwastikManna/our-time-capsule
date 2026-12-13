@@ -236,8 +236,12 @@
   padding: 0 5vw 3em;
 }
 
+/* The left side is one centered stack: label, title, subtitle, line, button and hint all share a single vertical axis. */
 .lp-left {
-  padding-left: 1.5vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .lp-eyebrow {
@@ -271,11 +275,11 @@
   width: 6.5em;
 }
 
-/* Title */
+/* Title: the box is exactly as wide as the text, so it centers on the axis. The swirl and heart hang outside it on the right. */
 .lp-title-wrap {
   position: relative;
   display: inline-block;
-  padding-right: 3.4em;
+  text-align: left;
 }
 
 .lp-title {
@@ -285,6 +289,7 @@
   font-size: clamp(3.4em, 11vw, 7.2em);
   line-height: 0.9;
   letter-spacing: -0.01em;
+  text-align: left;
   filter: drop-shadow(0 6px 26px rgba(255, 170, 90, 0.28));
 }
 
@@ -331,9 +336,9 @@
 
 .lp-swirl {
   position: absolute;
-  left: 18%;
+  left: calc(18% + 0.6em);
   top: -4%;
-  width: 82%;
+  width: calc(82% + 2.8em);
   height: 108%;
   overflow: visible;
   pointer-events: none;
@@ -342,7 +347,7 @@
 
 .lp-title-heart {
   position: absolute;
-  right: 0.2em;
+  right: -3.2em;
   top: 62%;
   width: 2.2em;
   height: 2.2em;
@@ -371,14 +376,14 @@
 .lp-sub:hover {
   color: #fff;
   text-shadow: 0 0 22px rgba(255, 200, 150, 0.55);
-  transform: translateX(4px);
+  transform: translateY(-2px);
 }
 
 .lp-flourish {
   display: block;
   width: 6em;
   height: 2px;
-  margin: 1em 0 1.8em 4em;
+  margin: 1em 0 1.8em;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, rgba(255, 220, 185, 0.95), transparent);
   transition: width 0.5s ease;
@@ -393,7 +398,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.8em;
-  margin-left: 3.6em;
   padding: 0.85em 2.1em;
   overflow: hidden;
   color: #fff3e6;
@@ -698,17 +702,8 @@
     padding-bottom: 4em;
   }
 
-  .lp-left {
-    padding-left: 0;
-  }
-
   .lp-nav a:not(:first-of-type) {
     display: none;
-  }
-
-  .lp-flourish,
-  .lp-cta {
-    margin-left: 0;
   }
 
   .lp-card-wrap {
@@ -728,10 +723,6 @@
 
   .lp-header {
     justify-content: space-between;
-  }
-
-  .lp-title-wrap {
-    padding-right: 2em;
   }
 
   .lp-card {
