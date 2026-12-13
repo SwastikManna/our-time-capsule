@@ -19,6 +19,8 @@
 
 .otc-side {
   display: flex;
+  align-self: stretch;
+  height: 100%;
   max-height: 100%;
   overflow-y: auto;
   scrollbar-width: none;
@@ -159,6 +161,7 @@
 }
 
 .otc-side-foot {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
@@ -230,6 +233,8 @@
   }
 
   .otc-side {
+    align-self: start;
+    height: auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
