@@ -33,7 +33,7 @@ export default function NotificationsPage() {
         <section className="account-card rounded-3xl p-6">
           <h1 className="font-display text-4xl">Notifications</h1>
           <p className="account-muted mt-2">
-            What\u2019s new across your capsules, and how you want to hear about it.
+            What’s new across your capsules, and how you want to hear about it.
           </p>
 
           <Tabs defaultValue="feed" className="mt-6">

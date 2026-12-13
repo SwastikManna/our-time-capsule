@@ -9,6 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import AvatarLightbox from "@/components/profile/AvatarLightbox";
@@ -47,6 +57,8 @@ export default function MyProfilePage() {
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const displayNameInputRef = useRef<HTMLInputElement | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedFriend, setSelectedFriend] = useState<FriendProfile | null>(null);
@@ -376,6 +388,23 @@ export default function MyProfilePage() {
               </ProfileField>
             </div>
 
+            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+              <Button className="account-outline-btn rounded-full" onClick={() => setSignOutOpen(true)}>
+                <LogOut className="w-4 h-4 mr-1" />
+                Sign Out
+              </Button>
+              <Button
+                className="rounded-full border border-red-400/40 bg-red-600/15 text-red-200 hover:bg-red-600/30"
+                onClick={() => {
+                  setConfirmText("");
+                  setDeleteOpen(true);
+                }}
+              >
+                <Trash2 className="w-4 h-4 mr-1" />
+                Delete Account
+              </Button>
+            </div>
+
             {isEditing && (
               <div className="mt-6 text-xs account-muted">
                 Review your changes, then use <span className="font-semibold">Save Profile</span> above.
@@ -384,41 +413,61 @@ export default function MyProfilePage() {
           </article>
         </section>
 
-        <section className="grid md:grid-cols-2 gap-4">
-          <article className="account-card rounded-3xl p-6 flex flex-col justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl">Sign Out</h2>
-              <p className="text-sm account-muted mt-1">End this session on this device.</p>
-            </div>
-            <Button className="account-outline-btn rounded-full self-start" onClick={() => void onSignOut()} disabled={signingOut}>
-              <LogOut className="w-4 h-4 mr-1" />
-              {signingOut ? "Signing out..." : "Sign Out"}
-            </Button>
-          </article>
-
-          <article className="account-card rounded-3xl p-6 border-red-400/35">
-            <div className="flex items-center gap-2 text-red-200">
-              <AlertTriangle className="w-5 h-5" />
-              <h2 className="font-display text-2xl">Delete Account</h2>
-            </div>
-            <p className="text-sm account-muted mt-2">
-              This permanently deletes your account and everything in it. It cannot be undone.
-            </p>
-            <div className="mt-3 max-w-sm space-y-2">
-              <p className="text-xs account-muted">Type <span className="font-semibold text-rose-100">DELETE</span> to confirm.</p>
-              <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="DELETE" className="bg-background/60" />
-            </div>
-            <Button
-              className="mt-4 rounded-full bg-red-600 hover:bg-red-600/90 text-white"
-              onClick={() => void onDeleteAccount()}
-              disabled={deleting}
-            >
-              <Trash2 className="w-4 h-4 mr-1" />
-              {deleting ? "Deleting..." : "Delete Account Forever"}
-            </Button>
-          </article>
-        </section>
       </div>
+
+      <AlertDialog open={signOutOpen} onOpenChange={setSignOutOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out?</AlertDialogTitle>
+            <AlertDialogDescription>Do you really want to sign out of Our Time Capsule on this device?</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={signingOut}>Stay signed in</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={signingOut}
+              onClick={(event) => {
+                event.preventDefault();
+                void onSignOut();
+              }}
+            >
+              {signingOut ? "Signing out..." : "Yes, sign out"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={deleteOpen} onOpenChange={(open) => !deleting && setDeleteOpen(open)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-300">
+              <AlertTriangle className="h-5 w-5" />
+              Delete your account?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes your account, your profile and your files. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2">
+            <p className="text-xs">
+              Type <span className="font-semibold text-red-300">DELETE</span> to confirm.
+            </p>
+            <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="DELETE" />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Keep my account</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 text-white hover:bg-red-600/90"
+              disabled={deleting || confirmText.trim().toUpperCase() !== "DELETE"}
+              onClick={(event) => {
+                event.preventDefault();
+                void onDeleteAccount();
+              }}
+            >
+              {deleting ? "Deleting..." : "Delete forever"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <PublicProfileDialog
         userId={selectedFriend?.id ?? null}
