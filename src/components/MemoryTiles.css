@@ -147,7 +147,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.8rem;
   margin: 1.2rem 0 1.1rem;
   padding-top: 1rem;
@@ -158,48 +158,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-}
-
-.otc-tiles-density {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 1.05rem;
-  color: rgba(251, 238, 221, 0.85);
-}
-
-.otc-tiles-density span {
-  margin-right: 0.35rem;
-  font-style: italic;
-}
-
-.otc-tiles-density button {
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.otc-tiles-density button:hover:not(:disabled) {
-  border-color: rgba(255, 214, 160, 0.7);
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.otc-tiles-density button.is-on {
-  border-color: #ffd9ad;
-  background: rgba(255, 210, 161, 0.22);
-  color: #ffe6c8;
-}
-
-.otc-tiles-density button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 .otc-tiles-rows {

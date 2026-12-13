@@ -6,28 +6,13 @@ import { ArrowUp, Heart, Plus, Shuffle, Sparkles } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
 import "./MemoryTiles.css";
 
-const COLUMN_CHOICES = [2, 3, 4, 5, 6];
-const COLUMNS_KEY = "otc-home-tiles-per-row";
-
-function readColumns() {
-  try {
-    const saved = Number(localStorage.getItem(COLUMNS_KEY));
-    return COLUMN_CHOICES.includes(saved) ? saved : 4;
-  } catch {
-    return 4;
-  }
-}
-
-/** Small screens can't fit many tiles in a row, so the chosen number is capped to what fits. */
+/** How many typical photos fit in a row for the current screen width. */
 function useMaxColumns() {
   const compute = () => {
     const width = typeof window === "undefined" ? 1280 : window.innerWidth;
     if (width < 640) return 2;
-    if (width < 900) return 3;
     if (width < 1250) return 3;
-    if (width < 1450) return 4;
-    if (width < 1700) return 5;
-    return 6;
+    return 4;
   };
   const [max, setMax] = useState(compute);
   useEffect(() => {
@@ -122,9 +107,7 @@ export default function MemoryTiles({
   onOpen: (event: Event) => void;
   onExit: () => void;
 }) {
-  const [columns, setColumns] = useState(readColumns);
-  const maxColumns = useMaxColumns();
-  const effective = Math.min(columns, maxColumns);
+  const effective = useMaxColumns();
   const ratios = usePhotoRatios(events);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [gridWidth, setGridWidth] = useState(0);
@@ -137,15 +120,6 @@ export default function MemoryTiles({
     setGridWidth(Math.floor(node.clientWidth));
     return () => observer.disconnect();
   }, [events.length]);
-
-  const chooseColumns = (value: number) => {
-    setColumns(value);
-    try {
-      localStorage.setItem(COLUMNS_KEY, String(value));
-    } catch {
-      /* storage can be unavailable; the choice just isn't remembered */
-    }
-  };
 
   // Newest memory first.
   const sorted = useMemo(
@@ -193,21 +167,6 @@ export default function MemoryTiles({
       </header>
 
       <div className="otc-tiles-toolbar">
-        <div className="otc-tiles-density" role="group" aria-label="Tiles per row">
-          <span>Per row</span>
-          {COLUMN_CHOICES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={value === columns ? "is-on" : undefined}
-              aria-pressed={value === columns}
-              disabled={value > maxColumns}
-              onClick={() => chooseColumns(value)}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
         <div className="otc-tiles-tools">
           {sorted.length > 1 && (
             <button type="button" className="otc-tiles-ghost" onClick={surprise}>
