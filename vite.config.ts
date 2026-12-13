@@ -15,6 +15,7 @@ const ROOT_ASSETS: Record<string, string> = {
   "favicon-192.png": "favicon-192.png",
   "apple-touch-icon.png": "apple-touch-icon.png",
   "splash.jpg": "splash.jpg",
+  "splash-logo.png": "splash-logo.png",
   "Starry Sunset Over the City in Bloom.png": "landing-bg.png",
 };
 

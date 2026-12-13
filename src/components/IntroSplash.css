@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 9999;
   overflow: hidden;
-  background: #0a0616;
+  background: #140b24;
   cursor: pointer;
   opacity: 1;
   transition: opacity 1.1s ease;
@@ -14,19 +14,49 @@
   pointer-events: none;
 }
 
-.otc-splash-art {
-  position: absolute;
-  inset: 0;
-  background: url("/splash.jpg") 50% 50% / cover no-repeat;
+.otc-splash .lp-bg,
+.otc-splash .lp-stars,
+.otc-splash .lp-shade {
   opacity: 0;
-  transform: scale(1);
+  transition: opacity 0.9s ease;
 }
 
-.otc-splash-showing .otc-splash-art,
-.otc-splash-fading .otc-splash-art {
+.otc-splash-showing .lp-bg,
+.otc-splash-showing .lp-stars,
+.otc-splash-showing .lp-shade,
+.otc-splash-fading .lp-bg,
+.otc-splash-fading .lp-stars,
+.otc-splash-fading .lp-shade {
   opacity: 1;
-  transition: opacity 0.9s ease;
-  animation: otc-splash-zoom 7s ease-out forwards;
+}
+
+/* The logo sits in the exact centre of the screen, whatever its shape, and never gets too big. */
+.otc-splash-logo-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6vmin;
+  pointer-events: none;
+}
+
+.otc-splash-logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(88vw, 720px);
+  max-height: min(70vh, 620px);
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.93);
+  filter: drop-shadow(0 0 28px rgba(255, 190, 110, 0.35));
+}
+
+.otc-splash-showing .otc-splash-logo,
+.otc-splash-fading .otc-splash-logo {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 1.1s ease 0.25s, transform 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
 }
 
 .otc-splash-skip {
@@ -58,27 +88,14 @@
   border-color: rgba(255, 230, 200, 0.8);
 }
 
-@keyframes otc-splash-zoom {
-  from { transform: scale(1); }
-  to { transform: scale(1.08); }
-}
-
-/* Tall, narrow screens: keep the whole title in view and melt the edges into the dark background. */
-@media (max-aspect-ratio: 1/1) {
-  .otc-splash-art {
-    background-size: 230% auto;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
-  }
-}
-
 /* The landing page's own entrance animations wait until the intro starts to fade. */
 .lp-root:not(.lp-ready) .lp-reveal {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .otc-splash-art {
-    animation: none !important;
+  .otc-splash-logo {
+    transform: none !important;
+    transition: opacity 0.6s ease !important;
   }
 }

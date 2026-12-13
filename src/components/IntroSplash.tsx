@@ -29,8 +29,9 @@ function holdTime() {
 }
 
 /**
- * Full-screen intro shown when the link is first opened. It fades away to reveal the landing page.
- * The artwork lives at /public/splash.jpg. If that file is missing or slow, the intro is skipped.
+ * Full-screen intro shown when the link is first opened: the landing page's own background with only the
+ * logo in the exact centre, then a fade into the real page. The logo is a separate image (/splash-logo.png),
+ * so it stays centred and the same relative size on every screen. If it is missing or slow, the intro is skipped.
  */
 export default function IntroSplash({ onReveal }: { onReveal: () => void }) {
   const [phase, setPhase] = useState<Phase>(() => (alreadySeen() ? "done" : "loading"));
@@ -46,21 +47,29 @@ export default function IntroSplash({ onReveal }: { onReveal: () => void }) {
   useEffect(() => {
     if (phase !== "loading") return;
     let cancelled = false;
-    const img = new Image();
     const giveUp = window.setTimeout(() => {
       if (!cancelled) setPhase("fading");
     }, 4000);
-    img.onload = () => {
-      if (cancelled) return;
-      window.clearTimeout(giveUp);
-      setPhase("showing");
-    };
-    img.onerror = () => {
-      if (cancelled) return;
-      window.clearTimeout(giveUp);
-      setPhase("done");
-    };
-    img.src = "/splash.jpg";
+    // The logo is required. The landing background is the same image the page shows, so it is usually cached already.
+    const load = (src: string, required: boolean) =>
+      new Promise<void>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve();
+        img.onerror = () => (required ? reject(new Error(src)) : resolve());
+        img.src = src;
+      });
+    Promise.all([load("/splash-logo.png", true), load("/landing-bg.png", false)]).then(
+      () => {
+        if (cancelled) return;
+        window.clearTimeout(giveUp);
+        setPhase("showing");
+      },
+      () => {
+        if (cancelled) return;
+        window.clearTimeout(giveUp);
+        setPhase("done");
+      },
+    );
     return () => {
       cancelled = true;
       window.clearTimeout(giveUp);
@@ -93,7 +102,13 @@ export default function IntroSplash({ onReveal }: { onReveal: () => void }) {
 
   return (
     <div className={`otc-splash otc-splash-${phase}`} onClick={skip} role="presentation">
-      <div className="otc-splash-art" aria-hidden="true" />
+      {/* Same layers as the landing page, so the fade into the real page is seamless. */}
+      <div className="lp-bg" aria-hidden="true" />
+      <div className="lp-stars" aria-hidden="true" />
+      <div className="lp-shade" aria-hidden="true" />
+      <div className="otc-splash-logo-wrap">
+        <img className="otc-splash-logo" src="/splash-logo.png" alt="Our Time Capsule" draggable={false} />
+      </div>
       <button
         type="button"
         className="otc-splash-skip"
