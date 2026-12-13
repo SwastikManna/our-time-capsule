@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useCreateEvent } from "@/hooks/useEvents";
 import EventForm from "@/components/EventForm";
 import { toast } from "sonner";
@@ -6,8 +6,8 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AddEventPage() {
-  const navigate = useNavigate();
   const { activeCapsule } = useAuth();
+  const goBack = useGoBack(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/profile");
   const createEvent = useCreateEvent();
 
   return (
@@ -51,7 +51,7 @@ export default function AddEventPage() {
               {
                 onSuccess: () => {
                   toast.success("Memory saved ♡");
-                  navigate(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/profile");
+                  goBack();
                 },
                 onError: (err) => toast.error(err.message),
               }

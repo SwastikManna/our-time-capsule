@@ -18,7 +18,6 @@ type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
 const links: { route: EditablePage; label: string }[] = [
   { route: "home", label: "Home" },
   { route: "timeline", label: "Timeline" },
-  { route: "gallery", label: "Gallery" },
   { route: "add", label: "Add Memory" },
 ];
 

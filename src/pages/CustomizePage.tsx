@@ -58,7 +58,6 @@ type SavedThemeSet = {
 const pageOptions: Array<{ id: EditablePage; label: string; hint: string }> = [
   { id: "home", label: "Home", hint: "Hero and first impression" },
   { id: "timeline", label: "Timeline", hint: "Story flow" },
-  { id: "gallery", label: "Gallery", hint: "Memory grid" },
   { id: "add", label: "Add Memory", hint: "Form and readability" },
   { id: "settings", label: "Settings", hint: "Control center" },
 ];

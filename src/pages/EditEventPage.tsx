@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useEvent, useUpdateEvent } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import EventForm from "@/components/EventForm";
@@ -8,8 +9,8 @@ import { motion } from "framer-motion";
 
 export default function EditEventPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { activeCapsule } = useAuth();
+  const goBack = useGoBack(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/profile");
   const { data: event, isLoading } = useEvent(id);
   const updateEvent = useUpdateEvent();
 
@@ -67,7 +68,7 @@ export default function EditEventPage() {
               {
                 onSuccess: () => {
                   toast.success("Memory updated ♡");
-                  navigate(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/profile");
+                  goBack();
                 },
                 onError: (err) => toast.error(err.message),
               }

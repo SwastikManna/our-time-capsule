@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ArrowRight } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
@@ -6,6 +7,7 @@ import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
 import MemoryTiles from "@/components/MemoryTiles";
+import Slideshow from "@/components/Slideshow";
 import CapsuleSidebar from "@/components/CapsuleSidebar";
 import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
@@ -50,8 +52,36 @@ export default function Index() {
   const { activeCapsule } = useAuth();
   const { mood } = useMood();
   const count = events?.length ?? 0;
+  const newestFirst = useMemo(
+    () =>
+      [...(events ?? [])].sort(
+        (a, b) =>
+          new Date(b.event_date).getTime() - new Date(a.event_date).getTime() ||
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      ),
+    [events],
+  );
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
-  const [entered, setEntered] = useState(false);
+  const { capsuleId } = useParams<{ capsuleId: string }>();
+  const openKey = `otc-capsule-open:${capsuleId ?? ""}`;
+  const [showSlideshow, setShowSlideshow] = useState(false);
+  // Remember that this capsule is open, so a refresh or a trip to another page doesn't send you back to the cover.
+  const [entered, setEnteredState] = useState(() => {
+    try {
+      return sessionStorage.getItem(openKey) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const setEntered = (value: boolean) => {
+    setEnteredState(value);
+    try {
+      if (value) sessionStorage.setItem(openKey, "1");
+      else sessionStorage.removeItem(openKey);
+    } catch {
+      /* storage can be unavailable; the capsule just won't be remembered as open */
+    }
+  };
   const [heroFailed, setHeroFailed] = useState(false);
   const isGroupCapsule = activeCapsule?.type === "group";
   const defaultHeroImage = isGroupCapsule ? groupHeroBg : COUPLE_HERO_SRC;
@@ -232,6 +262,7 @@ export default function Index() {
           capsuleBase={activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile"}
           isGroup={isGroupCapsule}
           canSurprise={count > 0}
+          onSlideshow={() => setShowSlideshow(true)}
           onSurprise={() => {
             if (!events || events.length === 0) return;
             setSelectedEvent(events[Math.floor(Math.random() * events.length)]);
@@ -248,6 +279,10 @@ export default function Index() {
           }}
         />
       </div>
+
+      {showSlideshow && newestFirst.length > 0 && (
+        <Slideshow events={newestFirst} onClose={() => setShowSlideshow(false)} />
+      )}
 
       <AnimatePresence>
         {selectedEvent && (

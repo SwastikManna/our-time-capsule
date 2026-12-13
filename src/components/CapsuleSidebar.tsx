@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Clock, Heart, LayoutGrid, Plus, Shuffle } from "lucide-react";
+import { Clock, Heart, Play, Plus, Shuffle } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import CapsulesMenu from "@/components/CapsulesMenu";
 import "./CapsuleSidebar.css";
@@ -19,11 +19,13 @@ export default function CapsuleSidebar({
   capsuleBase,
   isGroup,
   onSurprise,
+  onSlideshow,
   canSurprise,
 }: {
   capsuleBase: string;
   isGroup: boolean;
   onSurprise: () => void;
+  onSlideshow: () => void;
   canSurprise: boolean;
 }) {
   return (
@@ -50,15 +52,14 @@ export default function CapsuleSidebar({
           <Clock className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
           Timeline
         </Link>
-        <Link to={`${capsuleBase}/gallery`} className="otc-side-item">
-          <LayoutGrid className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
-          Gallery
-        </Link>
+        <button type="button" className="otc-side-item" onClick={onSlideshow} disabled={!canSurprise}>
+          <Play className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
+          Slideshow
+        </button>
         <button type="button" className="otc-side-item" onClick={onSurprise} disabled={!canSurprise}>
           <Shuffle className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
           Surprise me
         </button>
-        <CapsulesMenu variant="side" />
       </nav>
 
       <Divider />
