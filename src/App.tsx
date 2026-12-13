@@ -23,7 +23,6 @@ import CustomizePage from "./pages/CustomizePage";
 import NotFound from "./pages/NotFound";
 import PublicLandingPage from "./pages/PublicLandingPage";
 import MyProfilePage from "./pages/MyProfilePage";
-import MyCapsulesPage from "./pages/MyCapsulesPage";
 import ActivityPage from "./pages/ActivityPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
 import CreateCapsulePage from "./pages/CreateCapsulePage";
@@ -68,7 +67,7 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="customize" element={<CustomizePage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/app/capsules" replace />} />
+          <Route path="*" element={<Navigate to="/app/profile" replace />} />
         </Routes>
       </>
     );
@@ -81,7 +80,7 @@ function AuthedRouting({ sessionExists }: { sessionExists: boolean }) {
         <Routes>
           <Route path="/app/dashboard" element={<Navigate to="/app/profile" replace />} />
           <Route path="/app/profile" element={<MyProfilePage />} />
-          <Route path="/app/capsules" element={<MyCapsulesPage />} />
+          <Route path="/app/capsules" element={<Navigate to="/app/profile" replace />} />
           <Route path="/app/capsules/new" element={<CreateCapsulePage />} />
           <Route path="/app/capsules/join" element={<JoinCapsulePage />} />
           <Route path="/app/activity" element={<ActivityPage />} />

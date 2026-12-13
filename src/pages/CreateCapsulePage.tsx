@@ -53,7 +53,7 @@ export default function CreateCapsulePage() {
               <Sparkles className="w-4 h-4 mr-1" />
               {loading ? "Creating..." : "Create and Enter"}
             </Button>
-            <Button className="account-outline-btn rounded-full" onClick={() => navigate("/app/capsules")}>
+            <Button className="account-outline-btn rounded-full" onClick={() => navigate("/app/profile")}>
               Back
             </Button>
           </div>

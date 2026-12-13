@@ -614,7 +614,7 @@ export default function CustomizePage() {
       await refreshCapsules();
       setMood("custom");
       toast.success("Customization saved across your capsule");
-      navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/capsules");
+      navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/profile");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save customization");
     } finally {
@@ -655,7 +655,7 @@ export default function CustomizePage() {
       if (error) throw error;
       await refreshCapsules();
       toast.success("Capsule styling reset to default");
-      navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/capsules");
+      navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/profile");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not reset capsule style");
     } finally {

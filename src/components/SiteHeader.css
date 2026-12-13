@@ -60,3 +60,30 @@
     font-size: 1em;
   }
 }
+
+/* "My Capsules" is a button that opens a menu, but it should look like the links beside it. */
+.lp-nav .lp-nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #fbeedd;
+  opacity: 0.92;
+  cursor: pointer;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.lp-nav .lp-nav-btn:hover,
+.lp-nav .lp-nav-btn[aria-expanded="true"] {
+  opacity: 1;
+  color: #ffd2a1;
+}
+
+.lp-nav .lp-nav-btn svg {
+  width: 0.8em;
+  height: 0.8em;
+}

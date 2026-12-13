@@ -236,21 +236,21 @@ export default function Index() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             {
-              to: activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/capsules",
+              to: activeCapsule ? `/capsule/${activeCapsule.id}/add` : "/app/profile",
               icon: Plus,
               label: isGroupCapsule ? "Add Shared Memory" : "Add Memory",
               desc: isGroupCapsule ? "Capture a new chapter together" : "Capture a new moment",
               variant: "romantic" as const,
             },
             {
-              to: activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/capsules",
+              to: activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/profile",
               icon: Clock,
               label: isGroupCapsule ? "Shared Timeline" : "Timeline",
               desc: isGroupCapsule ? "See your group's story unfold" : "Journey through time",
               variant: "outline" as const,
             },
             {
-              to: activeCapsule ? `/capsule/${activeCapsule.id}/gallery` : "/app/capsules",
+              to: activeCapsule ? `/capsule/${activeCapsule.id}/gallery` : "/app/profile",
               icon: LayoutGrid,
               label: isGroupCapsule ? "Shared Gallery" : "Gallery",
               desc: isGroupCapsule ? "Browse the capsule collection" : "Browse all memories",

@@ -1,9 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, Plus, Clock, LayoutGrid, Home, Settings, Layers3 } from "lucide-react";
+import { Heart, Plus, Clock, LayoutGrid, Home, Settings } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import MoodSelector from "@/components/MoodSelector";
 import ProfileChip from "@/components/ProfileChip";
+import CapsulesMenu from "@/components/CapsulesMenu";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -37,7 +38,7 @@ export default function Navbar() {
   const { activeCapsule } = useAuth();
   const { mood } = useMood();
   const { pathname } = useLocation();
-  const capsuleBase = activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/capsules";
+  const capsuleBase = activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile";
   const page = routeToPage(pathname);
   const pageNavbarColors = readColorMap(activeCapsule?.custom_page_navbar_colors);
   const pageNavbarColor =
@@ -65,7 +66,7 @@ export default function Navbar() {
     >
       <div className="container mx-auto px-4 py-2">
         <div className="flex items-center justify-between gap-2 min-h-10">
-          <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/capsules"} className="flex items-center gap-2 group min-w-0">
+          <Link to={activeCapsule ? `${capsuleBase}/home` : "/app/profile"} className="flex items-center gap-2 group min-w-0">
           <motion.div whileHover={{ scale: 1.2, rotate: 10 }} transition={{ type: "spring", stiffness: 400 }}>
             <Heart className="w-5 h-5 text-primary fill-primary" style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.5))" }} />
           </motion.div>
@@ -107,14 +108,7 @@ export default function Navbar() {
                 </span>
               </div>
             )}
-            <Link
-              to="/app/capsules"
-              className="hidden md:flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-foreground/6 transition-colors shrink-0"
-              style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}
-            >
-              <Layers3 className="w-4 h-4" />
-              My Capsules
-            </Link>
+            <CapsulesMenu variant="app" textColor={pageNavbarTextColor} />
           </div>
         </div>
       </div>

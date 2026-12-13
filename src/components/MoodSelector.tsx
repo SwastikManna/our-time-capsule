@@ -122,7 +122,7 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                 <button
                   onClick={() => {
                     setOpen(false);
-                    navigate(activeCapsule ? `/capsule/${activeCapsule.id}/customize` : "/app/capsules");
+                    navigate(activeCapsule ? `/capsule/${activeCapsule.id}/customize` : "/app/profile");
                   }}
                   className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
                     mood === "custom"

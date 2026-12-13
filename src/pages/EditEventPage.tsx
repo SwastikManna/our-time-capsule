@@ -67,7 +67,7 @@ export default function EditEventPage() {
               {
                 onSuccess: () => {
                   toast.success("Memory updated ♡");
-                  navigate(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/capsules");
+                  navigate(activeCapsule ? `/capsule/${activeCapsule.id}/timeline` : "/app/profile");
                 },
                 onError: (err) => toast.error(err.message),
               }

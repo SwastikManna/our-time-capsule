@@ -15,7 +15,7 @@ export default function CapsuleRouteGuard() {
   }, [capsuleId, hasMembership, setActiveCapsuleId]);
 
   if (isLoading) return null;
-  if (!capsuleId || !hasMembership) return <Navigate to="/app/capsules" replace />;
+  if (!capsuleId || !hasMembership) return <Navigate to="/app/profile" replace />;
 
   return <Outlet />;
 }

@@ -66,7 +66,7 @@ export default function AppDashboardPage() {
             Your account-first home for memory spaces, shared stories, and private capsules.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/app/capsules">
+            <Link to="/app/profile">
               <Button className="rounded-full">Open My Capsules</Button>
             </Link>
             {activeCapsule && (

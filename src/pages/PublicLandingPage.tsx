@@ -81,7 +81,7 @@ export default function PublicLandingPage() {
 
   // The top links are the account areas. Visitors who are not signed in are asked to sign in first.
   const navLinks = useMemo(
-    () => (signedIn ? ACCOUNT_LINKS : ACCOUNT_LINKS.map((link) => ({ ...link, to: "/auth" }))),
+    () => (signedIn ? ACCOUNT_LINKS : ACCOUNT_LINKS.map((link) => ({ ...link, to: "/auth", menu: false }))),
     [signedIn],
   );
 
@@ -104,7 +104,7 @@ export default function PublicLandingPage() {
 
     return {
       cta: { to: `/capsule/${capsuleId}/home`, label: "Open my capsule" },
-      hint: { text: "Looking for another one?", to: "/app/capsules", linkText: "See all my capsules" },
+      hint: { text: "Want another capsule?", to: "/app/capsules/new", linkText: "Create one" },
     };
   }, [signedIn, capsuleId]);
 
