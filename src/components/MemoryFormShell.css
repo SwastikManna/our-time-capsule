@@ -1,0 +1,272 @@
+.otc-mf {
+  position: relative;
+  min-height: calc(100svh - 4.2rem);
+  color: #fbeedd;
+  font-variant-numeric: lining-nums;
+}
+.otc-mf-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.otc-mf-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(14, 6, 28, 0.3), rgba(14, 6, 28, 0.55));
+}
+.otc-mf-inner {
+  position: relative;
+  z-index: 1;
+  padding: 1.6rem 1rem 3rem;
+}
+.otc-mf-head {
+  text-align: center;
+  margin-bottom: 1.4rem;
+}
+.otc-mf-pen {
+  display: inline-grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  color: #ffd2a1;
+}
+.otc-mf-pen svg {
+  width: 2rem;
+  height: 2rem;
+  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.7));
+}
+.otc-mf-head h1 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+.otc-mf-head p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0.2rem auto 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.otc-mf-head p i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 160, 0.55));
+}
+.otc-mf-head p i:last-child {
+  background: linear-gradient(270deg, transparent, rgba(255, 214, 160, 0.55));
+}
+
+/* Form */
+.otc-form {
+  max-width: 41rem;
+  margin: 0 auto;
+}
+.otc-form-card {
+  padding: 1.6rem 1.8rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  background: rgba(26, 12, 44, 0.5);
+  border: 1.5px solid rgba(255, 214, 160, 0.45);
+  border-radius: 1.8rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 40px rgba(255, 170, 90, 0.18), 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+.otc-form-note {
+  padding: 0.7rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 214, 160, 0.3);
+  font-size: 0.85rem;
+  color: rgba(251, 238, 221, 0.85);
+}
+.otc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.otc-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fbeedd;
+}
+.otc-label svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: #ffd2a1;
+}
+.otc-input {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 160, 0.4);
+  background: rgba(40, 20, 55, 0.35);
+  color: #fbeedd;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+textarea.otc-input {
+  border-radius: 1rem;
+  resize: none;
+  padding: 0.8rem 1.1rem;
+  line-height: 1.5;
+}
+.otc-input::placeholder {
+  color: rgba(251, 238, 221, 0.5);
+}
+.otc-input:focus {
+  border-color: #ffd2a1;
+  background: rgba(40, 20, 55, 0.55);
+  box-shadow: 0 0 0 3px rgba(255, 210, 161, 0.18);
+}
+.otc-input[type="date"] {
+  color-scheme: dark;
+}
+.otc-row {
+  display: flex;
+  gap: 0.7rem;
+}
+.otc-add {
+  flex: none;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 160, 0.5);
+  background: transparent;
+  color: #fbeedd;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.otc-add:hover {
+  background: rgba(255, 214, 160, 0.15);
+}
+.otc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.otc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 160, 0.4);
+  font-size: 0.8rem;
+  color: #ffd9ad;
+  background: transparent;
+  cursor: pointer;
+}
+.otc-tag:hover {
+  border-color: rgba(255, 130, 130, 0.7);
+}
+.otc-drop {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.4rem 1rem;
+  border-radius: 1rem;
+  border: 1.5px dashed rgba(255, 214, 160, 0.45);
+  background: rgba(40, 20, 55, 0.2);
+  color: rgba(251, 238, 221, 0.9);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.05rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.otc-drop:hover,
+.otc-drop.is-over {
+  background: rgba(255, 214, 160, 0.1);
+  border-color: #ffd2a1;
+}
+.otc-drop svg {
+  width: 2rem;
+  height: 2rem;
+  color: #ffd2a1;
+}
+.otc-drop small {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.otc-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.6rem;
+}
+.otc-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 214, 160, 0.35);
+}
+.otc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.otc-thumb button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 8, 32, 0.8);
+  color: #ffd2a1;
+  cursor: pointer;
+}
+.otc-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 17rem;
+  margin: 1.2rem auto 0;
+  padding: 0.85rem 2.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe3bd, #f3b878);
+  color: #2a1530;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(255, 190, 120, 0.45), 0 10px 26px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s, filter 0.2s;
+}
+.otc-save:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.otc-save:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+@media (max-width: 540px) {
+  .otc-form-card {
+    padding: 1.2rem 1.1rem 1.4rem;
+  }
+}

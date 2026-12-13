@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { X, ImagePlus, Sparkles } from "lucide-react";
+import { X, ImagePlus, Sparkles, Star, CalendarDays, FileText, Tag, Image as ImageIcon, ArrowRight } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
 
 interface EventDraft {
@@ -40,6 +34,7 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
   const [previews, setPreviews] = useState<string[]>([]);
   const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const [restoredDraft, setRestoredDraft] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const existingImages = initialData?.images?.filter((img) => !removedImageIds.includes(img.id)) ?? [];
@@ -96,14 +91,19 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
     setTagInput("");
   };
 
-  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newFiles = Array.from(e.target.files ?? []);
+  const addFiles = (newFiles: File[]) => {
+    if (!newFiles.length) return;
     setFiles((prev) => [...prev, ...newFiles]);
     newFiles.forEach((f) => {
       const reader = new FileReader();
       reader.onload = () => setPreviews((p) => [...p, reader.result as string]);
       reader.readAsDataURL(f);
     });
+  };
+
+  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    addFiles(Array.from(e.target.files ?? []));
+    e.target.value = "";
   };
 
   const removeNewFile = (idx: number) => {
@@ -120,137 +120,128 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl mx-auto">
-      <div className="glass-card-strong rounded-3xl p-6 sm:p-8 space-y-6">
+    <form onSubmit={handleSubmit} className="otc-form">
+      <div className="otc-form-card">
         {restoredDraft && (
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
+          <div className="otc-form-note">
             Restored your saved draft. If your phone refreshed while picking photos, just reselect the images and keep going.
           </div>
         )}
 
-        <div className="space-y-2">
-          <Label htmlFor="title" className="font-display text-lg">Title</Label>
-          <Input
+        <div className="otc-field">
+          <label htmlFor="title" className="otc-label"><Star /> Title</label>
+          <input
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Our first dance..."
+            placeholder="e.g. Our First Adventure..."
             required
-            className="rounded-full h-12 px-5 bg-background/50 focus:bg-background transition-colors"
+            className="otc-input"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="date" className="font-display text-lg">Date</Label>
-          <Input
+        <div className="otc-field">
+          <label htmlFor="date" className="otc-label"><CalendarDays /> Date</label>
+          <input
             id="date"
             type="date"
             value={eventDate}
             onChange={(e) => setEventDate(e.target.value)}
             required
-            className="rounded-full h-12 px-5 bg-background/50 focus:bg-background transition-colors"
+            className="otc-input"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="description" className="font-display text-lg">Description</Label>
-          <Textarea
+        <div className="otc-field">
+          <label htmlFor="description" className="otc-label"><FileText /> Description</label>
+          <textarea
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Tell the story of this memory..."
-            rows={5}
-            className="rounded-2xl resize-none bg-background/50 focus:bg-background transition-colors p-4"
+            placeholder="Share the story of this memory..."
+            rows={4}
+            className="otc-input"
           />
         </div>
 
-        <div className="space-y-2">
-          <Label className="font-display text-lg">Tags</Label>
-          <div className="flex gap-2">
-            <Input
+        <div className="otc-field">
+          <label className="otc-label"><Tag /> Tags</label>
+          <div className="otc-row">
+            <input
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-              placeholder="e.g. trip, special day"
-              className="rounded-full bg-background/50 focus:bg-background transition-colors"
+              placeholder="e.g. travel, friends, sunset..."
+              className="otc-input"
             />
-            <Button type="button" variant="secondary" onClick={addTag} className="rounded-full">Add</Button>
+            <button type="button" onClick={addTag} className="otc-add">+ Add</button>
           </div>
           {tags.length > 0 && (
-            <motion.div layout className="flex flex-wrap gap-2 mt-2">
+            <div className="otc-tags">
               {tags.map((tag) => (
-                <motion.div key={tag} layout initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
-                  <Badge variant="secondary" className="gap-1 rounded-full px-3 cursor-pointer hover:bg-destructive/10 transition-colors">
-                    {tag}
-                    <X className="w-3 h-3" onClick={() => setTags(tags.filter((t) => t !== tag))} />
-                  </Badge>
-                </motion.div>
+                <button
+                  key={tag}
+                  type="button"
+                  className="otc-tag"
+                  aria-label={`Remove tag ${tag}`}
+                  onClick={() => setTags(tags.filter((t) => t !== tag))}
+                >
+                  {tag}
+                  <X className="w-3 h-3" />
+                </button>
               ))}
-            </motion.div>
+            </div>
           )}
         </div>
 
-        <div className="space-y-3">
-          <Label className="font-display text-lg">Photos</Label>
+        <div className="otc-field">
+          <label className="otc-label"><ImageIcon /> Media</label>
           <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleFiles} className="hidden" />
-          <motion.button
+          <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-            className="w-full border-2 border-dashed border-border rounded-2xl p-8 flex flex-col items-center gap-3 text-muted-foreground hover:border-primary hover:text-primary transition-all duration-300 bg-background/30 hover:bg-primary/5"
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              addFiles(Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/")));
+            }}
+            className={`otc-drop${dragOver ? " is-over" : ""}`}
           >
-            <ImagePlus className="w-10 h-10" />
-            <span className="text-sm font-medium">Click to upload photos</span>
-            <span className="text-xs">JPG, PNG, WEBP supported</span>
-          </motion.button>
+            <ImagePlus />
+            <span>Click to upload photos</span>
+            <small>(or drag and drop)</small>
+          </button>
 
           {(existingImages.length > 0 || previews.length > 0) && (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3">
+            <div className="otc-thumbs">
               {existingImages.map((img) => (
-                <motion.div
-                  key={img.id}
-                  layout
-                  className="relative group rounded-xl overflow-hidden aspect-square"
-                >
-                  <img src={img.url} alt="" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors" />
-                  <button
-                    type="button"
-                    onClick={() => setRemovedImageIds((ids) => [...ids, img.id])}
-                    className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100"
-                  >
+                <div key={img.id} className="otc-thumb">
+                  <img src={img.url} alt="" />
+                  <button type="button" aria-label="Remove photo" onClick={() => setRemovedImageIds((ids) => [...ids, img.id])}>
                     <X className="w-3 h-3" />
                   </button>
-                </motion.div>
+                </div>
               ))}
               {previews.map((src, i) => (
-                <motion.div
-                  key={`new-${i}`}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="relative group rounded-xl overflow-hidden aspect-square"
-                >
-                  <img src={src} alt="" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors" />
-                  <button
-                    type="button"
-                    onClick={() => removeNewFile(i)}
-                    className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100"
-                  >
+                <div key={`new-${i}`} className="otc-thumb">
+                  <img src={src} alt="" />
+                  <button type="button" aria-label="Remove photo" onClick={() => removeNewFile(i)}>
                     <X className="w-3 h-3" />
                   </button>
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
         </div>
       </div>
 
-      <Button type="submit" variant="romantic" size="lg" disabled={isLoading} className="w-full">
+      <button type="submit" disabled={isLoading} className="otc-save">
         <Sparkles className="w-4 h-4" />
         {isLoading ? "Saving..." : initialData ? "Update Memory" : "Save Memory"}
-      </Button>
+        <ArrowRight className="w-4 h-4" />
+      </button>
     </form>
   );
 }

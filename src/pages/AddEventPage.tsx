@@ -2,7 +2,7 @@ import { useGoBack } from "@/hooks/useGoBack";
 import { useCreateEvent } from "@/hooks/useEvents";
 import EventForm from "@/components/EventForm";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
+import MemoryFormShell from "@/components/MemoryFormShell";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AddEventPage() {
@@ -11,37 +11,7 @@ export default function AddEventPage() {
   const createEvent = useCreateEvent();
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] relative floral-bg-warm floral-vignette page-theme-bg custom-page-add">
-      <div className="container mx-auto px-4 py-10">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <h1
-          className="font-display text-3xl sm:text-4xl font-bold mb-2 text-center"
-          style={{
-            color: "var(--capsule-page-add-text, hsl(var(--foreground) / 0.98))",
-            textShadow: "0 1px 8px hsl(0 0% 100% / 0.18)",
-          }}
-        >
-          New Memory
-        </h1>
-        <p
-          className="font-script text-lg text-center mb-8"
-          style={{
-            color: "var(--capsule-page-add-text, hsl(var(--foreground) / 0.82))",
-            textShadow: "0 1px 6px hsl(0 0% 100% / 0.14)",
-          }}
-        >
-          Capture a moment worth remembering
-        </p>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-      >
+    <MemoryFormShell title="New Memory" subtitle="Capture a moment, keep it forever.">
         <EventForm
           isLoading={createEvent.isPending}
           draftStorageKey="time-capsule-new-memory-draft"
@@ -58,8 +28,6 @@ export default function AddEventPage() {
             );
           }}
         />
-      </motion.div>
-      </div>
-    </div>
+    </MemoryFormShell>
   );
 }
