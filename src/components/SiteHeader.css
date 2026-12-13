@@ -14,17 +14,6 @@
   transform: scaleX(1);
 }
 
-.lp-who {
-  max-width: 10em;
-  padding-left: 1.3em;
-  overflow: hidden;
-  color: rgba(255, 238, 220, 0.72);
-  font-style: italic;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-left: 1px solid rgba(255, 255, 255, 0.22);
-}
-
 /* In the account area the header stays reachable. At the top it is see-through, exactly like the landing page. */
 .lp-header-sticky {
   position: sticky;
@@ -46,8 +35,8 @@
     display: inline;
   }
 
-  .lp-who {
-    display: none;
+  .lp-header .lp-nav a.otc-chip {
+    display: inline-flex;
   }
 }
 

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
+import ProfileChip from "@/components/ProfileChip";
 import "@/pages/PublicLandingPage.css";
 import "./SiteHeader.css";
 
@@ -51,6 +52,7 @@ export default function SiteHeader({
             {link.label}
           </NavLink>
         ))}
+        <ProfileChip />
         {trailing}
       </nav>
     </header>

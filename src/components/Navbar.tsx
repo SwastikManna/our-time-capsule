@@ -3,6 +3,7 @@ import { Heart, Plus, Clock, LayoutGrid, Home, Settings, Layers3 } from "lucide-
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import MoodSelector from "@/components/MoodSelector";
+import ProfileChip from "@/components/ProfileChip";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -74,6 +75,7 @@ export default function Navbar() {
             <span className="font-script text-base text-primary sm:hidden" style={pageNavbarTextColor ? { color: pageNavbarTextColor } : undefined}>OTC</span>
         </Link>
           <div className="flex items-center gap-2 shrink-0">
+            <ProfileChip compact />
             <MoodSelector textColor={pageNavbarTextColor} />
             <SettingsPill pathname={pathname} navbarTextColor={pageNavbarTextColor} />
           </div>
