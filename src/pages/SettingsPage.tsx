@@ -15,6 +15,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,7 +91,12 @@ export default function SettingsPage() {
     user,
   } = useAuth();
   const queryClient = useQueryClient();
-  const [selectedSection, setSelectedSection] = useState<SettingsSectionId>("account");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get("section");
+  const selectedSection: SettingsSectionId = sections.some((item) => item.id === requested)
+    ? (requested as SettingsSectionId)
+    : "account";
+  const setSelectedSection = (id: SettingsSectionId) => setSearchParams({ section: id }, { replace: true });
   const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
   const [username, setUsername] = useState((profile as { username?: string | null } | null)?.username ?? "");
   const [timezone, setTimezone] = useState(readTimezone);

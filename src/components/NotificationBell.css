@@ -38,15 +38,15 @@
 }
 
 /* The links' underline effect should not apply to the bell. */
-.lp-nav a.otc-bell::after {
+.lp-nav .otc-bell::after {
   display: none;
 }
 
-.lp-nav a.otc-bell:hover {
+.lp-nav .otc-bell:hover {
   transform: none;
 }
 
-.lp-header .lp-nav a.otc-bell {
+.lp-header .lp-nav .otc-bell {
   display: inline-flex;
 }
 
@@ -61,4 +61,63 @@
   .otc-bell:hover .otc-bell-icon {
     animation: none;
   }
+}
+
+/* The bell is a button now */
+.otc-bell-btn {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Popup */
+.otc-notif-pop {
+  --foreground: 33 70% 92%;
+  --muted-foreground: 33 45% 82%;
+  --background: 275 40% 14%;
+  --card: 275 40% 14%;
+  --border: 33 90% 80%;
+  --input: 33 90% 80%;
+  --primary: 31 100% 82%;
+  --muted: 275 30% 22%;
+  --accent: 275 30% 22%;
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-height: min(34rem, 78vh);
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid rgba(255, 214, 160, 0.35);
+  border-radius: 1.2rem;
+  background: rgba(20, 10, 36, 0.94);
+  color: #fbeedd;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 30px rgba(255, 170, 90, 0.15), 0 18px 40px rgba(0, 0, 0, 0.45);
+  scrollbar-width: none;
+}
+.otc-notif-pop::-webkit-scrollbar {
+  display: none;
+}
+.otc-notif-head h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.otc-notif-head p {
+  margin-bottom: 0.7rem;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  opacity: 0.85;
+}
+.otc-notif-pop .account-soft-card,
+.otc-notif-pop .account-card {
+  background: rgba(255, 214, 160, 0.07);
+  border: 1px solid rgba(255, 214, 160, 0.22);
+  color: #fbeedd;
+}
+.otc-notif-pop .account-muted {
+  color: rgba(251, 238, 221, 0.7);
+}
+.otc-notif-pop a {
+  color: #ffd2a1;
 }

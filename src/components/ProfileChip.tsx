@@ -1,5 +1,16 @@
-import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Clock,
+  LogOut,
+  OctagonAlert,
+  Share2,
+  Shield,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/hooks/useAuth";
 import "./ProfileChip.css";
 
@@ -10,13 +21,26 @@ type ProfileLike = {
   email?: string | null;
 };
 
+const SETTINGS_ITEMS: { section: string; label: string; icon: LucideIcon }[] = [
+  { section: "account", label: "Account", icon: UserRound },
+  { section: "capsule", label: "Capsule Access", icon: Shield },
+  { section: "members", label: "Members", icon: Users },
+  { section: "invites", label: "Invites", icon: Share2 },
+  { section: "timezone", label: "Time Zone", icon: Clock },
+  { section: "danger", label: "Danger Zone", icon: OctagonAlert },
+];
+
 /**
- * The signed-in person's picture and name. Clicking it opens their profile page.
- * It shows their own saved avatar first, then the photo from their Google account, then their initial.
+ * The signed-in person's picture and name. Hover or click for a menu with their profile
+ * and every settings section. It shows their own saved avatar first, then the photo from
+ * their Google account, then their initial.
  */
 export default function ProfileChip({ compact = false }: { compact?: boolean }) {
-  const { session, user, profile } = useAuth();
+  const { session, user, profile, activeCapsule, signOut } = useAuth();
+  const navigate = useNavigate();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
 
   if (!session || !user) return null;
 
@@ -32,25 +56,89 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
     fromMeta("name") ||
     (saved.email ?? user.email ?? "").split("@")[0] ||
     "Me";
+  const email = saved.email ?? user.email ?? "";
   const showImage = !!avatar && avatar !== failedUrl;
 
+  const openNow = () => {
+    clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  const closeSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 150);
+  };
+
+  const itemClass =
+    "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-[#fbeedd] hover:bg-white/10";
+
   return (
-    <NavLink
-      to="/app/profile"
-      className={({ isActive }) =>
-        `otc-chip${compact ? " otc-chip-compact" : ""}${isActive ? " is-active" : ""}`
-      }
-      aria-label={`Open ${name}'s profile`}
-      title="My profile"
-    >
-      <span className="otc-chip-avatar">
-        {showImage ? (
-          <img src={avatar} alt="" referrerPolicy="no-referrer" onError={() => setFailedUrl(avatar)} />
-        ) : (
-          <span aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          onMouseEnter={openNow}
+          onMouseLeave={closeSoon}
+          className={`otc-chip${compact ? " otc-chip-compact" : ""}${open ? " is-active" : ""}`}
+          aria-label={`${name}'s profile and settings`}
+          aria-haspopup="menu"
+          aria-expanded={open}
+        >
+          <span className="otc-chip-avatar">
+            {showImage ? (
+              <img src={avatar} alt="" referrerPolicy="no-referrer" onError={() => setFailedUrl(avatar)} />
+            ) : (
+              <span aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+            )}
+          </span>
+          {!compact && <span className="otc-chip-name">{name}</span>}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        sideOffset={8}
+        onMouseEnter={openNow}
+        onMouseLeave={closeSoon}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        className="w-64 border-white/15 bg-[rgba(14,8,28,0.94)] p-2 text-[#fbeedd] backdrop-blur-md"
+      >
+        <div className="px-3 pb-2 pt-1">
+          <p className="truncate font-display text-lg leading-tight">{name}</p>
+          {email && <p className="truncate text-xs opacity-65">{email}</p>}
+        </div>
+        <div className="my-1 h-px bg-white/15" />
+        <Link to="/app/profile" className={itemClass} onClick={() => setOpen(false)}>
+          <UserRound className="h-4 w-4" /> My Profile
+        </Link>
+        {activeCapsule && (
+          <>
+            <p className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.18em] opacity-60">Settings</p>
+            {SETTINGS_ITEMS.map(({ section, label, icon: Icon }) => (
+              <button
+                key={section}
+                type="button"
+                className={itemClass}
+                onClick={() => {
+                  setOpen(false);
+                  navigate(`/capsule/${activeCapsule.id}/settings?section=${section}`);
+                }}
+              >
+                <Icon className="h-4 w-4" /> {label}
+              </button>
+            ))}
+          </>
         )}
-      </span>
-      {!compact && <span className="otc-chip-name">{name}</span>}
-    </NavLink>
+        <div className="my-1 h-px bg-white/15" />
+        <button
+          type="button"
+          className={itemClass}
+          onClick={() => {
+            setOpen(false);
+            void signOut();
+          }}
+        >
+          <LogOut className="h-4 w-4" /> Sign Out
+        </button>
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import CapsulesMenu from "@/components/CapsulesMenu";
@@ -58,11 +57,6 @@ export default function Navbar() {
     ...(pageNavbarTextColor ? { "--otc-nav-text": pageNavbarTextColor } : {}),
   } as CSSProperties;
 
-  const settingsTo = pathname.includes("/capsule/")
-    ? pathname.replace(/\/(home|timeline|gallery|add|edit\/[^/]+|customize|settings)$/, "/settings")
-    : "/app/profile";
-  const settingsActive = pathname.endsWith("/settings");
-
   return (
     <header
       className={cn("lp-header lp-scale lp-header-sticky otc-cap-header", pageNavbarTextColor && "otc-cap-custom-text")}
@@ -98,15 +92,7 @@ export default function Navbar() {
         )}
         <MoodSelector textColor={pageNavbarTextColor} />
         <NotificationBell className="otc-cap-icon" />
-        <Link
-          to={settingsTo}
-          className={cn("otc-cap-icon otc-cap-settings", settingsActive && "is-active")}
-          aria-label="Capsule settings"
-          title="Settings"
-        >
-          <Settings className="h-[1.15em] w-[1.15em]" />
-        </Link>
-        <ProfileChip compact />
+        <ProfileChip />
       </div>
     </header>
   );
