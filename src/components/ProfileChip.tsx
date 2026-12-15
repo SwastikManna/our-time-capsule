@@ -22,7 +22,6 @@ type ProfileLike = {
 };
 
 const SETTINGS_ITEMS: { section: string; label: string; icon: LucideIcon }[] = [
-  { section: "account", label: "Account", icon: UserRound },
   { section: "capsule", label: "Capsule Access", icon: Shield },
   { section: "members", label: "Members", icon: Users },
   { section: "invites", label: "Invites", icon: Share2 },
