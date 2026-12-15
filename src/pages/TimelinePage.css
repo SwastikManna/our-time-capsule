@@ -1,9 +1,14 @@
 .otc-tl {
-  --tl-cream: #fbeedd;
-  --tl-gold: #ffd2a1;
-  --tl-gold-soft: #ffd9ad;
-  --tl-glass: rgba(26, 12, 44, 0.62);
-  --tl-edge: rgba(255, 214, 160, 0.28);
+  --otc-text: var(--capsule-page-timeline-text, #fbeedd);
+  --otc-accent: var(--capsule-highlight-color, #ffd2a1);
+  --otc-glass: var(--capsule-page-timeline-surface-tint, rgba(26, 12, 44, 0.58));
+  --otc-shade: var(--capsule-page-timeline-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+
+  --tl-cream: var(--otc-text);
+  --tl-gold: var(--otc-accent);
+  --tl-gold-soft: var(--otc-accent);
+  --tl-glass: var(--otc-glass);
+  --tl-edge: color-mix(in srgb, var(--otc-accent) 28%, transparent);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -24,7 +29,7 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(14, 6, 28, 0.5), rgba(14, 6, 28, 0.72));
+  background: var(--otc-shade);
 }
 .otc-tl-scroll {
   position: relative;
@@ -75,7 +80,7 @@
 .otc-tl-rule {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(255, 214, 160, 0.6), transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--otc-accent) 60%, transparent), transparent);
 }
 .otc-tl-count {
   font-size: 0.8rem;
@@ -88,7 +93,7 @@
   font-family: "Cormorant Garamond", serif;
   font-style: italic;
   font-size: 1.15rem;
-  color: rgba(251, 238, 221, 0.85);
+  color: color-mix(in srgb, var(--otc-text) 85%, transparent);
 }
 
 /* Pills */
@@ -100,7 +105,7 @@
   padding: 0.5rem 1.1rem;
   border-radius: 999px;
   border: 1px solid var(--tl-edge);
-  background: rgba(255, 214, 160, 0.08);
+  background: color-mix(in srgb, var(--otc-accent) 8%, transparent);
   color: var(--tl-cream);
   font-size: 0.85rem;
   cursor: pointer;
@@ -108,11 +113,11 @@
   transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 .otc-tl-pill:hover {
-  background: rgba(255, 214, 160, 0.18);
-  border-color: rgba(255, 214, 160, 0.55);
+  background: color-mix(in srgb, var(--otc-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--otc-accent) 55%, transparent);
 }
 .otc-tl-pill-gold {
-  background: linear-gradient(180deg, #ffe0b8, #f3b878);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--otc-accent) 55%, white), var(--otc-accent));
   color: #2a1530;
   border-color: transparent;
   font-weight: 600;
@@ -159,7 +164,7 @@
   height: 100%;
   border-radius: 1rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 214, 160, 0.4);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 40%, transparent);
 }
 .otc-tl-photo,
 .otc-tl-photo-blank {
@@ -186,7 +191,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(40, 20, 60, 0.6);
-  color: rgba(255, 214, 160, 0.5);
+  color: color-mix(in srgb, var(--otc-accent) 50%, transparent);
 }
 .otc-tl-photo-blank svg {
   width: 4rem;
@@ -201,8 +206,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(26, 12, 44, 0.6);
-  border: 1px solid rgba(255, 214, 160, 0.5);
+  background: var(--otc-glass);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 50%, transparent);
   color: var(--tl-gold);
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -267,7 +272,7 @@
 .otc-tl-date i {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(255, 214, 160, 0.5), transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--otc-accent) 50%, transparent), transparent);
 }
 .otc-tl-title {
   margin-top: 0.8rem;
@@ -293,7 +298,7 @@
   font-style: italic;
   font-size: 1.3rem;
   line-height: 1.5;
-  color: rgba(251, 238, 221, 0.92);
+  color: color-mix(in srgb, var(--otc-text) 92%, transparent);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -322,7 +327,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(255, 214, 160, 0.3);
+  background: color-mix(in srgb, var(--otc-accent) 30%, transparent);
 }
 .otc-tl-divider svg {
   width: 0.8rem;
@@ -396,7 +401,7 @@
 }
 .otc-tl-line {
   right: 2rem;
-  background: rgba(255, 214, 160, 0.3);
+  background: color-mix(in srgb, var(--otc-accent) 30%, transparent);
 }
 .otc-tl-line-fill {
   background: var(--tl-gold);
@@ -412,7 +417,7 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  color: rgba(251, 238, 221, 0.75);
+  color: color-mix(in srgb, var(--otc-text) 75%, transparent);
   min-width: 3rem;
 }
 .otc-tl-dot {
@@ -454,7 +459,7 @@
   margin-top: 0.1rem;
   max-width: 9rem;
   font-size: 0.7rem;
-  color: rgba(251, 238, 221, 0.7);
+  color: color-mix(in srgb, var(--otc-text) 70%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -476,7 +481,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  color: rgba(251, 238, 221, 0.85);
+  color: color-mix(in srgb, var(--otc-text) 85%, transparent);
   font-family: "Cormorant Garamond", serif;
   font-size: 1.4rem;
 }

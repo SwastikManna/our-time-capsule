@@ -27,6 +27,7 @@ import "./SettingsPage.css";
 import "./SettingsMerged.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useCustomPageImage } from "@/hooks/useCustomPageImage";
 import { supabase } from "@/integrations/supabase/client";
 import { removeCapsuleFiles } from "@/lib/storageCleanup";
 import { cn } from "@/lib/utils";
@@ -237,6 +238,8 @@ export default function SettingsPage() {
     return () => window.clearTimeout(timer);
   }, [requested, activeCapsule?.id]);
 
+  const customImage = useCustomPageImage("settings");
+
   if (!activeCapsule) return null;
 
   // Owners and admins can invite people, so only they see the invite code.
@@ -411,7 +414,7 @@ export default function SettingsPage() {
 
   return (
     <div className="otc-set">
-      <img src={activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg"} alt="" className="otc-set-bg" />
+      <img src={customImage ?? (activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg")} alt="" className="otc-set-bg" />
       <div className="otc-set-shade" aria-hidden="true" />
       <div className="otc-set-inner">
         <header className="otc-set-head">

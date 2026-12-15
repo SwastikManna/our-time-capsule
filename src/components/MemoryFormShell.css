@@ -1,8 +1,13 @@
 .otc-mf {
+  --otc-text: var(--capsule-page-add-text, #fbeedd);
+  --otc-accent: var(--capsule-highlight-color, #ffd2a1);
+  --otc-glass: var(--capsule-page-add-surface-tint, rgba(26, 12, 44, 0.58));
+  --otc-shade: var(--capsule-page-add-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+
   position: relative;
   height: calc(100svh - 4.2rem);
   overflow: hidden;
-  color: #fbeedd;
+  color: var(--otc-text);
   font-variant-numeric: lining-nums;
 }
 .otc-mf-bg {
@@ -17,7 +22,7 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(14, 6, 28, 0.3), rgba(14, 6, 28, 0.55));
+  background: var(--otc-shade);
 }
 .otc-mf-inner {
   position: relative;
@@ -44,12 +49,12 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  color: #ffd2a1;
+  color: var(--otc-accent);
 }
 .otc-mf-pen svg {
   width: 1.5rem;
   height: 1.5rem;
-  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.7));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--otc-accent) 70%, transparent));
 }
 .otc-mf-head h1 {
   font-family: "Cormorant Garamond", serif;
@@ -73,10 +78,10 @@
 .otc-mf-head p i {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 214, 160, 0.55));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--otc-accent) 55%, transparent));
 }
 .otc-mf-head p i:last-child {
-  background: linear-gradient(270deg, transparent, rgba(255, 214, 160, 0.55));
+  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--otc-accent) 55%, transparent));
 }
 
 /* Form */
@@ -94,19 +99,19 @@
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
-  background: rgba(26, 12, 44, 0.5);
-  border: 1.5px solid rgba(255, 214, 160, 0.45);
+  background: var(--otc-glass);
+  border: 1.5px solid color-mix(in srgb, var(--otc-accent) 45%, transparent);
   border-radius: 1.8rem;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 0 40px rgba(255, 170, 90, 0.18), 0 18px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--otc-accent) 18%, transparent), 0 18px 50px rgba(0, 0, 0, 0.35);
 }
 .otc-form-note {
   padding: 0.7rem 1rem;
   border-radius: 1rem;
-  border: 1px solid rgba(255, 214, 160, 0.3);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 30%, transparent);
   font-size: 0.85rem;
-  color: rgba(251, 238, 221, 0.85);
+  color: color-mix(in srgb, var(--otc-text) 85%, transparent);
 }
 .otc-cols {
   flex: 1;
@@ -123,7 +128,7 @@
 }
 .otc-sep {
   width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(255, 214, 160, 0.5), transparent);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--otc-accent) 50%, transparent), transparent);
 }
 .otc-field {
   display: flex;
@@ -145,21 +150,21 @@
   font-family: "Cormorant Garamond", serif;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #fbeedd;
+  color: var(--otc-text);
 }
 .otc-label svg {
   width: 1.15rem;
   height: 1.15rem;
-  color: #ffd2a1;
+  color: var(--otc-accent);
 }
 .otc-input {
   width: 100%;
   min-height: 2.7rem;
   padding: 0.55rem 1.1rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 160, 0.4);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 40%, transparent);
   background: rgba(40, 20, 55, 0.35);
-  color: #fbeedd;
+  color: var(--otc-text);
   font-size: 0.95rem;
   outline: none;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
@@ -171,10 +176,10 @@ textarea.otc-input {
   line-height: 1.5;
 }
 .otc-input::placeholder {
-  color: rgba(251, 238, 221, 0.5);
+  color: color-mix(in srgb, var(--otc-text) 50%, transparent);
 }
 .otc-input:focus {
-  border-color: #ffd2a1;
+  border-color: var(--otc-accent);
   background: rgba(40, 20, 55, 0.55);
   box-shadow: 0 0 0 3px rgba(255, 210, 161, 0.18);
 }
@@ -189,14 +194,14 @@ textarea.otc-input {
   flex: none;
   padding: 0 1.2rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 160, 0.5);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 50%, transparent);
   background: transparent;
-  color: #fbeedd;
+  color: var(--otc-text);
   cursor: pointer;
   transition: background 0.2s;
 }
 .otc-add:hover {
-  background: rgba(255, 214, 160, 0.15);
+  background: color-mix(in srgb, var(--otc-accent) 15%, transparent);
 }
 .otc-tags {
   display: flex;
@@ -209,9 +214,9 @@ textarea.otc-input {
   gap: 0.35rem;
   padding: 0.2rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 160, 0.4);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 40%, transparent);
   font-size: 0.8rem;
-  color: #ffd9ad;
+  color: var(--otc-accent);
   background: transparent;
   cursor: pointer;
 }
@@ -229,9 +234,9 @@ textarea.otc-input {
   gap: 0.35rem;
   padding: 1.4rem 1rem;
   border-radius: 1rem;
-  border: 1.5px dashed rgba(255, 214, 160, 0.45);
+  border: 1.5px dashed color-mix(in srgb, var(--otc-accent) 45%, transparent);
   background: rgba(40, 20, 55, 0.2);
-  color: rgba(251, 238, 221, 0.9);
+  color: color-mix(in srgb, var(--otc-text) 90%, transparent);
   font-family: "Cormorant Garamond", serif;
   font-size: 1.05rem;
   text-align: center;
@@ -240,13 +245,13 @@ textarea.otc-input {
 }
 .otc-drop:hover,
 .otc-drop.is-over {
-  background: rgba(255, 214, 160, 0.1);
-  border-color: #ffd2a1;
+  background: color-mix(in srgb, var(--otc-accent) 10%, transparent);
+  border-color: var(--otc-accent);
 }
 .otc-drop svg {
   width: 2rem;
   height: 2rem;
-  color: #ffd2a1;
+  color: var(--otc-accent);
 }
 .otc-drop small {
   font-size: 0.9rem;
@@ -268,7 +273,7 @@ textarea.otc-input {
   aspect-ratio: 1;
   border-radius: 0.8rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 214, 160, 0.35);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 35%, transparent);
 }
 .otc-thumb img {
   width: 100%;
@@ -286,7 +291,7 @@ textarea.otc-input {
   border: 0;
   border-radius: 50%;
   background: rgba(20, 8, 32, 0.8);
-  color: #ffd2a1;
+  color: var(--otc-accent);
   cursor: pointer;
 }
 .otc-save {
@@ -300,13 +305,13 @@ textarea.otc-input {
   flex: none;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffe3bd, #f3b878);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--otc-accent) 55%, white), var(--otc-accent));
   color: #2a1530;
   font-family: "Cormorant Garamond", serif;
   font-size: 1.3rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 0 28px rgba(255, 190, 120, 0.45), 0 10px 26px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--otc-accent) 45%, transparent), 0 10px 26px rgba(0, 0, 0, 0.35);
   transition: transform 0.2s, filter 0.2s;
 }
 .otc-save:hover:not(:disabled) {

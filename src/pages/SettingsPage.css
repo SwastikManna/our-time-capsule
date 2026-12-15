@@ -1,4 +1,9 @@
 .otc-set {
+  --otc-text: var(--capsule-page-settings-text, #fbeedd);
+  --otc-accent: var(--capsule-highlight-color, #ffd2a1);
+  --otc-glass: var(--capsule-page-settings-surface-tint, rgba(26, 12, 44, 0.58));
+  --otc-shade: var(--capsule-page-settings-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+
   /* Dark-glass tokens so every shadcn input, label and button inside reads on the sunset. */
   --foreground: 33 70% 92%;
   --muted-foreground: 33 45% 82%;
@@ -11,7 +16,7 @@
   position: relative;
   height: calc(100svh - 4.2rem);
   overflow: hidden;
-  color: #fbeedd;
+  color: var(--otc-text);
   font-variant-numeric: lining-nums;
 }
 .otc-set-bg {
@@ -26,7 +31,7 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(14, 6, 28, 0.35), rgba(14, 6, 28, 0.6));
+  background: var(--otc-shade);
 }
 .otc-set-inner {
   position: relative;
@@ -45,8 +50,8 @@
 .otc-set-gear {
   width: 1.7rem;
   height: 1.7rem;
-  color: #ffd2a1;
-  filter: drop-shadow(0 0 8px rgba(255, 190, 120, 0.7));
+  color: var(--otc-accent);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--otc-accent) 70%, transparent));
 }
 .otc-set-head h1 {
   display: flex;
@@ -62,10 +67,10 @@
 .otc-set-head h1 i {
   width: clamp(3rem, 14vw, 11rem);
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 214, 160, 0.7));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--otc-accent) 70%, transparent));
 }
 .otc-set-head h1 i:last-child {
-  background: linear-gradient(270deg, transparent, rgba(255, 214, 160, 0.7));
+  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--otc-accent) 70%, transparent));
 }
 .otc-set-head p {
   margin-top: 0.2rem;
@@ -82,12 +87,12 @@
   display: flex;
   flex-direction: column;
   padding: 1.1rem;
-  background: rgba(26, 12, 44, 0.55);
-  border: 1.5px solid rgba(255, 214, 160, 0.45);
+  background: var(--otc-glass);
+  border: 1.5px solid color-mix(in srgb, var(--otc-accent) 45%, transparent);
   border-radius: 2rem;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 0 40px rgba(255, 170, 90, 0.18), 0 18px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--otc-accent) 18%, transparent), 0 18px 50px rgba(0, 0, 0, 0.35);
 }
 .otc-set-grid {
   flex: 1;
@@ -100,7 +105,7 @@
   flex-direction: column;
   gap: 0.35rem;
   padding-right: 1rem;
-  border-right: 1px solid rgba(255, 214, 160, 0.3);
+  border-right: 1px solid color-mix(in srgb, var(--otc-accent) 30%, transparent);
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -116,24 +121,24 @@
   border-radius: 1.1rem;
   border: 1.5px solid transparent;
   background: transparent;
-  color: #fbeedd;
+  color: var(--otc-text);
   text-align: left;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 .otc-set-item:hover {
-  background: rgba(255, 214, 160, 0.08);
+  background: color-mix(in srgb, var(--otc-accent) 8%, transparent);
 }
 .otc-set-item.is-active {
-  background: rgba(255, 214, 160, 0.14);
-  border-color: rgba(255, 214, 160, 0.75);
-  box-shadow: 0 0 22px rgba(255, 190, 120, 0.3);
+  background: color-mix(in srgb, var(--otc-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--otc-accent) 75%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--otc-accent) 30%, transparent);
 }
 .otc-set-item-icon {
   width: 1.7rem;
   height: 1.7rem;
   flex: none;
-  color: #ffd2a1;
+  color: var(--otc-accent);
 }
 .otc-set-item b {
   display: block;
@@ -189,20 +194,20 @@
   font-family: "Cormorant Garamond", serif;
   font-size: 1.15rem;
   font-weight: 600;
-  color: #fbeedd;
+  color: var(--otc-text);
 }
 .otc-set-body input {
   background: rgba(40, 20, 55, 0.35);
-  border-color: rgba(255, 214, 160, 0.4);
-  color: #fbeedd;
+  border-color: color-mix(in srgb, var(--otc-accent) 40%, transparent);
+  color: var(--otc-text);
 }
 .otc-set-body input:focus-visible {
-  border-color: #ffd2a1;
+  border-color: var(--otc-accent);
 }
 .otc-set-body [class*="rounded-3xl"],
 .otc-set-body [class*="rounded-2xl"] {
   background-color: rgba(40, 20, 55, 0.35);
-  border-color: rgba(255, 214, 160, 0.28);
+  border-color: color-mix(in srgb, var(--otc-accent) 28%, transparent);
 }
 
 /* Account */
@@ -221,8 +226,8 @@
 .otc-acct-avatar {
   width: 100%;
   height: 100%;
-  border: 3px solid #ffd2a1;
-  box-shadow: 0 0 26px rgba(255, 190, 120, 0.5);
+  border: 3px solid var(--otc-accent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--otc-accent) 50%, transparent);
 }
 .otc-acct-edit {
   position: absolute;
@@ -233,9 +238,9 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 2px solid #ffd2a1;
+  border: 2px solid var(--otc-accent);
   background: #1d0e30;
-  color: #ffd2a1;
+  color: var(--otc-accent);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -254,7 +259,7 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  color: #ffd2a1;
+  color: var(--otc-accent);
   margin: 0.4rem 0 1rem;
 }
 .otc-set-divider::before,
@@ -262,7 +267,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(255, 214, 160, 0.35);
+  background: color-mix(in srgb, var(--otc-accent) 35%, transparent);
 }
 .otc-set-divider svg {
   width: 1rem;
@@ -290,9 +295,9 @@
 }
 .otc-set-gold {
   border: 0;
-  background: linear-gradient(180deg, #ffe3bd, #f3b878);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--otc-accent) 55%, white), var(--otc-accent));
   color: #2a1530;
-  box-shadow: 0 0 26px rgba(255, 190, 120, 0.4);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--otc-accent) 40%, transparent);
 }
 .otc-set-gold:hover:not(:disabled) {
   transform: translateY(-2px);
@@ -303,21 +308,21 @@
   cursor: default;
 }
 .otc-set-outline {
-  border: 1.5px solid rgba(255, 214, 160, 0.6);
+  border: 1.5px solid color-mix(in srgb, var(--otc-accent) 60%, transparent);
   background: transparent;
-  color: #fbeedd;
+  color: var(--otc-text);
 }
 .otc-set-outline:hover {
-  background: rgba(255, 214, 160, 0.14);
+  background: color-mix(in srgb, var(--otc-accent) 14%, transparent);
 }
 .otc-select {
   width: 100%;
   height: 2.9rem;
   padding: 0 1.1rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 160, 0.4);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 40%, transparent);
   background: rgba(40, 20, 55, 0.6);
-  color: #fbeedd;
+  color: var(--otc-text);
   color-scheme: dark;
 }
 
@@ -355,15 +360,15 @@
     flex: none;
     padding: 0.4rem 0.95rem;
     border-radius: 999px;
-    border: 1px solid rgba(255, 214, 160, 0.35);
+    border: 1px solid color-mix(in srgb, var(--otc-accent) 35%, transparent);
     background: transparent;
-    color: #fbeedd;
+    color: var(--otc-text);
     font-size: 0.85rem;
     white-space: nowrap;
   }
   .otc-set-tabs button.is-active {
-    background: rgba(255, 214, 160, 0.2);
-    border-color: #ffd2a1;
+    background: color-mix(in srgb, var(--otc-accent) 20%, transparent);
+    border-color: var(--otc-accent);
   }
   .otc-set-main {
     padding: 0.4rem 0.2rem 0;

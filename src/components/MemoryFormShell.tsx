@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { PenLine } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useCustomPageImage } from "@/hooks/useCustomPageImage";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import "./MemoryFormShell.css";
 
@@ -14,7 +15,8 @@ interface Props {
 /** Sunset backdrop + heading shared by the Add and Edit memory pages. */
 export default function MemoryFormShell({ title, subtitle, children }: Props) {
   const { activeCapsule } = useAuth();
-  const bg = activeCapsule?.type === "group" ? groupHeroBg : "/capsule-hero.jpg";
+  const customImage = useCustomPageImage("add");
+  const bg = customImage ?? (activeCapsule?.type === "group" ? groupHeroBg : "/capsule-hero.jpg");
 
   return (
     <div className="otc-mf">

@@ -1,6 +1,11 @@
 /* "My Memories": a glass panel over the hero's own sunset, with neat tiles from newest to oldest. */
 /* The page itself never scrolls here: the menu stays put and only the memories panel scrolls. */
 .otc-home {
+  --otc-text: var(--capsule-page-home-text, #fbeedd);
+  --otc-accent: var(--capsule-highlight-color, #ffd2a1);
+  --otc-glass: var(--capsule-page-home-surface-tint, rgba(26, 12, 44, 0.58));
+  --otc-shade: var(--capsule-page-home-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+
   position: relative;
   box-sizing: border-box;
   height: calc(100vh - 4.2rem);
@@ -9,7 +14,7 @@
   padding: clamp(0.75rem, 2vw, 1.4rem) clamp(0.75rem, 3vw, 2.5rem);
   background: #140b24;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  color: #fbeedd;
+  color: var(--otc-text);
   font-variant-numeric: lining-nums;
 }
 
@@ -28,8 +33,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(12, 6, 26, 0.55) 0%, rgba(12, 6, 26, 0.35) 40%, rgba(12, 6, 26, 0.6) 100%);
+  background: var(--otc-shade);
 }
 
 .otc-tiles-panel {
@@ -43,9 +47,9 @@
   max-width: 78rem;
   margin: 0 auto;
   padding: clamp(1rem, 2.5vw, 1.8rem);
-  border: 1px solid rgba(255, 214, 160, 0.28);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 28%, transparent);
   border-radius: 1.6rem;
-  background: linear-gradient(160deg, rgba(26, 12, 44, 0.62), rgba(20, 9, 36, 0.5));
+  background: linear-gradient(160deg, var(--otc-glass), var(--otc-glass));
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 30px 80px -34px rgba(6, 2, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -73,7 +77,7 @@
   width: 1.7rem;
   height: 1.7rem;
   margin-top: 0.35rem;
-  color: #ffd2a1;
+  color: var(--otc-accent);
   flex: none;
 }
 
@@ -82,19 +86,19 @@
   font-size: clamp(1.8rem, 3.4vw, 2.5rem);
   font-weight: 500;
   line-height: 1.1;
-  color: #fff3e3;
+  color: var(--otc-text);
 }
 
 .otc-tiles-title p {
   margin: 0.3rem 0 0;
   font-style: italic;
   font-size: 1.15rem;
-  color: rgba(251, 238, 221, 0.82);
+  color: color-mix(in srgb, var(--otc-text) 82%, transparent);
 }
 
 .otc-tiles-count {
   font-style: normal;
-  color: #ffd2a1;
+  color: var(--otc-accent);
 }
 
 .otc-tiles-exit,
@@ -116,7 +120,7 @@
 
 .otc-tiles-exit,
 .otc-tiles-ghost {
-  color: #fbeedd;
+  color: var(--otc-text);
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.07);
 }
@@ -128,7 +132,7 @@
 
 .otc-tiles-exit:hover,
 .otc-tiles-ghost:hover:not(:disabled) {
-  border-color: rgba(255, 214, 160, 0.7);
+  border-color: color-mix(in srgb, var(--otc-accent) 70%, transparent);
   background: rgba(255, 255, 255, 0.14);
   color: #ffe6c8;
 }
@@ -187,8 +191,8 @@
 .otc-tile:focus-visible {
   z-index: 2;
   transform: translateY(-3px);
-  border-color: rgba(255, 214, 160, 0.7);
-  box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 190, 120, 0.18);
+  border-color: color-mix(in srgb, var(--otc-accent) 70%, transparent);
+  box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.85), 0 0 24px color-mix(in srgb, var(--otc-accent) 18%, transparent);
   outline: none;
 }
 
@@ -252,7 +256,7 @@
 .otc-tile-date {
   font-size: 0.95rem;
   font-style: italic;
-  color: #ffd2a1;
+  color: var(--otc-accent);
 }
 
 .otc-tile-name {
@@ -263,7 +267,7 @@
   font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.2;
-  color: #fff3e3;
+  color: var(--otc-text);
 }
 
 .otc-tile-more {
@@ -275,7 +279,7 @@
   background: rgba(12, 5, 24, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.25);
   font-size: 0.95rem;
-  color: #fff3e3;
+  color: var(--otc-text);
 }
 
 .otc-tiles-empty {
@@ -286,7 +290,7 @@
   padding: 3rem 1rem;
   font-size: 1.2rem;
   font-style: italic;
-  color: rgba(251, 238, 221, 0.85);
+  color: color-mix(in srgb, var(--otc-text) 85%, transparent);
 }
 
 @media (max-width: 560px) {
