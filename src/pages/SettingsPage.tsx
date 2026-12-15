@@ -40,7 +40,7 @@ type CapsuleMemberRow = {
   profile: CapsuleMemberProfile | null;
 };
 
-type SettingsSectionId = "capsule" | "members" | "invites" | "timezone" | "danger";
+type SettingsSectionId = "capsule" | "members" | "timezone" | "danger";
 
 const sections: {
   id: SettingsSectionId;
@@ -49,8 +49,7 @@ const sections: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "capsule", label: "Capsule Access", description: "Manage who can join", icon: Shield },
-  { id: "members", label: "Members", description: "People in your capsule", icon: Users },
-  { id: "invites", label: "Invites", description: "Send and track invites", icon: Share2 },
+  { id: "members", label: "Members & Invites", description: "Who is in your capsule and how to add more", icon: Users },
   { id: "timezone", label: "Time Zone", description: "Set your preferred timezone", icon: Clock },
   { id: "danger", label: "Danger Zone", description: "Permanently delete capsule", icon: OctagonAlert },
 ];
@@ -259,9 +258,10 @@ export default function SettingsPage() {
 
   // The profile menu links to a section (?section=members). All sections are on this one page, so scroll to it.
   useEffect(() => {
-    if (!activeCapsule?.id || !requested || !sections.some((item) => item.id === requested)) return;
+    const target = requested === "invites" ? "members" : requested;
+    if (!activeCapsule?.id || !target || !sections.some((item) => item.id === target)) return;
     const timer = window.setTimeout(() => {
-      document.getElementById(`settings-${requested}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(`settings-${target}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
     return () => window.clearTimeout(timer);
   }, [requested, activeCapsule?.id]);
@@ -355,6 +355,7 @@ export default function SettingsPage() {
                 </div>
     ),
     members: (
+                <div className="space-y-6">
                 <div className="space-y-3">
                   {members?.map((member) => {
                     const isSelf = member.user_id === user?.id;
@@ -420,8 +421,6 @@ export default function SettingsPage() {
                     );
                   })}
                 </div>
-    ),
-    invites: (
                 <div className="space-y-5">
                   {(isCapsuleOwner || activeCapsule.allow_member_invites) ? (
                     <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-4">
@@ -458,6 +457,7 @@ export default function SettingsPage() {
                       </p>
                     </div>
                   )}
+                </div>
                 </div>
     ),
     timezone: (

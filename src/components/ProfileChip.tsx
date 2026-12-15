@@ -6,7 +6,6 @@ import {
   Clock,
   LogOut,
   OctagonAlert,
-  Share2,
   Shield,
   UserRound,
   Users,
@@ -25,8 +24,7 @@ type ProfileLike = {
 
 const SETTINGS_ITEMS: { section: string; label: string; icon: LucideIcon }[] = [
   { section: "capsule", label: "Capsule Access", icon: Shield },
-  { section: "members", label: "Members", icon: Users },
-  { section: "invites", label: "Invites", icon: Share2 },
+  { section: "members", label: "Members & Invites", icon: Users },
   { section: "timezone", label: "Time Zone", icon: Clock },
   { section: "danger", label: "Danger Zone", icon: OctagonAlert },
 ];
