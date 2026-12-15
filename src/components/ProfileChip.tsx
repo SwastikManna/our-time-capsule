@@ -31,9 +31,9 @@ const SETTINGS_ITEMS: { section: string; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * The signed-in person's picture and name. Hover or click for a menu with their profile
- * and every settings section. It shows their own saved avatar first, then the photo from
- * their Google account, then their initial.
+ * The signed-in person's picture and name. Clicking it opens their profile page.
+ * Hovering shows a menu with their profile and every settings section.
+ * It shows their own saved avatar first, then the photo from their Google account, then their initial.
  */
 export default function ProfileChip({ compact = false }: { compact?: boolean }) {
   const { session, user, profile, activeCapsule, signOut } = useAuth();
@@ -78,8 +78,15 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
           type="button"
           onMouseEnter={openNow}
           onMouseLeave={closeSoon}
+          onClick={(event) => {
+            // A click goes straight to the profile page instead of toggling the menu.
+            event.preventDefault();
+            clearTimeout(closeTimer.current);
+            setOpen(false);
+            navigate("/app/profile");
+          }}
           className={`otc-chip${compact ? " otc-chip-compact" : ""}${open ? " is-active" : ""}`}
-          aria-label={`${name}'s profile and settings`}
+          aria-label={`Open ${name}'s profile`}
           aria-haspopup="menu"
           aria-expanded={open}
         >
