@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
+  CalendarDays,
   Clock,
   LogOut,
   OctagonAlert,
@@ -31,12 +33,14 @@ const SETTINGS_ITEMS: { section: string; label: string; icon: LucideIcon }[] = [
 
 /**
  * The signed-in person's picture and name. Clicking it opens their profile page.
- * Hovering shows a menu with their profile and every settings section.
+ * Hovering shows a menu. Inside a capsule it lists that capsule's settings, labelled with the capsule's name.
+ * Everywhere else (landing page, account pages) it only has Profile, Calendar and Sign Out.
  * It shows their own saved avatar first, then the photo from their Google account, then their initial.
  */
 export default function ProfileChip({ compact = false }: { compact?: boolean }) {
   const { session, user, profile, activeCapsule, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -57,6 +61,8 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
     "Me";
   const email = saved.email ?? user.email ?? "";
   const showImage = !!avatar && avatar !== failedUrl;
+  // The active capsule is remembered between visits, so the route (not just activeCapsule) says if we are inside one.
+  const insideCapsule = !!activeCapsule && pathname.startsWith("/capsule/");
 
   const openNow = () => {
     clearTimeout(closeTimer.current);
@@ -115,9 +121,16 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
         <Link to="/app/profile" className={itemClass} onClick={() => setOpen(false)}>
           <UserRound className="h-4 w-4" /> My Profile
         </Link>
-        {activeCapsule && (
+        {insideCapsule && activeCapsule ? (
           <>
-            <p className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.18em] opacity-60">Settings</p>
+            <p className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.18em] opacity-60">Capsule Settings</p>
+            <p
+              className="mx-3 mb-1 flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs"
+              title={activeCapsule.name}
+            >
+              <span className="h-1.5 w-1.5 flex-none rounded-full bg-[#f0c58f]" aria-hidden="true" />
+              <span className="truncate">{activeCapsule.name}</span>
+            </p>
             {SETTINGS_ITEMS.map(({ section, label, icon: Icon }) => (
               <button
                 key={section}
@@ -132,6 +145,17 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
               </button>
             ))}
           </>
+        ) : (
+          <button
+            type="button"
+            className={itemClass}
+            onClick={() => {
+              setOpen(false);
+              toast("Calendar is coming soon");
+            }}
+          >
+            <CalendarDays className="h-4 w-4" /> Calendar
+          </button>
         )}
         <div className="my-1 h-px bg-white/15" />
         <button
