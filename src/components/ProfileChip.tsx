@@ -3,10 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
   CalendarDays,
-  Clock,
   LogOut,
   OctagonAlert,
-  Shield,
   UserRound,
   Users,
   type LucideIcon,
@@ -23,9 +21,7 @@ type ProfileLike = {
 };
 
 const SETTINGS_ITEMS: { section: string; label: string; icon: LucideIcon }[] = [
-  { section: "capsule", label: "Capsule Access", icon: Shield },
   { section: "members", label: "Members & Invites", icon: Users },
-  { section: "timezone", label: "Time Zone", icon: Clock },
   { section: "danger", label: "Danger Zone", icon: OctagonAlert },
 ];
 
