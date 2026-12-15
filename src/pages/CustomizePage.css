@@ -1,0 +1,464 @@
+.otc-cz {
+  --cz-cream: #fbeedd;
+  --cz-gold: #ffd2a1;
+  --cz-edge: rgba(255, 214, 160, 0.35);
+  --cz-glass: rgba(26, 12, 44, 0.58);
+  --foreground: 33 70% 92%;
+  --muted-foreground: 33 45% 82%;
+  --primary: 31 100% 82%;
+  --secondary: 275 30% 30%;
+  --border: 33 90% 80%;
+  position: relative;
+  height: calc(100svh - 4.2rem);
+  overflow: hidden;
+  color: var(--cz-cream);
+  font-variant-numeric: lining-nums;
+}
+.otc-cz-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.otc-cz-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(14, 6, 28, 0.35), rgba(14, 6, 28, 0.62));
+}
+.otc-cz-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem) 0.9rem;
+  gap: 0.8rem;
+}
+.otc-cz-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgba(255, 214, 160, 0.25);
+}
+.otc-cz-head > div {
+  flex: 1;
+}
+.otc-cz-head-star {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--cz-gold);
+  filter: drop-shadow(0 0 10px rgba(255, 190, 120, 0.7));
+}
+.otc-cz-head h1 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.7rem, 3.6vh, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+.otc-cz-head p {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+.otc-cz-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 214, 160, 0.55);
+  color: var(--cz-cream);
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.otc-cz-back:hover {
+  background: rgba(255, 214, 160, 0.15);
+}
+
+.otc-cz-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr) 21rem;
+  gap: 1.1rem;
+}
+.otc-cz-tabs,
+.otc-cz-preview,
+.otc-cz-props {
+  min-height: 0;
+  background: var(--cz-glass);
+  border: 1.5px solid var(--cz-edge);
+  border-radius: 1.6rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 36px rgba(255, 170, 90, 0.14), 0 16px 44px rgba(0, 0, 0, 0.35);
+}
+.otc-cz-tabs {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.8rem;
+}
+.otc-cz-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1rem;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--cz-cream);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.otc-cz-tabs button:hover {
+  background: rgba(255, 214, 160, 0.08);
+}
+.otc-cz-tabs button.is-active {
+  background: rgba(255, 214, 160, 0.14);
+  border-color: rgba(255, 214, 160, 0.75);
+  box-shadow: 0 0 22px rgba(255, 190, 120, 0.3);
+}
+.otc-cz-tab-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  color: var(--cz-gold);
+}
+.otc-cz-tabs b {
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.2rem;
+}
+.otc-cz-tabs em {
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+/* Preview */
+.otc-cz-preview {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 1.8rem;
+}
+.otc-cz-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.3rem 0.6rem;
+  font-family: "Cormorant Garamond", serif;
+}
+.otc-cz-preview-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.otc-cz-preview-head svg {
+  color: var(--cz-gold);
+}
+.otc-cz-preview-head em {
+  font-size: 1.1rem;
+}
+.otc-cz-stage {
+  flex: 1;
+  min-height: 0;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--cz-edge);
+}
+.otc-cz-stage-fill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.otc-cz-stage-img,
+.otc-cz-stage-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.otc-cz-stage-img {
+  object-fit: cover;
+}
+.otc-cz-stage-text {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  text-align: center;
+  padding: 1rem;
+}
+.otc-cz-stage-text h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 600;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+.otc-cz-stage-text p {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 1.3rem;
+}
+.otc-cz-stage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.5rem;
+  border-radius: 999px;
+  color: #fff;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 700;
+  box-shadow: 0 0 22px rgba(255, 190, 120, 0.4);
+}
+.otc-cz-stage-page {
+  height: 100%;
+  padding: 1.2rem;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+.otc-cz-surface {
+  padding: 1rem 1.2rem;
+  border: 1px solid;
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
+}
+.otc-cz-surface-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 2.2rem;
+}
+.otc-cz-surface-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+/* Properties */
+.otc-cz-props {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem;
+}
+.otc-cz-props-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.otc-cz-props-title svg {
+  color: var(--cz-gold);
+}
+.otc-cz-props-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  scrollbar-width: none;
+}
+.otc-cz-props-body::-webkit-scrollbar {
+  display: none;
+}
+.otc-cz-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.otc-cz-pills button {
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--cz-edge);
+  background: transparent;
+  color: var(--cz-cream);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.otc-cz-pills button.is-active {
+  background: rgba(255, 214, 160, 0.2);
+  border-color: var(--cz-gold);
+}
+.otc-cz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.otc-cz-label {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.otc-cz-color {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--cz-edge);
+  background: rgba(40, 20, 55, 0.35);
+  cursor: pointer;
+}
+.otc-cz-color input {
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  cursor: pointer;
+}
+.otc-cz-color span {
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+.otc-cz-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.otc-cz-slider > :first-child {
+  flex: 1;
+}
+.otc-cz-slider span {
+  min-width: 3.2rem;
+  text-align: right;
+  font-size: 0.9rem;
+}
+.otc-cz-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.otc-cz-ghost,
+.otc-cz-text,
+.otc-cz-select {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--cz-edge);
+  background: rgba(40, 20, 55, 0.35);
+  color: var(--cz-cream);
+  font-size: 0.9rem;
+}
+.otc-cz-select {
+  color-scheme: dark;
+  background: rgba(40, 20, 55, 0.7);
+}
+.otc-cz-text {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.otc-cz-text:focus {
+  border-color: var(--cz-gold);
+}
+.otc-cz-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.otc-cz-ghost:hover:not(:disabled) {
+  background: rgba(255, 214, 160, 0.16);
+}
+.otc-cz-ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.otc-cz-danger {
+  border-color: rgba(255, 130, 130, 0.55);
+  color: #ffb3b3;
+}
+.otc-cz-resets {
+  flex-wrap: wrap;
+}
+.otc-cz-note {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.otc-cz-save {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 2.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe3bd, #f3b878);
+  color: #2a1530;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(255, 190, 120, 0.45), 0 10px 26px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s, filter 0.2s;
+}
+.otc-cz-save:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.otc-cz-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 1100px) {
+  .otc-cz {
+    height: auto;
+    min-height: calc(100svh - 4.2rem);
+    overflow: visible;
+  }
+  .otc-cz-inner {
+    height: auto;
+  }
+  .otc-cz-grid {
+    grid-template-columns: 1fr;
+  }
+  .otc-cz-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .otc-cz-tabs button {
+    flex: none;
+  }
+  .otc-cz-tabs em {
+    display: none;
+  }
+  .otc-cz-stage {
+    height: 22rem;
+    flex: none;
+  }
+  .otc-cz-head {
+    flex-wrap: wrap;
+  }
+}

@@ -2,30 +2,26 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
-  Eye,
+  ArrowRight,
+  Image as ImageIcon,
   ImagePlus,
   Palette,
   RefreshCcw,
   Save,
+  Settings2,
   Sparkles,
+  Type,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
 import { type MoodTheme, useMood } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
+import "./CustomizePage.css";
 
 type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
 type PageColorMap = Record<EditablePage, string>;
@@ -54,6 +50,15 @@ type SavedThemeSet = {
   heroMistOpacity?: number;
   highlightColor?: string;
 };
+
+type StudioTab = "page" | "theme" | "typography" | "advanced";
+
+const studioTabs: Array<{ id: StudioTab; label: string; hint: string; icon: typeof ImageIcon }> = [
+  { id: "page", label: "Page", hint: "Customize your page", icon: ImageIcon },
+  { id: "theme", label: "Theme", hint: "Change the theme", icon: Palette },
+  { id: "typography", label: "Typography", hint: "Adjust the fonts", icon: Type },
+  { id: "advanced", label: "Advanced", hint: "Fine-tune settings", icon: Settings2 },
+];
 
 const pageOptions: Array<{ id: EditablePage; label: string; hint: string }> = [
   { id: "home", label: "Home", hint: "Hero and first impression" },
@@ -238,6 +243,7 @@ export default function CustomizePage() {
     : {};
 
   const [selectedPage, setSelectedPage] = useState<EditablePage>("home");
+  const [tab, setTab] = useState<StudioTab>("page");
   const [pageNavbarColors, setPageNavbarColors] = useState<PageColorMap>(
     isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_navbar_colors)
       ? activeCapsule.custom_page_navbar_colors
@@ -662,163 +668,143 @@ export default function CustomizePage() {
     }
   };
 
-  return (
-    <div className="min-h-[calc(100vh-3.5rem)] px-4 py-10 relative overflow-hidden floral-vignette page-theme-bg custom-page-customize">
-      <div className="container mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: uiTextMuted }}>Capsule Studio</p>
-            <h1 className="font-display text-4xl font-bold" style={{ color: uiTextPrimary }}>
-              Page-by-Page Customization
-            </h1>
-            <p className="mt-2" style={{ color: uiTextMuted }}>
-              Pick a page on the left, edit that page in the center, tweak controls on the right.
-            </p>
-          </div>
-          <Link to="/">
-            <Button variant="outline" className="rounded-full">
-              <ArrowLeft className="w-4 h-4" />
-              Back Home
-            </Button>
-          </Link>
-        </div>
+  const colorField = (label: string, value: string, onChange: (value: string) => void) => (
+    <div className="otc-cz-field">
+      <span className="otc-cz-label">{label}</span>
+      <label className="otc-cz-color">
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+        <span>{value.toUpperCase()}</span>
+      </label>
+    </div>
+  );
 
-        <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)_360px]">
-          <aside
-            className="glass-card-strong rounded-3xl p-4 space-y-2 h-fit"
-            style={{
-              background: uiPanelTint,
-              borderColor: `${chromeNavbarColor}66`,
-              color: uiTextPrimary,
-            }}
-          >
-            <p className="text-xs uppercase tracking-[0.2em] text-primary/80 px-2 mb-2">Pages</p>
-            {pageOptions.map((page) => (
+  const sliderField = (
+    label: string,
+    display: string,
+    slider: { min: number; max: number; step: number; value: number; onChange: (value: number) => void }
+  ) => (
+    <div className="otc-cz-field">
+      <span className="otc-cz-label">{label}</span>
+      <div className="otc-cz-slider">
+        <Slider
+          min={slider.min}
+          max={slider.max}
+          step={slider.step}
+          value={[slider.value]}
+          onValueChange={(value) => slider.onChange(value[0] ?? slider.value)}
+        />
+        <span>{display}</span>
+      </div>
+    </div>
+  );
+
+  const pagePills = (
+    <div className="otc-cz-pills">
+      {pageOptions.map((page) => (
+        <button
+          key={page.id}
+          type="button"
+          className={selectedPage === page.id ? "is-active" : undefined}
+          onClick={() => setSelectedPage(page.id)}
+        >
+          {page.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const settingsPath = `/capsule/${activeCapsule.id}/settings`;
+
+  return (
+    <div className="otc-cz">
+      <img src={activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg"} alt="" className="otc-cz-bg" />
+      <div className="otc-cz-shade" aria-hidden="true" />
+      <div className="otc-cz-inner">
+        <header className="otc-cz-head">
+          <Sparkles className="otc-cz-head-star" />
+          <div>
+            <h1>Page-In-Page Customization</h1>
+            <p>Make your capsule truly yours — personalize every detail, and fill it with love.</p>
+          </div>
+          <Link to={settingsPath} className="otc-cz-back">
+            <ArrowLeft className="w-4 h-4" /> Back to Settings
+          </Link>
+        </header>
+
+        <div className="otc-cz-grid">
+          <aside className="otc-cz-tabs">
+            {studioTabs.map(({ id, label, hint, icon: Icon }) => (
               <button
-                key={page.id}
+                key={id}
                 type="button"
-                onClick={() => setSelectedPage(page.id)}
-                className={`w-full text-left rounded-2xl border px-3 py-3 transition ${
-                  selectedPage === page.id
-                    ? "bg-primary/12 border-primary/40 shadow-soft"
-                    : "bg-background/50 border-border/50 hover:bg-background/70"
-                }`}
-                style={
-                  selectedPage === page.id
-                    ? {
-                        background: hexToRgba(chromeNavbarColor, 0.2),
-                        borderColor: `${chromeNavbarColor}88`,
-                      }
-                    : {
-                        background: uiCardTint,
-                        borderColor: `${chromeNavbarColor}55`,
-                      }
-                }
+                className={tab === id ? "is-active" : undefined}
+                onClick={() => setTab(id)}
               >
-                <p className="font-semibold" style={{ color: uiTextPrimary }}>{page.label}</p>
-                <p className="text-xs mt-1" style={{ color: uiTextMuted }}>{page.hint}</p>
+                <Icon className="otc-cz-tab-icon" strokeWidth={1.5} />
+                <span>
+                  <b>{label}</b>
+                  <em>{hint}</em>
+                </span>
               </button>
             ))}
           </aside>
 
-          <main
-            className="glass-card-strong rounded-3xl p-4"
-            style={{
-              background: uiPanelTint,
-              borderColor: `${chromeNavbarColor}66`,
-              color: uiTextPrimary,
-            }}
-          >
-            <div className="rounded-2xl overflow-hidden border border-border/55">
-              <div
-                className="h-12 px-4 flex items-center justify-between"
-                style={{ background: chromeNavbarColor, color: chromeNavbarTextColor }}
-              >
-                <div className="font-display text-lg">Our Time Capsule</div>
-                <div className="text-xs uppercase tracking-[0.18em] opacity-90">{selectedPage} live preview</div>
-              </div>
-
+          <main className="otc-cz-preview">
+            <div className="otc-cz-preview-head">
+              <span>
+                <Sparkles className="w-4 h-4" /> Our Time Capsule
+              </span>
+              <em>{selectedPage === "home" ? "A heartfelt journey..." : `${pageOptions.find((p) => p.id === selectedPage)?.label} preview`}</em>
+            </div>
+            <div className="otc-cz-stage" style={{ background: chromeNavbarColor }}>
               {selectedPage === "home" ? (
-                <div className="relative h-[460px] overflow-hidden">
+                <div className="otc-cz-stage-fill">
                   <img
                     src={pageImageUrls.home || activeCapsule.hero_image_url || defaultHeroImage}
                     alt="Home hero preview"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="otc-cz-stage-img"
                     style={{ filter: `brightness(${heroBrightness})` }}
                   />
-                  <div className="absolute inset-0" style={{ background: heroOverlay }} />
+                  <div className="otc-cz-stage-layer" style={{ background: heroOverlay }} />
                   <div
-                    className="absolute inset-0"
+                    className="otc-cz-stage-layer"
                     style={{
-                      background:
-                        "radial-gradient(ellipse at center, transparent 42%, rgba(10, 10, 18, 0.7) 100%)",
+                      background: "radial-gradient(ellipse at center, transparent 42%, rgba(10, 10, 18, 0.7) 100%)",
                       opacity: heroMistOpacity,
                     }}
                   />
-                  <div className="relative z-10 h-full px-6 py-8 flex flex-col justify-center text-center">
-                    <h2 className="font-display text-6xl font-bold" style={{ color: heroTitleColor }}>
-                      Our Time Capsule
-                    </h2>
-                    <p className="mt-3 text-xl font-script" style={{ color: pageTextColors.home }}>
-                      Every love story is beautiful, but ours is my favorite.
-                    </p>
-                    <p className="mt-2 text-sm font-semibold" style={{ color: pageTextColors.home }}>
-                      Text color preview for home page typography.
-                    </p>
-                    <div className="mt-6">
-                      <Button
-                        className="rounded-full text-white"
-                        style={{ backgroundColor: highlightColor }}
-                      >
-                        Enter Our Memories
-                      </Button>
-                    </div>
+                  <div className="otc-cz-stage-text">
+                    <h2 style={{ color: heroTitleColor }}>Our Time Capsule</h2>
+                    <p style={{ color: pageTextColors.home }}>Capture a moment, keep it forever.</p>
+                    <span className="otc-cz-stage-btn" style={{ backgroundColor: highlightColor }}>
+                      View Your Memories <ArrowRight className="w-4 h-4" />
+                    </span>
                   </div>
                 </div>
               ) : (
                 <div
-                  className="h-[460px] p-6"
+                  className="otc-cz-stage-page"
                   style={{
                     color: pageTextColors[selectedPage],
                     backgroundImage: pageImageUrls[selectedPage]
                       ? `linear-gradient(${pageTint}, ${pageTint}), url("${pageImageUrls[selectedPage]}")`
                       : undefined,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
                     backgroundColor: pageBackgrounds[selectedPage],
                   }}
                 >
                   <div
-                      className="rounded-2xl border p-5"
-                      style={{
-                        borderColor: `${pageNavbarColors[selectedPage]}88`,
-                        background: previewPanelTint,
-                        backdropFilter: "blur(10px)",
-                      }}
-                    >
-                    <p className="font-display text-4xl capitalize">{selectedPage}</p>
-                    <p className="text-base mt-2">Focused preview for this page only.</p>
+                    className="otc-cz-surface"
+                    style={{ borderColor: `${pageNavbarColors[selectedPage]}88`, background: previewPanelTint }}
+                  >
+                    <p className="otc-cz-surface-title">{pageOptions.find((p) => p.id === selectedPage)?.label}</p>
+                    <p>Focused preview for this page only.</p>
                   </div>
-                  <div className="mt-4 grid sm:grid-cols-2 gap-3">
-                    <div
-                      className="rounded-xl border p-4"
-                      style={{
-                        borderColor: `${pageNavbarColors[selectedPage]}66`,
-                        background: previewPanelTint,
-                        backdropFilter: "blur(8px)",
-                      }}
-                    >
+                  <div className="otc-cz-surface-row">
+                    <div className="otc-cz-surface" style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: previewPanelTint }}>
                       <Sparkles className="w-4 h-4 mb-2" />
                       Primary surface
                     </div>
-                    <div
-                      className="rounded-xl border p-4"
-                      style={{
-                        borderColor: `${pageNavbarColors[selectedPage]}66`,
-                        background: previewPanelTint,
-                        backdropFilter: "blur(8px)",
-                      }}
-                    >
+                    <div className="otc-cz-surface" style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: previewPanelTint }}>
                       <Palette className="w-4 h-4 mb-2" />
                       Secondary surface
                     </div>
@@ -828,326 +814,162 @@ export default function CustomizePage() {
             </div>
           </main>
 
-          <section
-            className="glass-card-strong rounded-3xl p-5 max-h-[calc(100vh-10rem)] flex flex-col"
-              style={{
-              background: uiPanelTint,
-              borderColor: `${chromeNavbarColor}66`,
-              color: uiTextPrimary,
-            }}
-          >
-            <div className="space-y-5 overflow-y-auto pr-1">
-            <div
-              className="space-y-3 rounded-2xl border p-4"
-              style={{ borderColor: `${chromeNavbarColor}66`, background: uiCardTint }}
-            >
-              <Label>Saved Custom Theme Sets</Label>
-              <Select value={selectedThemeName} onValueChange={(value) => applyThemeSet(value)}>
-                <SelectTrigger
-                  className="rounded-xl"
-                  style={{
-                    backgroundColor: uiControlBg,
-                    borderColor: uiControlBorder,
-                    color: uiControlText,
-                  }}
-                >
-                  <SelectValue placeholder="Pick a saved set" />
-                </SelectTrigger>
-                <SelectContent
-                  style={{
-                    backgroundColor: uiControlBg,
-                    borderColor: uiControlBorder,
-                    color: uiControlText,
-                  }}
-                >
-                  <SelectItem value="__none__" style={{ color: uiControlText }}>None</SelectItem>
-                  {savedThemes.map((theme) => (
-                    <SelectItem key={theme.name} value={theme.name} style={{ color: uiControlText }}>
-                      {theme.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <div className="flex gap-2">
-                <Input
-                  value={themeName}
-                  onChange={(event) => setThemeName(event.target.value)}
-                  placeholder="Name this customization set"
-                  className="rounded-full"
-                  style={{
-                    color: uiControlText,
-                    backgroundColor: uiControlBg,
-                    borderColor: uiControlBorder,
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-full"
-                  onClick={saveThemeSet}
-                  style={{
-                    color: uiControlText,
-                    backgroundColor: uiControlBg,
-                    borderColor: uiControlBorder,
-                  }}
-                >
-                  <Save className="w-4 h-4" />
-                  Save
-                </Button>
-              </div>
-            </div>
+          <section className="otc-cz-props">
+            <p className="otc-cz-props-title">
+              <Sparkles className="w-4 h-4" /> Customization Properties
+            </p>
+            <div className="otc-cz-props-body">
+              {tab !== "advanced" && !(tab === "theme") && pagePills}
 
-            <div
-              className="space-y-4 rounded-2xl border p-4"
-              style={{ borderColor: `${chromeNavbarColor}66`, background: uiCardTint }}
-            >
-              <p className="text-[10px] uppercase tracking-[0.2em]" style={{ color: uiTextMuted }}>
-                Theme Core
-              </p>
-              <div className="space-y-2">
-                <Label>Highlight Color</Label>
-                <Input
-                  type="color"
-                  value={highlightColor}
-                  onChange={(e) => setHighlightColor(e.target.value)}
-                  className="h-12 p-2 rounded-xl"
-                />
-              </div>
-              <div className="h-px bg-border/60" />
-
-              <p className="text-sm font-semibold inline-flex items-center gap-2">
-                <Eye className="w-4 h-4 text-primary" />
-                {pageOptions.find((page) => page.id === selectedPage)?.label} Controls
-              </p>
-
-              <div className="space-y-2">
-                <Label>Page Navbar Color</Label>
-                <Input
-                  type="color"
-                  value={pageNavbarColors[selectedPage]}
-                  onChange={(e) =>
-                    setPageNavbarColors((prev) => ({ ...prev, [selectedPage]: e.target.value }))
-                  }
-                  className="h-12 p-2 rounded-xl"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Page Navbar Text Color</Label>
-                <Input
-                  type="color"
-                  value={pageNavbarTextColors[selectedPage]}
-                  onChange={(e) =>
-                    setPageNavbarTextColors((prev) => ({ ...prev, [selectedPage]: e.target.value }))
-                  }
-                  className="h-12 p-2 rounded-xl"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Page Background Color</Label>
-                <Input
-                  type="color"
-                  value={pageBackgrounds[selectedPage]}
-                  onChange={(e) =>
-                    setPageBackgrounds((prev) => ({ ...prev, [selectedPage]: e.target.value }))
-                  }
-                  className="h-12 p-2 rounded-xl"
-                />
-              </div>
-
-              <div className="space-y-3">
-                <Label>
-                  Page Background Opacity: {Math.round((pageBackgroundOpacities[selectedPage] ?? fallbackOpacity) * 100)}%
-                </Label>
-                <Slider
-                  min={0.15}
-                  max={1}
-                  step={0.01}
-                  value={[pageBackgroundOpacities[selectedPage] ?? fallbackOpacity]}
-                  onValueChange={(value) =>
-                    setPageBackgroundOpacities((prev) => ({
-                      ...prev,
-                      [selectedPage]: value[0] ?? fallbackOpacity,
-                    }))
-                  }
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Box Surface Color</Label>
-                <Input
-                  type="color"
-                  value={pageSurfaceColors[selectedPage]}
-                  onChange={(e) =>
-                    setPageSurfaceColors((prev) => ({ ...prev, [selectedPage]: e.target.value }))
-                  }
-                  className="h-12 p-2 rounded-xl"
-                />
-              </div>
-
-              <div className="space-y-3">
-                <Label>
-                  Box Surface Opacity: {Math.round((pageSurfaceOpacities[selectedPage] ?? 0.55) * 100)}%
-                </Label>
-                <Slider
-                  min={0.08}
-                  max={1}
-                  step={0.01}
-                  value={[pageSurfaceOpacities[selectedPage] ?? 0.55]}
-                  onValueChange={(value) =>
-                    setPageSurfaceOpacities((prev) => ({
-                      ...prev,
-                      [selectedPage]: value[0] ?? 0.55,
-                    }))
-                  }
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Page Text Color</Label>
-                <Input
-                  type="color"
-                  value={pageTextColors[selectedPage]}
-                  onChange={(e) =>
-                    setPageTextColors((prev) => ({ ...prev, [selectedPage]: e.target.value }))
-                  }
-                  className="h-12 p-2 rounded-xl"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Page Background Image</Label>
-                <input
-                  ref={pageFileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={onPickPageImage}
-                  className="hidden"
-                />
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="rounded-full flex-1"
-                    onClick={() => pageFileInputRef.current?.click()}
-                    disabled={!isCapsuleAdmin}
-                    style={{
-                      color: uiControlText,
-                      backgroundColor: uiControlBg,
-                      borderColor: uiControlBorder,
-                    }}
-                  >
-                    <ImagePlus className="w-4 h-4" />
-                    Set Page Image
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="rounded-full"
-                    onClick={clearSelectedPageImage}
-                    disabled={!isCapsuleAdmin}
-                    style={{
-                      color: uiControlText,
-                      backgroundColor: uiControlBg,
-                      borderColor: uiControlBorder,
-                    }}
-                  >
-                    Clear
-                  </Button>
-                </div>
-              </div>
-
-              {selectedPage === "home" && (
+              {tab === "page" && (
                 <>
-                  <div className="space-y-2">
-                    <Label>Hero Title Color</Label>
-                    <Input type="color" value={heroTitleColor} onChange={(e) => setHeroTitleColor(e.target.value)} className="h-12 p-2 rounded-xl" />
-                  </div>
-                  <div className="space-y-3">
-                    <Label>Hero Image Brightness: {heroBrightness.toFixed(2)}x</Label>
-                    <Slider
-                      min={0.4}
-                      max={1.8}
-                      step={0.01}
-                      value={[heroBrightness]}
-                      onValueChange={(value) => setHeroBrightness(value[0] ?? 1)}
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    <Label>Hero Overlay Opacity: {Math.round(heroImageOpacity * 100)}%</Label>
-                    <Slider
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={[heroImageOpacity]}
-                      onValueChange={(value) => setHeroImageOpacity(value[0] ?? 0.62)}
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    <Label>Hero Mist Strength: {Math.round(heroMistOpacity * 100)}%</Label>
-                    <Slider
-                      min={0}
-                      max={0.9}
-                      step={0.01}
-                      value={[heroMistOpacity]}
-                      onValueChange={(value) => setHeroMistOpacity(value[0] ?? themeDefaults.heroMist)}
-                    />
+                  {colorField("Background Color", pageBackgrounds[selectedPage], (value) =>
+                    setPageBackgrounds((prev) => ({ ...prev, [selectedPage]: value }))
+                  )}
+                  {sliderField(
+                    "Background Opacity",
+                    `${Math.round((pageBackgroundOpacities[selectedPage] ?? fallbackOpacity) * 100)}%`,
+                    {
+                      min: 0.15,
+                      max: 1,
+                      step: 0.01,
+                      value: pageBackgroundOpacities[selectedPage] ?? fallbackOpacity,
+                      onChange: (value) => setPageBackgroundOpacities((prev) => ({ ...prev, [selectedPage]: value })),
+                    }
+                  )}
+                  {colorField("Box Surface Color", pageSurfaceColors[selectedPage], (value) =>
+                    setPageSurfaceColors((prev) => ({ ...prev, [selectedPage]: value }))
+                  )}
+                  {sliderField(
+                    "Box Surface Opacity",
+                    `${Math.round((pageSurfaceOpacities[selectedPage] ?? 0.55) * 100)}%`,
+                    {
+                      min: 0.08,
+                      max: 1,
+                      step: 0.01,
+                      value: pageSurfaceOpacities[selectedPage] ?? 0.55,
+                      onChange: (value) => setPageSurfaceOpacities((prev) => ({ ...prev, [selectedPage]: value })),
+                    }
+                  )}
+                  <div className="otc-cz-field">
+                    <span className="otc-cz-label">Background Image</span>
+                    <input ref={pageFileInputRef} type="file" accept="image/*" onChange={onPickPageImage} className="hidden" />
+                    <div className="otc-cz-row">
+                      <button type="button" className="otc-cz-ghost" onClick={() => pageFileInputRef.current?.click()} disabled={!isCapsuleAdmin}>
+                        <ImagePlus className="w-4 h-4" /> Set Page Image
+                      </button>
+                      <button type="button" className="otc-cz-ghost" onClick={clearSelectedPageImage} disabled={!isCapsuleAdmin}>
+                        Clear
+                      </button>
+                    </div>
                   </div>
                 </>
               )}
-            </div>
-            </div>
 
-            <div
-              className="mt-4 pt-4 border-t sticky bottom-0"
-              style={{ borderColor: `${chromeNavbarColor}66`, background: uiPanelTint }}
-            >
-              <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full"
-                onClick={resetDefaults}
-                style={{
-                  color: uiControlText,
-                  backgroundColor: uiControlBg,
-                  borderColor: uiControlBorder,
-                }}
-              >
-                <RefreshCcw className="w-4 h-4" />
-                Reset Preview Defaults
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full border-destructive/50 text-destructive hover:text-destructive"
-                onClick={() => void resetAndApplyDefaults()}
-                disabled={!isCapsuleAdmin || isSaving}
-              >
-                <RefreshCcw className="w-4 h-4" />
-                Reset Everything (Apply)
-              </Button>
-              <Button
-                type="button"
-                className="rounded-full text-white"
-                style={{ backgroundColor: highlightColor }}
-                onClick={() => void saveCustomization()}
-                disabled={!isCapsuleAdmin || isSaving}
-              >
-                <Save className="w-4 h-4" />
-                {isSaving ? "Saving..." : "Apply Changes"}
-              </Button>
-              </div>
-            </div>
+              {tab === "theme" && (
+                <>
+                  <div className="otc-cz-field">
+                    <span className="otc-cz-label">Saved Theme Sets</span>
+                    <select
+                      className="otc-cz-select"
+                      value={selectedThemeName}
+                      onChange={(e) => applyThemeSet(e.target.value)}
+                    >
+                      <option value="__none__">None</option>
+                      {savedThemes.map((theme) => (
+                        <option key={theme.name} value={theme.name}>
+                          {theme.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="otc-cz-row">
+                      <input
+                        className="otc-cz-text"
+                        value={themeName}
+                        onChange={(event) => setThemeName(event.target.value)}
+                        placeholder="Name this set"
+                      />
+                      <button type="button" className="otc-cz-ghost" onClick={saveThemeSet}>
+                        <Save className="w-4 h-4" /> Save
+                      </button>
+                    </div>
+                  </div>
+                  {colorField("Highlight / Button Color", highlightColor, setHighlightColor)}
+                  {pagePills}
+                  {colorField("Navbar Color", pageNavbarColors[selectedPage], (value) =>
+                    setPageNavbarColors((prev) => ({ ...prev, [selectedPage]: value }))
+                  )}
+                  {colorField("Navbar Text Color", pageNavbarTextColors[selectedPage], (value) =>
+                    setPageNavbarTextColors((prev) => ({ ...prev, [selectedPage]: value }))
+                  )}
+                </>
+              )}
 
-            {!isCapsuleAdmin && (
-              <p className="text-sm text-muted-foreground">
-                Only the capsule owner or an admin can save customization changes.
-              </p>
-            )}
+              {tab === "typography" && (
+                <>
+                  {colorField("Page Text Color", pageTextColors[selectedPage], (value) =>
+                    setPageTextColors((prev) => ({ ...prev, [selectedPage]: value }))
+                  )}
+                  {selectedPage === "home" && colorField("Title Color", heroTitleColor, setHeroTitleColor)}
+                </>
+              )}
+
+              {tab === "advanced" && (
+                <>
+                  {sliderField("Hero Image Brightness", `${heroBrightness.toFixed(2)}x`, {
+                    min: 0.4,
+                    max: 1.8,
+                    step: 0.01,
+                    value: heroBrightness,
+                    onChange: setHeroBrightness,
+                  })}
+                  {sliderField("Hero Overlay Opacity", `${Math.round(heroImageOpacity * 100)}%`, {
+                    min: 0,
+                    max: 1,
+                    step: 0.01,
+                    value: heroImageOpacity,
+                    onChange: setHeroImageOpacity,
+                  })}
+                  {sliderField("Hero Mist Strength", `${Math.round(heroMistOpacity * 100)}%`, {
+                    min: 0,
+                    max: 0.9,
+                    step: 0.01,
+                    value: heroMistOpacity,
+                    onChange: setHeroMistOpacity,
+                  })}
+                  <div className="otc-cz-row otc-cz-resets">
+                    <button type="button" className="otc-cz-ghost" onClick={resetDefaults}>
+                      <RefreshCcw className="w-4 h-4" /> Reset Preview
+                    </button>
+                    <button
+                      type="button"
+                      className="otc-cz-ghost otc-cz-danger"
+                      onClick={() => void resetAndApplyDefaults()}
+                      disabled={!isCapsuleAdmin || isSaving}
+                    >
+                      <RefreshCcw className="w-4 h-4" /> Reset Everything
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {!isCapsuleAdmin && (
+                <p className="otc-cz-note">Only the capsule owner or an admin can save customization changes.</p>
+              )}
+            </div>
           </section>
         </div>
+
+        <button
+          type="button"
+          className="otc-cz-save"
+          onClick={() => void saveCustomization()}
+          disabled={!isCapsuleAdmin || isSaving}
+        >
+          <Sparkles className="w-4 h-4" />
+          {isSaving ? "Saving..." : "Save Customization"}
+          <ArrowRight className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );
