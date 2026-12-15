@@ -1,15 +1,21 @@
 @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
 
-/* Capsule home hero: sunset background, hourglass, big title with a script last word, quote and a gold button. */
+/*
+  Capsule home hero: sunset background, hourglass, big title with a script last word, quote and a gold button.
+  Everything is sized from the hero's own height (cqh/cqw) so it always fits the screen without scrolling.
+*/
 .otc-hero {
+  /* The sticky header is about 4.8em tall, where its em follows the same formula as .lp-scale */
+  --otc-nav-h: calc(clamp(11px, min(0.5vw + 8px, 2.05vh + 1px), 17px) * 4.8);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(100vh - 4.2rem);
-  height: calc(100svh - 4.2rem);
-  min-height: 26rem;
+  height: calc(100vh - var(--otc-nav-h));
+  height: calc(100svh - var(--otc-nav-h));
+  min-height: 24rem;
   overflow: hidden;
+  container-type: size;
   background: #140b24;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 }
@@ -30,7 +36,7 @@
   flex-direction: column;
   align-items: center;
   max-width: 64rem;
-  padding: 0.75rem 1.25rem 4.2rem;
+  padding: 0.5rem 1.25rem 3.9rem;
   text-align: center;
 }
 
@@ -40,7 +46,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1.9rem, 6vh, 3.3rem);
+  font-size: clamp(1.6rem, 6.2cqh, 3rem);
   color: #f6d08f;
   filter: drop-shadow(0 0 14px rgba(255, 190, 110, 0.6));
 }
@@ -68,63 +74,72 @@
   fill: #ffe4b0;
 }
 
-/* Title */
-.otc-hero-title {
+/*
+  Title. index.css still has an old .otc-hero-title rule (script font, huge size, text shadow, max-width),
+  so this selector is one class more specific and resets everything that rule sets.
+*/
+.otc-hero .otc-hero-title {
   display: flex;
   flex-direction: column;
   align-items: center;
+  max-width: none;
   margin: 0.2rem 0 0;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 0.95;
+  letter-spacing: 0;
+  color: inherit;
+  text-shadow: none;
 }
 
 .otc-hero-top {
   display: block;
   padding: 0 0.1em;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  font-size: clamp(1.9rem, min(5.6vw, 8.8vh), 4.4rem);
+  font-size: clamp(1.7rem, min(5cqw, 8.4cqh), 3.9rem);
   font-weight: 500;
   letter-spacing: -0.01em;
-  background: linear-gradient(180deg, #ffffff 0%, #f3dcc4 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f6e2cc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 4px 22px rgba(20, 6, 30, 0.45));
+  filter: drop-shadow(0 3px 18px rgba(20, 6, 30, 0.5));
 }
 
 .otc-hero-script-wrap {
   position: relative;
   display: inline-block;
-  margin-top: -0.08em;
+  margin-top: -0.06em;
 }
 
+/*
+  The gradient is painted only inside the element's box, so the big swashes of the C and the p need a lot of
+  room around the letters. The padding gives that room and the negative margin cancels it for the layout.
+*/
 .otc-hero-script {
   display: block;
-  /* Roomy, even padding: the clipped gradient text would otherwise cut off the big swashes of C and p */
-  padding: 0.1em 0.32em 0.24em;
+  padding: 0.3em 0.8em 0.45em;
+  margin: -0.3em -0.8em -0.45em;
   font-family: "Great Vibes", "Cormorant Garamond", cursive;
-  font-size: clamp(3rem, min(10vw, 15vh), 7.2rem);
+  font-size: clamp(2.7rem, min(9cqw, 14.6cqh), 6.4rem);
   font-weight: 400;
   line-height: 1.05;
+  letter-spacing: 0;
   background: linear-gradient(180deg, #fff3d3 0%, #f9d18a 48%, #e69a45 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 0 22px rgba(255, 170, 70, 0.4));
-}
-
-/* A single-word name has no serif line, so the script word stands alone */
-.otc-hero-top + .otc-hero-script-wrap {
-  margin-top: -0.08em;
+  filter: drop-shadow(0 0 20px rgba(255, 170, 70, 0.4));
 }
 
 .otc-hero-swash {
   position: absolute;
-  left: -9%;
-  bottom: -9%;
-  width: 118%;
+  left: -14%;
+  bottom: -12%;
+  width: 128%;
   height: auto;
   overflow: visible;
   pointer-events: none;
@@ -148,11 +163,11 @@
 .otc-hero-quote {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1rem;
   max-width: 100%;
-  margin: clamp(0.5rem, 1.8vh, 1.1rem) 0 0;
+  margin: clamp(0.45rem, 1.6cqh, 1rem) 0 0;
   color: #fff1e0;
-  font-size: clamp(0.95rem, min(2.1vw, 2.9vh), 1.45rem);
+  font-size: clamp(0.9rem, min(2cqw, 3cqh), 1.3rem);
   font-style: italic;
   line-height: 1.35;
   text-shadow: 0 2px 16px rgba(30, 8, 40, 0.65);
@@ -162,7 +177,7 @@
 .otc-hero-quote::after {
   content: "";
   flex: none;
-  width: clamp(1.2rem, 4vw, 3rem);
+  width: clamp(1.2rem, 4cqw, 2.8rem);
   height: 1px;
   background: rgba(255, 236, 214, 0.65);
 }
@@ -171,9 +186,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin: clamp(0.35rem, 1.2vh, 0.7rem) 0 0;
+  margin: clamp(0.3rem, 1cqh, 0.6rem) 0 0;
   color: #ffe9cf;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-shadow: 0 2px 12px rgba(30, 8, 40, 0.7);
 }
@@ -182,21 +197,21 @@
 .otc-hero-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: clamp(0.7rem, 2.2vh, 1.3rem);
-  padding: 0.62em 1.9em;
+  gap: 0.55rem;
+  margin-top: clamp(0.6rem, 2cqh, 1.1rem);
+  padding: 0.6em 1.8em;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   color: #3a1d08;
   font-family: inherit;
-  font-size: clamp(0.95rem, min(1.7vw, 2.6vh), 1.2rem);
+  font-size: clamp(0.9rem, 2.7cqh, 1.12rem);
   font-weight: 700;
   background: linear-gradient(180deg, #ffeabd 0%, #f6bd62 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 238, 200, 0.8),
-    0 0 0 6px rgba(255, 200, 120, 0.14),
-    0 12px 42px rgba(255, 170, 70, 0.5);
+    0 0 0 5px rgba(255, 200, 120, 0.14),
+    0 10px 36px rgba(255, 170, 70, 0.5);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -204,8 +219,8 @@
   transform: translateY(-3px) scale(1.03);
   box-shadow:
     inset 0 0 0 1px rgba(255, 244, 216, 0.9),
-    0 0 0 9px rgba(255, 200, 120, 0.2),
-    0 16px 52px rgba(255, 170, 70, 0.7);
+    0 0 0 8px rgba(255, 200, 120, 0.2),
+    0 14px 46px rgba(255, 170, 70, 0.7);
 }
 
 .otc-hero-cta:focus-visible,
@@ -245,13 +260,13 @@
   .otc-hero-scroll {
     display: none;
   }
+
+  .otc-hero-content {
+    padding-bottom: 0.5rem;
+  }
 }
 
 @media (max-width: 560px) {
-  .otc-hero-content {
-    padding-bottom: 4.6rem;
-  }
-
   .otc-hero-img {
     object-position: 18% 70%;
   }
