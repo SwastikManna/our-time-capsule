@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Check,
+  ChevronDown,
   Clock,
   Copy,
   OctagonAlert,
+  Pencil,
   Save,
   Settings,
   Share2,
   Shield,
   Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -17,6 +21,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import "./SettingsPage.css";
 import "./SettingsMerged.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
@@ -41,6 +51,13 @@ type CapsuleMemberRow = {
 };
 
 type SettingsSectionId = "capsule" | "members" | "timezone" | "danger";
+
+type AssignableRole = "member" | "admin";
+
+const roleChoices: { role: AssignableRole; label: string; hint: string }[] = [
+  { role: "member", label: "Member", hint: "Can add and view memories" },
+  { role: "admin", label: "Admin", hint: "Can also rename the capsule and change how it looks" },
+];
 
 const sections: {
   id: SettingsSectionId;
@@ -79,6 +96,7 @@ export default function SettingsPage() {
   const {
     activeCapsule,
     isCapsuleOwner,
+    isCapsuleAdmin,
     refreshCapsules,
     user,
   } = useAuth();
@@ -87,6 +105,7 @@ export default function SettingsPage() {
   const requested = searchParams.get("section");
   const [timezone, setTimezone] = useState(readTimezone);
   const [capsuleName, setCapsuleName] = useState(activeCapsule?.name ?? "");
+  const [editingName, setEditingName] = useState(false);
   const [allowMemberInvites, setAllowMemberInvites] = useState(
     activeCapsule?.allow_member_invites ?? false
   );
@@ -157,13 +176,47 @@ export default function SettingsPage() {
     },
     onSuccess: async () => {
       toast.success("Capsule name updated");
+      setEditingName(false);
       await refreshCapsules();
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : "Could not update capsule name");
-      setCapsuleName(activeCapsule?.name ?? "");
     },
   });
+
+  const updateRoleMutation = useMutation({
+    mutationFn: async ({ memberId, role }: { memberId: string; role: AssignableRole }) => {
+      const { data, error } = await supabase
+        .from("capsule_members")
+        .update({ role })
+        .eq("id", memberId)
+        .select("id");
+
+      if (error) throw error;
+      // A blocked update returns no rows instead of an error.
+      if (!data || data.length === 0) {
+        throw new Error("The role was not changed. The latest database update may not be applied yet.");
+      }
+    },
+    onSuccess: async (_data, variables) => {
+      toast.success(variables.role === "admin" ? "Now an admin" : "Now a member");
+      await queryClient.invalidateQueries({ queryKey: ["capsule-settings-members"] });
+      await refreshCapsules();
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not change the role");
+    },
+  });
+
+  const startEditingName = () => {
+    setCapsuleName(activeCapsule?.name ?? "");
+    setEditingName(true);
+  };
+
+  const cancelEditingName = () => {
+    setCapsuleName(activeCapsule?.name ?? "");
+    setEditingName(false);
+  };
 
   const removeMemberMutation = useMutation({
     mutationFn: async (memberId: string) => {
@@ -272,55 +325,79 @@ export default function SettingsPage() {
     capsule: (
                 <div className="space-y-5">
                   <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                      <div>
-                        <p className="text-xs uppercase tracking-[0.22em] text-primary/80 mb-1">
-                          {activeCapsule.type === "couple" ? "Couple Capsule" : "Group Capsule"}
-                        </p>
-                        <h3 className="font-display text-3xl font-semibold">{activeCapsule.name}</h3>
-                        <p className="text-sm text-muted-foreground mt-2">
-                          {memberCountLabel}
-                        </p>
-                      </div>
-                      <span className="rounded-full bg-primary/12 px-3 py-1.5 text-xs font-semibold text-primary self-start">
-                        {isCapsuleOwner ? "Owner" : "Member"}
-                      </span>
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.22em] text-primary/80 mb-1">
+                        {activeCapsule.type === "couple" ? "Couple Capsule" : "Group Capsule"}
+                      </p>
+                      {editingName ? (
+                        <form
+                          className="flex items-center gap-2"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            updateCapsuleNameMutation.mutate();
+                          }}
+                        >
+                          <Input
+                            autoFocus
+                            value={capsuleName}
+                            onChange={(e) => setCapsuleName(e.target.value)}
+                            onKeyDown={(e) => e.key === "Escape" && cancelEditingName()}
+                            aria-label="Capsule name"
+                            className="rounded-full h-11 max-w-md font-display text-xl"
+                          />
+                          <Button
+                            type="submit"
+                            variant="romantic"
+                            size="icon"
+                            className="rounded-full h-10 w-10 flex-none"
+                            aria-label="Save capsule name"
+                            disabled={
+                              updateCapsuleNameMutation.isPending ||
+                              !capsuleName.trim() ||
+                              capsuleName.trim() === activeCapsule.name
+                            }
+                          >
+                            <Check className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="rounded-full h-10 w-10 flex-none"
+                            aria-label="Cancel renaming"
+                            onClick={cancelEditingName}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </form>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-display text-3xl font-semibold">{activeCapsule.name}</h3>
+                          {isCapsuleAdmin && (
+                            <button
+                              type="button"
+                              onClick={startEditingName}
+                              aria-label="Rename capsule"
+                              title="Rename capsule"
+                              className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-full text-primary/80 hover:bg-white/10 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      <p className="text-sm text-muted-foreground mt-2">
+                        {memberCountLabel}
+                      </p>
                     </div>
 
                     <p className="text-sm text-muted-foreground">
                       {isCapsuleOwner
                         ? "You control who can invite new people and who stays inside this capsule."
-                        : "The owner manages invites and member access for this capsule."}
+                        : isCapsuleAdmin
+                          ? "You are an admin: you can rename this capsule and change how it looks."
+                          : "The owner manages invites and member access for this capsule."}
                     </p>
-                  </div>
-
-                  <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="capsule-name">Capsule name</Label>
-                      <Input
-                        id="capsule-name"
-                        value={capsuleName}
-                        onChange={(e) => setCapsuleName(e.target.value)}
-                        disabled={!isCapsuleOwner}
-                        className="rounded-full h-12"
-                      />
-                    </div>
-
-                    {isCapsuleOwner ? (
-                      <Button
-                        type="button"
-                        variant="romantic"
-                        className="rounded-full"
-                        onClick={() => updateCapsuleNameMutation.mutate()}
-                        disabled={updateCapsuleNameMutation.isPending || capsuleName.trim() === activeCapsule.name}
-                      >
-                        {updateCapsuleNameMutation.isPending ? "Saving..." : "Save Capsule Name"}
-                      </Button>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Only the owner can rename this capsule.
-                      </p>
-                    )}
                   </div>
 
                   <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-3">
@@ -400,9 +477,49 @@ export default function SettingsPage() {
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-primary/12 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-primary">
-                            {member.role}
-                          </span>
+                          {isCapsuleOwner && member.role !== "owner" ? (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  disabled={updateRoleMutation.isPending}
+                                  aria-label={`Change role for ${displayNameValue}`}
+                                  className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-primary hover:bg-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                                >
+                                  {member.role}
+                                  <ChevronDown className="h-3 w-3" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-64 border-white/15 bg-[rgba(14,8,28,0.96)] text-[#fbeedd] backdrop-blur-md"
+                              >
+                                {roleChoices.map((choice) => (
+                                  <DropdownMenuItem
+                                    key={choice.role}
+                                    className="flex items-start gap-2 focus:bg-white/10 focus:text-[#fbeedd]"
+                                    onSelect={() => {
+                                      if (member.role !== choice.role) {
+                                        updateRoleMutation.mutate({ memberId: member.id, role: choice.role });
+                                      }
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn("mt-0.5 h-4 w-4 flex-none", member.role !== choice.role && "opacity-0")}
+                                    />
+                                    <span>
+                                      <span className="block text-sm font-semibold">{choice.label}</span>
+                                      <span className="block text-xs opacity-70">{choice.hint}</span>
+                                    </span>
+                                  </DropdownMenuItem>
+                                ))}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ) : (
+                            <span className="rounded-full bg-primary/12 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-primary">
+                              {member.role}
+                            </span>
+                          )}
                           {isCapsuleOwner && member.role !== "owner" && (
                             <Button
                               type="button"
