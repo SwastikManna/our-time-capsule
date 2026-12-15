@@ -21,7 +21,7 @@ import "./SettingsPage.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { removeAccountFiles, removeCapsuleFiles } from "@/lib/storageCleanup";
+import { removeCapsuleFiles } from "@/lib/storageCleanup";
 import { cn } from "@/lib/utils";
 import groupHeroBg from "@/assets/group-hero.jpg";
 
@@ -80,7 +80,6 @@ export default function SettingsPage() {
     activeCapsule,
     isCapsuleOwner,
     refreshCapsules,
-    signOut,
     user,
   } = useAuth();
   const queryClient = useQueryClient();
@@ -96,7 +95,6 @@ export default function SettingsPage() {
     activeCapsule?.allow_member_invites ?? false
   );
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
-  const [accountDeleteConfirmation, setAccountDeleteConfirmation] = useState("");
   const [selectedProfile, setSelectedProfile] = useState<{
     id: string;
     name: string | null;
@@ -202,22 +200,6 @@ export default function SettingsPage() {
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : "Could not delete capsule");
-    },
-  });
-
-  const deleteAccountMutation = useMutation({
-    mutationFn: async () => {
-      if (user) await removeAccountFiles(user.id);
-
-      const { error } = await supabase.rpc("delete_current_user_account");
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      toast.success("Account deleted");
-      await signOut();
-    },
-    onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not delete account");
     },
   });
 
@@ -628,52 +610,6 @@ export default function SettingsPage() {
                         Only the owner can delete this capsule.
                       </p>
                     )}
-                  </div>
-
-                  <div className="rounded-3xl border border-destructive/35 bg-destructive/8 p-5 space-y-4">
-                    <div className="flex items-start gap-3">
-                      <OctagonAlert className="w-5 h-5 text-destructive mt-0.5" />
-                      <div>
-                        <h3 className="font-display text-2xl font-semibold text-foreground">Delete My Account Forever</h3>
-                        <p className="text-sm text-muted-foreground mt-2">
-                          This removes your login, profile, capsule memberships, and personal access permanently.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-destructive/25 bg-background/45 p-4">
-                      <p className="text-sm font-semibold text-destructive">This data is non-retrievable.</p>
-                      <p className="text-sm text-muted-foreground mt-2">
-                        If you are the only person in a capsule, that capsule and its data will be deleted too. If other people remain, ownership will be passed forward automatically when possible.
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="account-delete-confirmation">
-                        Type <span className="font-mono">DELETE MY ACCOUNT</span> to confirm
-                      </Label>
-                      <Input
-                        id="account-delete-confirmation"
-                        value={accountDeleteConfirmation}
-                        onChange={(e) => setAccountDeleteConfirmation(e.target.value)}
-                        placeholder="DELETE MY ACCOUNT"
-                        className="rounded-full h-12"
-                      />
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      className="rounded-full"
-                      disabled={
-                        deleteAccountMutation.isPending ||
-                        accountDeleteConfirmation.trim() !== "DELETE MY ACCOUNT"
-                      }
-                      onClick={() => deleteAccountMutation.mutate()}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      {deleteAccountMutation.isPending ? "Deleting account..." : "Delete My Account Forever"}
-                    </Button>
                   </div>
                 </div>
               )}
