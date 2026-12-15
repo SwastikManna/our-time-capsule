@@ -195,7 +195,7 @@ function readThemeSets(value: unknown): SavedThemeSet[] {
 }
 
 export default function CustomizePage() {
-  const { activeCapsule, isCapsuleOwner, refreshCapsules } = useAuth();
+  const { activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
   const { mood, setMood } = useMood();
   const navigate = useNavigate();
 
@@ -535,7 +535,7 @@ export default function CustomizePage() {
   };
 
   const saveCustomization = async () => {
-    if (!isCapsuleOwner) return;
+    if (!isCapsuleAdmin) return;
     setIsSaving(true);
     try {
       const patch = {
@@ -622,7 +622,7 @@ export default function CustomizePage() {
   };
 
   const resetAndApplyDefaults = async () => {
-    if (!isCapsuleOwner) return;
+    if (!isCapsuleAdmin) return;
     setIsSaving(true);
     try {
       const { error } = await supabase
@@ -1031,7 +1031,7 @@ export default function CustomizePage() {
                     variant="outline"
                     className="rounded-full flex-1"
                     onClick={() => pageFileInputRef.current?.click()}
-                    disabled={!isCapsuleOwner}
+                    disabled={!isCapsuleAdmin}
                     style={{
                       color: uiControlText,
                       backgroundColor: uiControlBg,
@@ -1046,7 +1046,7 @@ export default function CustomizePage() {
                     variant="outline"
                     className="rounded-full"
                     onClick={clearSelectedPageImage}
-                    disabled={!isCapsuleOwner}
+                    disabled={!isCapsuleAdmin}
                     style={{
                       color: uiControlText,
                       backgroundColor: uiControlBg,
@@ -1123,7 +1123,7 @@ export default function CustomizePage() {
                 variant="outline"
                 className="rounded-full border-destructive/50 text-destructive hover:text-destructive"
                 onClick={() => void resetAndApplyDefaults()}
-                disabled={!isCapsuleOwner || isSaving}
+                disabled={!isCapsuleAdmin || isSaving}
               >
                 <RefreshCcw className="w-4 h-4" />
                 Reset Everything (Apply)
@@ -1133,7 +1133,7 @@ export default function CustomizePage() {
                 className="rounded-full text-white"
                 style={{ backgroundColor: highlightColor }}
                 onClick={() => void saveCustomization()}
-                disabled={!isCapsuleOwner || isSaving}
+                disabled={!isCapsuleAdmin || isSaving}
               >
                 <Save className="w-4 h-4" />
                 {isSaving ? "Saving..." : "Apply Changes"}
@@ -1141,9 +1141,9 @@ export default function CustomizePage() {
               </div>
             </div>
 
-            {!isCapsuleOwner && (
+            {!isCapsuleAdmin && (
               <p className="text-sm text-muted-foreground">
-                Only the capsule owner can save customization changes.
+                Only the capsule owner or an admin can save customization changes.
               </p>
             )}
           </section>
