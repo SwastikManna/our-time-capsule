@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import "./SettingsPage.css";
+import "./SettingsMerged.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,12 +84,8 @@ export default function SettingsPage() {
     user,
   } = useAuth();
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const requested = searchParams.get("section");
-  const selectedSection: SettingsSectionId = sections.some((item) => item.id === requested)
-    ? (requested as SettingsSectionId)
-    : "capsule";
-  const setSelectedSection = (id: SettingsSectionId) => setSearchParams({ section: id }, { replace: true });
   const [timezone, setTimezone] = useState(readTimezone);
   const [capsuleName, setCapsuleName] = useState(activeCapsule?.name ?? "");
   const [allowMemberInvites, setAllowMemberInvites] = useState(
@@ -260,71 +257,19 @@ export default function SettingsPage() {
     await copyCode();
   };
 
+  // The profile menu links to a section (?section=members). All sections are on this one page, so scroll to it.
+  useEffect(() => {
+    if (!activeCapsule?.id || !requested || !sections.some((item) => item.id === requested)) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`settings-${requested}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [requested, activeCapsule?.id]);
+
   if (!activeCapsule) return null;
 
-  const currentSection = sections.find((section) => section.id === selectedSection)!;
-
-  return (
-    <div className="otc-set">
-      <img src={activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg"} alt="" className="otc-set-bg" />
-      <div className="otc-set-shade" aria-hidden="true" />
-      <div className="otc-set-inner">
-        <header className="otc-set-head">
-          <Settings className="otc-set-gear" />
-          <h1>
-            <i aria-hidden="true" />
-            Settings
-            <i aria-hidden="true" />
-          </h1>
-          <p>Manage capsule access, members, and permissions from one control panel.</p>
-        </header>
-
-        <div className="otc-set-card">
-          <nav className="otc-set-tabs" aria-label="Settings sections">
-            {sections.map((section) => (
-              <button
-                key={section.id}
-                type="button"
-                className={cn(selectedSection === section.id && "is-active")}
-                onClick={() => setSelectedSection(section.id)}
-              >
-                {section.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="otc-set-grid">
-            <aside className="otc-set-side">
-              {sections.map((section) => {
-                const Icon = section.icon;
-                return (
-                  <button
-                    key={section.id}
-                    type="button"
-                    onClick={() => setSelectedSection(section.id)}
-                    className={cn("otc-set-item", selectedSection === section.id && "is-active")}
-                  >
-                    <Icon className="otc-set-item-icon" />
-                    <span>
-                      <b>{section.label}</b>
-                      <em>{section.description}</em>
-                    </span>
-                  </button>
-                );
-              })}
-            </aside>
-
-            <section className="otc-set-main">
-              <div className="otc-set-main-head">
-                <currentSection.icon className="otc-set-item-icon" />
-                <div>
-                  <h2>{currentSection.label}</h2>
-                  <p>{currentSection.description}</p>
-                </div>
-              </div>
-
-              <div className="otc-set-body">
-              {selectedSection === "capsule" && (
+  const contentById: Record<SettingsSectionId, React.ReactNode> = {
+    capsule: (
                 <div className="space-y-5">
                   <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -408,9 +353,8 @@ export default function SettingsPage() {
                     )}
                   </div>
                 </div>
-              )}
-
-              {selectedSection === "members" && (
+    ),
+    members: (
                 <div className="space-y-3">
                   {members?.map((member) => {
                     const isSelf = member.user_id === user?.id;
@@ -476,9 +420,8 @@ export default function SettingsPage() {
                     );
                   })}
                 </div>
-              )}
-
-              {selectedSection === "invites" && (
+    ),
+    invites: (
                 <div className="space-y-5">
                   {(isCapsuleOwner || activeCapsule.allow_member_invites) ? (
                     <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-4">
@@ -516,9 +459,8 @@ export default function SettingsPage() {
                     </div>
                   )}
                 </div>
-              )}
-
-              {selectedSection === "timezone" && (
+    ),
+    timezone: (
                 <div className="space-y-4 max-w-xl">
                   <div className="space-y-2">
                     <Label htmlFor="timezone">Preferred time zone</Label>
@@ -554,9 +496,8 @@ export default function SettingsPage() {
                     Save Time Zone
                   </button>
                 </div>
-              )}
-
-              {selectedSection === "danger" && (
+    ),
+    danger: (
                 <div className="space-y-5">
                   <div className="rounded-3xl border border-destructive/35 bg-destructive/8 p-5 space-y-3">
                     <div className="flex items-start gap-3">
@@ -612,9 +553,49 @@ export default function SettingsPage() {
                     )}
                   </div>
                 </div>
-              )}
-              </div>
-            </section>
+    ),
+  };
+
+  return (
+    <div className="otc-set">
+      <img src={activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg"} alt="" className="otc-set-bg" />
+      <div className="otc-set-shade" aria-hidden="true" />
+      <div className="otc-set-inner">
+        <header className="otc-set-head">
+          <Settings className="otc-set-gear" />
+          <h1>
+            <i aria-hidden="true" />
+            Capsule Settings
+            <i aria-hidden="true" />
+          </h1>
+          <p className="otc-set-for">
+            <span className="otc-set-capsule" title={activeCapsule.name}>
+              {activeCapsule.name}
+            </span>
+          </p>
+        </header>
+
+        <div className="otc-set-card">
+          <div className="otc-set-scroll">
+            {sections.map((section) => {
+              const Icon = section.icon;
+              return (
+                <section
+                  key={section.id}
+                  id={`settings-${section.id}`}
+                  className={cn("otc-set-block", section.id === "danger" && "is-danger")}
+                >
+                  <div className="otc-set-main-head">
+                    <Icon className="otc-set-item-icon" />
+                    <div>
+                      <h2>{section.label}</h2>
+                      <p>{section.description}</p>
+                    </div>
+                  </div>
+                  <div className="otc-set-body">{contentById[section.id]}</div>
+                </section>
+              );
+            })}
           </div>
         </div>
       </div>

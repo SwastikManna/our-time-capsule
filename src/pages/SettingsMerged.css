@@ -1,0 +1,70 @@
+/* Capsule settings: every section lives on one scrolling page instead of separate tabs. */
+.otc-set-for {
+  margin-top: 0.35rem;
+}
+
+.otc-set-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(32rem, 90vw);
+  padding: 0.2rem 1rem;
+  border: 1px solid rgba(255, 214, 160, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 214, 160, 0.1);
+  font-style: normal;
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otc-set-capsule::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #f0c58f;
+  box-shadow: 0 0 8px rgba(255, 190, 120, 0.8);
+}
+
+.otc-set-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.2rem 0.8rem 0.4rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 214, 160, 0.4) transparent;
+}
+
+.otc-set-block {
+  width: 100%;
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 1.5rem 0 1.7rem;
+  border-top: 1px solid rgba(255, 214, 160, 0.25);
+}
+
+.otc-set-block:first-child {
+  padding-top: 0.5rem;
+  border-top: 0;
+}
+
+.otc-set-block .otc-set-body {
+  flex: none;
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+.otc-set-block.is-danger .otc-set-item-icon {
+  color: #ff8f8f;
+}
+
+@media (max-width: 900px) {
+  .otc-set-scroll {
+    overflow: visible;
+    padding: 0.2rem 0.2rem 0.4rem;
+  }
+}
