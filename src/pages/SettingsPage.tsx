@@ -1,18 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight,
   Clock,
   Copy,
-  LogOut,
   OctagonAlert,
   Save,
   Settings,
   Share2,
   Shield,
   Trash2,
-  Sparkles,
-  UserRound,
   Users,
 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -21,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import AvatarCropUploadDialog from "@/components/profile/AvatarCropUploadDialog";
 import "./SettingsPage.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -44,7 +39,7 @@ type CapsuleMemberRow = {
   profile: CapsuleMemberProfile | null;
 };
 
-type SettingsSectionId = "account" | "capsule" | "members" | "invites" | "timezone" | "danger";
+type SettingsSectionId = "capsule" | "members" | "invites" | "timezone" | "danger";
 
 const sections: {
   id: SettingsSectionId;
@@ -52,7 +47,6 @@ const sections: {
   description: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "account", label: "Account", description: "Your profile details", icon: UserRound },
   { id: "capsule", label: "Capsule Access", description: "Manage who can join", icon: Shield },
   { id: "members", label: "Members", description: "People in your capsule", icon: Users },
   { id: "invites", label: "Invites", description: "Send and track invites", icon: Share2 },
@@ -85,7 +79,6 @@ export default function SettingsPage() {
   const {
     activeCapsule,
     isCapsuleOwner,
-    profile,
     refreshCapsules,
     signOut,
     user,
@@ -95,10 +88,8 @@ export default function SettingsPage() {
   const requested = searchParams.get("section");
   const selectedSection: SettingsSectionId = sections.some((item) => item.id === requested)
     ? (requested as SettingsSectionId)
-    : "account";
+    : "capsule";
   const setSelectedSection = (id: SettingsSectionId) => setSearchParams({ section: id }, { replace: true });
-  const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
-  const [username, setUsername] = useState((profile as { username?: string | null } | null)?.username ?? "");
   const [timezone, setTimezone] = useState(readTimezone);
   const [capsuleName, setCapsuleName] = useState(activeCapsule?.name ?? "");
   const [allowMemberInvites, setAllowMemberInvites] = useState(
@@ -111,14 +102,6 @@ export default function SettingsPage() {
     name: string | null;
     avatarUrl: string | null;
   } | null>(null);
-
-  useEffect(() => {
-    setDisplayName(profile?.display_name ?? "");
-  }, [profile?.display_name]);
-
-  useEffect(() => {
-    setUsername((profile as { username?: string | null } | null)?.username ?? "");
-  }, [profile]);
 
   useEffect(() => {
     setAllowMemberInvites(activeCapsule?.allow_member_invites ?? false);
@@ -140,42 +123,6 @@ export default function SettingsPage() {
 
       if (error) throw error;
       return (data ?? []) as CapsuleMemberRow[];
-    },
-  });
-
-  const updateProfileMutation = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("You must be signed in");
-
-      const { error } = await supabase
-        .from("profiles")
-        .update({ display_name: displayName.trim() || null, username: username.trim() || null })
-        .eq("id", user.id);
-
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      toast.success("Account details updated");
-      await refreshCapsules();
-      await queryClient.invalidateQueries({ queryKey: ["capsule-settings-members"] });
-    },
-    onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not update account details");
-    },
-  });
-
-  const avatarMutation = useMutation({
-    mutationFn: async (url: string) => {
-      if (!user) throw new Error("You must be signed in");
-      const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      toast.success("Profile photo updated");
-      await refreshCapsules();
-    },
-    onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not update profile photo");
     },
   });
 
@@ -347,7 +294,7 @@ export default function SettingsPage() {
             Settings
             <i aria-hidden="true" />
           </h1>
-          <p>Manage your account, capsule access, and member permissions from one control panel.</p>
+          <p>Manage capsule access, members, and permissions from one control panel.</p>
         </header>
 
         <div className="otc-set-card">
@@ -395,74 +342,6 @@ export default function SettingsPage() {
               </div>
 
               <div className="otc-set-body">
-              {selectedSection === "account" && (
-                <div className="otc-acct">
-                  <div className="otc-acct-photo">
-                    <Avatar className="otc-acct-avatar">
-                      <AvatarImage src={(profile as { avatar_url?: string | null } | null)?.avatar_url || ""} alt="Profile" />
-                      <AvatarFallback>
-                        {(displayName || user?.email || "?").slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    {user && (
-                      <AvatarCropUploadDialog
-                        userId={user.id}
-                        variant="badge"
-                        onUploaded={(url) => avatarMutation.mutate(url)}
-                        className="otc-acct-edit"
-                      />
-                    )}
-                  </div>
-
-                  <div className="otc-acct-fields">
-                    <div className="space-y-2">
-                      <Label htmlFor="username">Username</Label>
-                      <Input
-                        id="username"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="Pick a username"
-                        className="rounded-full h-11"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="display-name">Display name</Label>
-                      <Input
-                        id="display-name"
-                        value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder="How you want your name to appear"
-                        className="rounded-full h-11"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Email</Label>
-                      <Input value={profile?.email ?? user?.email ?? ""} disabled className="rounded-full h-11 opacity-80" />
-                    </div>
-                  </div>
-
-                  <div className="otc-acct-foot">
-                    <div className="otc-set-divider" aria-hidden="true"><Sparkles /></div>
-                    <div className="otc-acct-buttons">
-                      <button
-                        type="button"
-                        className="otc-set-gold"
-                        onClick={() => updateProfileMutation.mutate()}
-                        disabled={updateProfileMutation.isPending}
-                      >
-                        <Save className="w-4 h-4" />
-                        {updateProfileMutation.isPending ? "Saving..." : "Save Account Details"}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                      <button type="button" className="otc-set-outline" onClick={() => void signOut()}>
-                        <LogOut className="w-4 h-4" />
-                        Sign Out
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {selectedSection === "capsule" && (
                 <div className="space-y-5">
                   <div className="rounded-3xl border border-border/70 bg-background/55 p-5 space-y-4">
