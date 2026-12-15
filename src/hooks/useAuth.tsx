@@ -26,6 +26,8 @@ interface AuthContextValue {
   isLoading: boolean;
   hasCapsule: boolean;
   isCapsuleOwner: boolean;
+  /** Owner or admin: can rename the capsule and change how it looks. */
+  isCapsuleAdmin: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -191,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       hasCapsule: memberships.length > 0,
       isCapsuleOwner: activeMembership?.role === "owner",
+      isCapsuleAdmin: activeMembership?.role === "owner" || activeMembership?.role === "admin",
       signIn: async (email, password) => {
         const { error } = await supabase.auth.signInWithPassword({
           email,

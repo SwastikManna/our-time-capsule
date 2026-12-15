@@ -45,7 +45,7 @@ const moods = [
 ];
 
 export default function MoodSelector({ textColor }: { textColor?: string | null }) {
-  const { activeCapsule, isCapsuleOwner } = useAuth();
+  const { activeCapsule, isCapsuleAdmin } = useAuth();
   const { mood, setMood } = useMood();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -116,7 +116,7 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                 </button>
               );
             })}
-            {isCapsuleOwner && (
+            {isCapsuleAdmin && (
               <>
                 <div className="my-2 h-px bg-border/70" />
                 <button
