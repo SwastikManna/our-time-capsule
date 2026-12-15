@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { useThemeDraft } from "@/lib/themePreview";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type Profile = Tables<"profiles">;
@@ -177,8 +178,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const activeCapsule =
+  const savedCapsule =
     memberships.find((membership) => membership.capsule_id === activeCapsuleId)?.capsule ?? null;
+  // Inside the Customize page's live preview, unsaved choices sit on top of the saved capsule.
+  const themeDraft = useThemeDraft();
+  const activeCapsule = useMemo(
+    () => (savedCapsule && themeDraft ? ({ ...savedCapsule, ...themeDraft } as Capsule) : savedCapsule),
+    [savedCapsule, themeDraft],
+  );
   const activeMembership =
     memberships.find((membership) => membership.capsule_id === activeCapsuleId) ?? null;
 

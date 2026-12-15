@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { isPreviewFrame } from "@/lib/themePreview";
 
 export type MoodTheme =
   | "soft-love"
@@ -91,15 +92,22 @@ const getDefaultMoodForCapsuleType = (capsuleType: "couple" | "group" | undefine
 
 export function MoodProvider({ children }: { children: ReactNode }) {
   const { activeCapsule } = useAuth();
-  const [mood, setMood] = useState<MoodTheme>(() => {
+  const previewing = isPreviewFrame();
+  const [storedMood, setStoredMood] = useState<MoodTheme>(() => {
     const stored = localStorage.getItem("timecapsule-mood");
     return (stored as MoodTheme) || "soft-love";
   });
+  // The live preview always shows the custom theme and never touches the saved mood.
+  const mood: MoodTheme = previewing ? "custom" : storedMood;
+  const setMood = (next: MoodTheme) => {
+    if (!previewing) setStoredMood(next);
+  };
 
   useEffect(() => {
     const nextDefault = getDefaultMoodForCapsuleType(activeCapsule?.type);
 
-    setMood((currentMood) => {
+    if (previewing) return;
+    setStoredMood((currentMood) => {
       if (activeCapsule?.type === "group" && currentMood === "soft-love") {
         return "azure-skies";
       }
@@ -117,6 +125,7 @@ export function MoodProvider({ children }: { children: ReactNode }) {
   }, [activeCapsule?.type]);
 
   useEffect(() => {
+    if (previewing) return;
     localStorage.setItem("timecapsule-mood", mood);
     if (mood !== "custom") {
       localStorage.setItem("timecapsule-last-prebuilt-mood", mood);

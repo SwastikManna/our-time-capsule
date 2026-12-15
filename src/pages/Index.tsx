@@ -1,3 +1,4 @@
+import { isPreviewFrame } from "@/lib/themePreview";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -66,7 +67,9 @@ export default function Index() {
   const openKey = `otc-capsule-open:${capsuleId ?? ""}`;
   const [showSlideshow, setShowSlideshow] = useState(false);
   // Remember that this capsule is open, so a refresh or a trip to another page doesn't send you back to the cover.
+  const previewing = isPreviewFrame();
   const [entered, setEnteredState] = useState(() => {
+    if (previewing) return new URLSearchParams(window.location.search).get("otcView") === "memories";
     try {
       return sessionStorage.getItem(openKey) === "1";
     } catch {
@@ -75,6 +78,7 @@ export default function Index() {
   });
   const setEntered = (value: boolean) => {
     setEnteredState(value);
+    if (previewing) return;
     try {
       if (value) sessionStorage.setItem(openKey, "1");
       else sessionStorage.removeItem(openKey);

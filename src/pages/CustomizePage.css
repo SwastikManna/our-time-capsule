@@ -462,3 +462,39 @@
     flex-wrap: wrap;
   }
 }
+
+/* Live preview of the real page */
+.otc-live {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  border: 1px solid var(--cz-edge);
+  background: #140b24;
+}
+.otc-live iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  pointer-events: none;
+}
+.otc-cz-toggle {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+.otc-cz-toggle button {
+  padding: 0.15rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--cz-edge);
+  background: transparent;
+  color: var(--cz-cream);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.otc-cz-toggle button.is-active {
+  background: rgba(255, 214, 160, 0.2);
+  border-color: var(--cz-gold);
+}

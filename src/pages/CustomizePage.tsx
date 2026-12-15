@@ -21,6 +21,7 @@ import { type MoodTheme, useMood } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
+import LivePreview from "@/components/LivePreview";
 import "./CustomizePage.css";
 
 type EditablePage = "home" | "timeline" | "gallery" | "add" | "settings";
@@ -244,6 +245,7 @@ export default function CustomizePage() {
 
   const [selectedPage, setSelectedPage] = useState<EditablePage>("home");
   const [tab, setTab] = useState<StudioTab>("page");
+  const [homeView, setHomeView] = useState<"cover" | "memories">("cover");
   const [pageNavbarColors, setPageNavbarColors] = useState<PageColorMap>(
     isEditingSavedCustom && isPageColorMap(activeCapsule.custom_page_navbar_colors)
       ? activeCapsule.custom_page_navbar_colors
@@ -668,6 +670,47 @@ export default function CustomizePage() {
     }
   };
 
+  // Everything the editor shows, in the same shape the capsule stores it. The preview frame overlays this on the saved capsule.
+  const draft = useMemo(
+    () => ({
+      custom_navbar_color: pageNavbarColors.home,
+      custom_navbar_text_color: pageNavbarTextColors.home,
+      custom_background_color: pageBackgrounds.home,
+      custom_text_color: pageTextColors.home,
+      custom_background_opacity: Math.min(Math.max(pageBackgroundOpacities.home, 0), 1),
+      custom_hero_title_color: heroTitleColor,
+      custom_hero_brightness: Math.min(Math.max(heroBrightness, 0.4), 1.8),
+      custom_hero_overlay_opacity: Math.min(Math.max(heroImageOpacity, 0), 1),
+      custom_hero_mist_opacity: Math.min(Math.max(heroMistOpacity, 0), 1),
+      custom_highlight_color: highlightColor,
+      custom_page_navbar_colors: pageNavbarColors,
+      custom_page_navbar_text_colors: pageNavbarTextColors,
+      custom_page_backgrounds: pageBackgrounds,
+      custom_page_background_opacities: pageBackgroundOpacities,
+      custom_page_surface_colors: pageSurfaceColors,
+      custom_page_surface_opacities: pageSurfaceOpacities,
+      custom_page_text_colors: pageTextColors,
+      custom_page_background_images: pageImageUrls,
+    }),
+    [
+      heroBrightness,
+      heroImageOpacity,
+      heroMistOpacity,
+      heroTitleColor,
+      highlightColor,
+      pageBackgroundOpacities,
+      pageBackgrounds,
+      pageImageUrls,
+      pageNavbarColors,
+      pageNavbarTextColors,
+      pageSurfaceColors,
+      pageSurfaceOpacities,
+      pageTextColors,
+    ]
+  );
+  const previewBase = `/capsule/${activeCapsule.id}`;
+  const previewPath = `${previewBase}/${selectedPage === "add" ? "add" : selectedPage}`;
+
   const colorField = (label: string, value: string, onChange: (value: string) => void) => (
     <div className="otc-cz-field">
       <span className="otc-cz-label">{label}</span>
@@ -754,64 +797,24 @@ export default function CustomizePage() {
               <span>
                 <Sparkles className="w-4 h-4" /> Our Time Capsule
               </span>
-              <em>{selectedPage === "home" ? "A heartfelt journey..." : `${pageOptions.find((p) => p.id === selectedPage)?.label} preview`}</em>
-            </div>
-            <div className="otc-cz-stage" style={{ background: chromeNavbarColor }}>
               {selectedPage === "home" ? (
-                <div className="otc-cz-stage-fill">
-                  <img
-                    src={pageImageUrls.home || activeCapsule.hero_image_url || defaultHeroImage}
-                    alt="Home hero preview"
-                    className="otc-cz-stage-img"
-                    style={{ filter: `brightness(${heroBrightness})` }}
-                  />
-                  <div className="otc-cz-stage-layer" style={{ background: heroOverlay }} />
-                  <div
-                    className="otc-cz-stage-layer"
-                    style={{
-                      background: "radial-gradient(ellipse at center, transparent 42%, rgba(10, 10, 18, 0.7) 100%)",
-                      opacity: heroMistOpacity,
-                    }}
-                  />
-                  <div className="otc-cz-stage-text">
-                    <h2 style={{ color: heroTitleColor }}>Our Time Capsule</h2>
-                    <p style={{ color: pageTextColors.home }}>Capture a moment, keep it forever.</p>
-                    <span className="otc-cz-stage-btn" style={{ backgroundColor: highlightColor }}>
-                      View Your Memories <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </div>
+                <span className="otc-cz-toggle">
+                  <button type="button" className={homeView === "cover" ? "is-active" : undefined} onClick={() => setHomeView("cover")}>
+                    Cover
+                  </button>
+                  <button type="button" className={homeView === "memories" ? "is-active" : undefined} onClick={() => setHomeView("memories")}>
+                    Memories
+                  </button>
+                </span>
               ) : (
-                <div
-                  className="otc-cz-stage-page"
-                  style={{
-                    color: pageTextColors[selectedPage],
-                    backgroundImage: pageImageUrls[selectedPage]
-                      ? `linear-gradient(${pageTint}, ${pageTint}), url("${pageImageUrls[selectedPage]}")`
-                      : undefined,
-                    backgroundColor: pageBackgrounds[selectedPage],
-                  }}
-                >
-                  <div
-                    className="otc-cz-surface"
-                    style={{ borderColor: `${pageNavbarColors[selectedPage]}88`, background: previewPanelTint }}
-                  >
-                    <p className="otc-cz-surface-title">{pageOptions.find((p) => p.id === selectedPage)?.label}</p>
-                    <p>Focused preview for this page only.</p>
-                  </div>
-                  <div className="otc-cz-surface-row">
-                    <div className="otc-cz-surface" style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: previewPanelTint }}>
-                      <Sparkles className="w-4 h-4 mb-2" />
-                      Primary surface
-                    </div>
-                    <div className="otc-cz-surface" style={{ borderColor: `${pageNavbarColors[selectedPage]}66`, background: previewPanelTint }}>
-                      <Palette className="w-4 h-4 mb-2" />
-                      Secondary surface
-                    </div>
-                  </div>
-                </div>
+                <em>{pageOptions.find((p) => p.id === selectedPage)?.label} · live</em>
               )}
             </div>
+            <LivePreview
+              path={previewPath}
+              draft={draft}
+              query={selectedPage === "home" && homeView === "memories" ? "otcView=memories" : ""}
+            />
           </main>
 
           <section className="otc-cz-props">
