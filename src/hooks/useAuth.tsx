@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -109,6 +110,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return localStorage.getItem(ACTIVE_CAPSULE_KEY);
   });
   const [isLoading, setIsLoading] = useState(true);
+  // The person whose capsules are already loaded, so repeat sign-in events for them do not blank the page.
+  const loadedUserRef = useRef<string | null>(null);
 
   const loadCapsuleState = async (user: User) => {
     await ensureProfile(user);
@@ -142,10 +145,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const syncSession = async (nextSession: Session | null) => {
       if (!mounted) return;
 
+      // Token refreshes and sign-in events from another window (such as the Customize live preview)
+      // arrive for a person already loaded: keep the page up instead of flashing to a blank screen.
+      if (nextSession?.user && nextSession.user.id === loadedUserRef.current) {
+        setSession(nextSession);
+        return;
+      }
+
       setIsLoading(true);
       setSession(nextSession);
 
       if (!nextSession?.user) {
+        loadedUserRef.current = null;
         setProfile(null);
         setMemberships([]);
         setActiveCapsuleIdState(null);
@@ -155,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         await loadCapsuleState(nextSession.user);
+        loadedUserRef.current = nextSession.user.id;
       } catch (error) {
         console.error("Failed to load capsule state", error);
       } finally {
