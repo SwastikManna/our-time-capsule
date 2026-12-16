@@ -100,7 +100,7 @@ export default function Index() {
     ? Math.min(Math.max(activeCapsule?.custom_hero_brightness ?? 1, 0.4), 1.8)
     : 1;
   const heroOverlayOpacity = isCustomMood
-    ? Math.min(Math.max(activeCapsule?.custom_hero_overlay_opacity ?? 0.62, 0), 1)
+    ? Math.min(Math.max(activeCapsule?.custom_hero_overlay_opacity ?? (isGroupCapsule ? 0.62 : 0.3), 0), 1)
     : isGroupCapsule
       ? 0.62
       : 0.3;

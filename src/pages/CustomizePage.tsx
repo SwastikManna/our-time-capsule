@@ -302,8 +302,10 @@ export default function CustomizePage() {
   const [heroBrightness, setHeroBrightness] = useState(
     isEditingSavedCustom ? activeCapsule.custom_hero_brightness ?? 1 : 1
   );
+  // The cover's own darkness when no custom theme is on, so the editor starts looking like the live page.
+  const defaultHeroOverlay = activeCapsule.type === "group" ? 0.62 : 0.3;
   const [heroImageOpacity, setHeroImageOpacity] = useState(
-    isEditingSavedCustom ? activeCapsule.custom_hero_overlay_opacity ?? 0.62 : 0.62
+    isEditingSavedCustom ? activeCapsule.custom_hero_overlay_opacity ?? defaultHeroOverlay : defaultHeroOverlay
   );
   const [heroMistOpacity, setHeroMistOpacity] = useState(
     isEditingSavedCustom ? activeCapsule.custom_hero_mist_opacity ?? themeDefaults.heroMist : themeDefaults.heroMist
@@ -535,7 +537,7 @@ export default function CustomizePage() {
     setPageSurfaceOpacities(createUniformPageOpacityMap(0.55));
     setHeroTitleColor(themeDefaults.heroTitle);
     setHeroBrightness(1);
-    setHeroImageOpacity(0.62);
+    setHeroImageOpacity(defaultHeroOverlay);
     setHeroMistOpacity(themeDefaults.heroMist);
     setHighlightColor(themeDefaults.highlight);
     setSelectedThemeName("__none__");
