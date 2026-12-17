@@ -116,8 +116,8 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
             }}
           >
             <p
-              className="text-xs font-medium mb-2 px-1"
-              style={{ color: "color-mix(in srgb, hsl(var(--card-foreground)) 72%, transparent)" }}
+              className="text-xs font-semibold mb-2 px-1"
+              style={{ color: "color-mix(in srgb, hsl(var(--card-foreground)) 88%, hsl(var(--card)) 12%)" }}
             >
               Mood Theme
             </p>
@@ -164,13 +164,13 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                   <div>
                     <p className="font-medium">{m.label}</p>
                     <p
-                      className="text-[10px]"
+                      className="text-[11px] leading-snug"
                       style={{
                         color:
                           mood === m.id
                             ? "inherit"
-                            : "color-mix(in srgb, hsl(var(--card-foreground)) 72%, transparent)",
-                        opacity: mood === m.id ? 0.85 : undefined,
+                            : "color-mix(in srgb, hsl(var(--card-foreground)) 88%, hsl(var(--card)) 12%)",
+                        opacity: mood === m.id ? 0.92 : undefined,
                       }}
                     >
                       {m.desc}
@@ -220,13 +220,13 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                   <div>
                     <p className="font-medium">Your Own World</p>
                     <p
-                      className="text-[10px]"
+                      className="text-[11px] leading-snug"
                       style={{
                         color:
                           mood === "custom"
                             ? "inherit"
-                            : "color-mix(in srgb, hsl(var(--card-foreground)) 72%, transparent)",
-                        opacity: mood === "custom" ? 0.85 : undefined,
+                            : "color-mix(in srgb, hsl(var(--card-foreground)) 88%, hsl(var(--card)) 12%)",
+                        opacity: mood === "custom" ? 0.92 : undefined,
                       }}
                     >
                       Build your own theme
