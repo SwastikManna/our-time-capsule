@@ -1,5 +1,5 @@
 import { isPreviewFrame } from "@/lib/themePreview";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ArrowRight } from "lucide-react";
@@ -14,6 +14,10 @@ import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
+import {
+  PRESET_THEME_BACKGROUNDS,
+  PRESET_THEME_BACKGROUND_LIST,
+} from "@/lib/presetThemeBackgrounds";
 import "./CapsuleHero.css";
 import "@/components/MemoryTiles.css";
 
@@ -46,6 +50,67 @@ function getHomeTextColorFromCapsule(raw: unknown): string | null {
   if (!raw || typeof raw !== "object") return null;
   const map = raw as Record<string, unknown>;
   return typeof map.home === "string" && map.home.length > 0 ? map.home : null;
+}
+
+// Crossfades between hero artwork when the theme (and therefore the image) changes:
+// the old image stays underneath while the new one fades in over ~1s, so there is
+// never a flash of empty background. The fade only plays on an actual change, not on mount.
+function CrossfadeHeroImage({
+  src,
+  className,
+  style,
+  width,
+  height,
+  onError,
+}: {
+  src: string;
+  className?: string;
+  style?: CSSProperties;
+  width?: number;
+  height?: number;
+  onError?: () => void;
+}) {
+  const [previousSrc, setPreviousSrc] = useState<string | null>(null);
+  const [animate, setAnimate] = useState(false);
+  const lastSrcRef = useRef(src);
+
+  useEffect(() => {
+    if (lastSrcRef.current === src) return;
+    setPreviousSrc(lastSrcRef.current);
+    lastSrcRef.current = src;
+    setAnimate(true);
+    const timer = window.setTimeout(() => {
+      setPreviousSrc(null);
+      setAnimate(false);
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, [src]);
+
+  return (
+    <>
+      {previousSrc && previousSrc !== src && (
+        <img
+          src={previousSrc}
+          className={className}
+          style={style}
+          width={width}
+          height={height}
+          alt=""
+          aria-hidden="true"
+        />
+      )}
+      <img
+        key={src}
+        src={src}
+        className={animate ? `${className} otc-hero-img-enter` : className}
+        style={style}
+        width={width}
+        height={height}
+        alt=""
+        onError={onError}
+      />
+    </>
+  );
 }
 
 export default function Index() {
@@ -86,16 +151,31 @@ export default function Index() {
       /* storage can be unavailable; the capsule just won't be remembered as open */
     }
   };
-  const [heroFailed, setHeroFailed] = useState(false);
+  const [failedHeroSrc, setFailedHeroSrc] = useState<string | null>(null);
   const isGroupCapsule = activeCapsule?.type === "group";
   const defaultHeroImage = isGroupCapsule ? groupHeroBg : COUPLE_HERO_SRC;
   const homeCustomImage = getHomeBackgroundFromCapsule(activeCapsule?.custom_page_background_images);
   const homeCustomTextColor = getHomeTextColorFromCapsule(activeCapsule?.custom_page_text_colors);
   const isCustomMood = mood === "custom";
+  // Couple capsules show each preset mood's own artwork. Twilight Reverie has no
+  // preset entry, so it keeps the original hero; Custom keeps the couple's own image.
+  const presetThemeImage =
+    !isGroupCapsule && !isCustomMood ? PRESET_THEME_BACKGROUNDS[mood] : undefined;
   const heroImage = isCustomMood
     ? homeCustomImage || activeCapsule?.hero_image_url || defaultHeroImage
-    : defaultHeroImage;
-  const heroSrc = heroFailed ? (isGroupCapsule ? groupHeroBg : heroBg) : heroImage;
+    : presetThemeImage ?? defaultHeroImage;
+  const heroSrc =
+    failedHeroSrc === heroImage ? (isGroupCapsule ? groupHeroBg : heroBg) : heroImage;
+  const handleHeroError = () => setFailedHeroSrc(heroImage);
+
+  // Preload the preset artwork up front so switching themes never flickers.
+  useEffect(() => {
+    if (isGroupCapsule) return;
+    PRESET_THEME_BACKGROUND_LIST.forEach((presetSrc) => {
+      const img = new Image();
+      img.src = presetSrc;
+    });
+  }, [isGroupCapsule]);
   const heroBrightness = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_brightness ?? 1, 0.4), 1.8)
     : 1;
@@ -134,14 +214,13 @@ export default function Index() {
     return (
       <div className="otc-hero">
         {/* Background image */}
-        <img
+        <CrossfadeHeroImage
           src={heroSrc}
-          alt=""
           className="otc-hero-img"
           style={{ filter: `brightness(${heroBrightness})` }}
           width={1933}
           height={814}
-          onError={() => setHeroFailed(true)}
+          onError={handleHeroError}
         />
         <div
           className="absolute inset-0"
@@ -252,12 +331,11 @@ export default function Index() {
   // Inner home view: the same sunset as the cover, with the memories laid out as neat tiles.
   return (
     <div className="otc-home">
-      <img
+      <CrossfadeHeroImage
         src={heroSrc}
-        alt=""
         className="otc-home-bg"
         style={{ filter: `brightness(${heroBrightness})` }}
-        onError={() => setHeroFailed(true)}
+        onError={handleHeroError}
       />
       <div className="otc-home-shade" aria-hidden="true" />
 

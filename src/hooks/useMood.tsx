@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export type MoodTheme =
+  | "twilight-reverie"
   | "soft-love"
   | "azure-skies"
   | "golden-memories"
@@ -25,6 +26,7 @@ const MoodContext = createContext<MoodContextType>({
 export const useMood = () => useContext(MoodContext);
 
 const moodClasses: Record<MoodTheme, string> = {
+  "twilight-reverie": "theme-twilight",
   "soft-love": "",
   "azure-skies": "theme-azure",
   "golden-memories": "theme-golden",
@@ -90,9 +92,10 @@ function readNumberMap(value: unknown) {
 }
 
 const getDefaultMoodForCapsuleType = (capsuleType: "couple" | "group" | undefined): MoodTheme =>
-  capsuleType === "group" ? "azure-skies" : "soft-love";
+  capsuleType === "group" ? "azure-skies" : "twilight-reverie";
 
 const moodThemes: MoodTheme[] = [
+  "twilight-reverie",
   "soft-love",
   "azure-skies",
   "golden-memories",
@@ -145,12 +148,15 @@ export function MoodProvider({ children }: { children: ReactNode }) {
 
     if (previewing) return;
     setStoredMood((currentMood) => {
-      if (activeCapsule?.type === "group" && currentMood === "soft-love") {
+      if (
+        activeCapsule?.type === "group" &&
+        (currentMood === "soft-love" || currentMood === "twilight-reverie")
+      ) {
         return "azure-skies";
       }
 
       if (activeCapsule?.type === "couple" && currentMood === "azure-skies") {
-        return "soft-love";
+        return "twilight-reverie";
       }
 
       if (!localStorage.getItem("timecapsule-mood")) {
@@ -168,7 +174,7 @@ export function MoodProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("timecapsule-last-prebuilt-mood", mood);
     }
     const root = document.documentElement;
-    root.classList.remove("theme-azure", "theme-golden", "theme-night", "theme-crimson");
+    root.classList.remove("theme-twilight", "theme-azure", "theme-golden", "theme-night", "theme-crimson");
     const cls = moodClasses[mood];
     if (cls) root.classList.add(cls);
   }, [mood]);

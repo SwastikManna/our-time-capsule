@@ -51,7 +51,42 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
-  /* Golden Memories theme */
+  /* Twilight Reverie theme (original purple, orange & deep-blue sunset) */
+  .theme-twilight {
+    --background: 258 30% 12%;
+    --foreground: 262 40% 88%;
+    --card: 258 26% 16%;
+    --card-foreground: 262 35% 90%;
+    --popover: 258 26% 16%;
+    --popover-foreground: 262 35% 90%;
+    --primary: 262 72% 64%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 258 22% 22%;
+    --secondary-foreground: 262 35% 88%;
+    --muted: 258 18% 20%;
+    --muted-foreground: 262 22% 72%;
+    --accent: 32 72% 42%;
+    --accent-foreground: 35 80% 92%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 258 22% 28%;
+    --input: 258 22% 28%;
+    --ring: 262 72% 64%;
+    --rose: 320 60% 65%;
+    --cream: 258 22% 20%;
+    --lavender: 262 45% 58%;
+    --blush: 320 35% 30%;
+    --warm-gold: 38 85% 62%;
+    --peach: 28 75% 74%;
+    --soft-pink: 320 42% 72%;
+    --shadow-soft: 0 4px 20px -4px hsl(262 70% 60% / 0.3);
+    --shadow-card: 0 8px 30px -8px hsl(262 70% 60% / 0.25);
+    --shadow-elevated: 0 16px 40px -12px hsl(262 70% 60% / 0.35);
+    --shadow-glow: 0 0 20px hsl(262 72% 64% / 0.32);
+    --shadow-glow-lg: 0 0 40px hsl(262 72% 64% / 0.42);
+  }
+
+  /* Golden Hour theme */
   .theme-golden {
     --background: 38 50% 96%;
     --foreground: 30 35% 10%;
@@ -80,7 +115,7 @@
     --shadow-glow-lg: 0 0 40px hsl(38 75% 55% / 0.4);
   }
 
-  /* Night Nostalgia theme */
+  /* Midnight Whispers theme */
   .theme-night {
     --background: 260 20% 10%;
     --foreground: 220 30% 75%;

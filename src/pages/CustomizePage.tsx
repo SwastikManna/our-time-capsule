@@ -72,6 +72,10 @@ const pageOptions: Array<{ id: EditablePage; label: string; hint: string }> = [
 ];
 
 function getThemeDefaults(mood: MoodTheme, capsuleType: "couple" | "group") {
+  if (mood === "twilight-reverie") {
+    return { navbar: "#5b4a8a", navbarText: "#fff4e6", background: "#2e2450", text: "#f3e9ff", heroTitle: "#ffffff", heroMist: 0.18, highlight: "#f2a44e" };
+  }
+
   if (mood === "azure-skies") {
     return { navbar: "#63b6ff", navbarText: "#f7fcff", background: "#b8e1ff", text: "#13283f", heroTitle: "#ffffff", heroMist: 0.16, highlight: "#4da6ff" };
   }
@@ -214,12 +218,12 @@ export default function CustomizePage() {
     typeof window !== "undefined" ? localStorage.getItem("timecapsule-last-prebuilt-mood") : null;
   const lastPrebuiltMood =
     lastPrebuiltMoodRaw &&
-    ["soft-love", "azure-skies", "golden-memories", "night-nostalgia", "crimson-velvet"].includes(lastPrebuiltMoodRaw)
+    ["twilight-reverie", "soft-love", "azure-skies", "golden-memories", "night-nostalgia", "crimson-velvet"].includes(lastPrebuiltMoodRaw)
       ? (lastPrebuiltMoodRaw as MoodTheme)
       : null;
   const baselineMood =
     mood === "custom"
-      ? lastPrebuiltMood ?? (activeCapsule.type === "group" ? "azure-skies" : "soft-love")
+      ? lastPrebuiltMood ?? (activeCapsule.type === "group" ? "azure-skies" : "twilight-reverie")
       : mood;
   const themeDefaults = getThemeDefaults(baselineMood, activeCapsule.type);
   const defaultHeroImage = activeCapsule.type === "group" ? groupHeroBg : heroBg;
@@ -785,7 +789,7 @@ export default function CustomizePage() {
 
   const resetAndApplyDefaults = async () => {
     if (!isCapsuleAdmin) return;
-    const defaultMood: MoodTheme = activeCapsule.type === "group" ? "azure-skies" : "soft-love";
+    const defaultMood: MoodTheme = activeCapsule.type === "group" ? "azure-skies" : "twilight-reverie";
     setIsSaving(true);
     try {
       const { error } = await supabase

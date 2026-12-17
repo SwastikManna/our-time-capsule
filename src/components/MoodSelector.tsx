@@ -1,4 +1,4 @@
-import { CloudSun, Moon, Palette, Pencil, Sparkles, SunMedium } from "lucide-react";
+import { CloudSun, Moon, Palette, Pencil, Sparkles, SunMedium, Sunset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMood } from "@/hooks/useMood";
 import { useAuth } from "@/hooks/useAuth";
@@ -8,6 +8,13 @@ import { useNavigate } from "react-router-dom";
 
 const moods = [
   {
+    id: "twilight-reverie" as const,
+    label: "Twilight Reverie",
+    desc: "Purple, orange & deep-blue sunset",
+    icon: Sunset,
+    iconClass: "text-orange-300",
+  },
+  {
     id: "soft-love" as const,
     label: "Rose Glow",
     desc: "Warm pink bloom",
@@ -16,29 +23,29 @@ const moods = [
   },
   {
     id: "azure-skies" as const,
-    label: "Azure Skies",
-    desc: "Clear blue glow",
+    label: "Azure Dreams",
+    desc: "Bright blue & cyan sunset",
     icon: CloudSun,
     iconClass: "text-sky-400",
   },
   {
     id: "golden-memories" as const,
-    label: "Golden Memories",
-    desc: "Bright amber warmth",
+    label: "Golden Hour",
+    desc: "Golden-orange sunflowers & warmth",
     icon: SunMedium,
     iconClass: "text-amber-400",
   },
   {
     id: "night-nostalgia" as const,
-    label: "Night Nostalgia",
-    desc: "Dark romantic mood",
+    label: "Midnight Whispers",
+    desc: "Milky Way, crescent moon & shooting stars",
     icon: Moon,
     iconClass: "text-indigo-400",
   },
   {
     id: "crimson-velvet" as const,
-    label: "Crimson Velvet",
-    desc: "Deep red candlelight",
+    label: "Crimson Romance",
+    desc: "Deep crimson & burgundy night",
     icon: Sparkles,
     iconClass: "text-red-500",
   },
@@ -55,16 +62,18 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
       ? [...moods].sort((a, b) => {
           const rank = (id: string) => {
             if (id === "azure-skies") return 0;
-            if (id === "soft-love") return 1;
-            return 2;
+            if (id === "twilight-reverie") return 1;
+            if (id === "soft-love") return 2;
+            return 3;
           };
           return rank(a.id) - rank(b.id);
         })
       : [...moods].sort((a, b) => {
           const rank = (id: string) => {
-            if (id === "soft-love") return 0;
-            if (id === "azure-skies") return 1;
-            return 2;
+            if (id === "twilight-reverie") return 0;
+            if (id === "soft-love") return 1;
+            if (id === "azure-skies") return 2;
+            return 3;
           };
           return rank(a.id) - rank(b.id);
         });
@@ -134,7 +143,7 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                     <Pencil className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <p className="font-medium">Custom</p>
+                    <p className="font-medium">Your Own World</p>
                     <p className="text-[10px] text-muted-foreground">Build your own theme</p>
                   </div>
                 </button>

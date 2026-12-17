@@ -1,0 +1,21 @@
+import type { MoodTheme } from "@/hooks/useMood";
+import azureDreams from "@/assets/themes/azure-dreams.jpg";
+import roseGlow from "@/assets/themes/rose-glow.jpg";
+import goldenHour from "@/assets/themes/golden-hour.jpg";
+import midnightWhispers from "@/assets/themes/midnight-whispers.jpg";
+import crimsonRomance from "@/assets/themes/crimson-romance.jpg";
+
+/**
+ * Background artwork for each preset mood on couple capsules.
+ * Twilight Reverie deliberately has no entry here: it keeps the capsule's
+ * original hero artwork, and Custom keeps the couple's own uploaded image.
+ */
+export const PRESET_THEME_BACKGROUNDS: Partial<Record<MoodTheme, string>> = {
+  "soft-love": roseGlow,
+  "azure-skies": azureDreams,
+  "golden-memories": goldenHour,
+  "night-nostalgia": midnightWhispers,
+  "crimson-velvet": crimsonRomance,
+};
+
+export const PRESET_THEME_BACKGROUND_LIST: string[] = Object.values(PRESET_THEME_BACKGROUNDS);
