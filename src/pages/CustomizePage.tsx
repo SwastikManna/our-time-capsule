@@ -625,9 +625,51 @@ export default function CustomizePage() {
     }
   };
 
+  // Re-seed the editor from a preset mood's defaults. Used when the shared mood
+  // changes while this page is open, so the editor (and its preview) convert
+  // along with the rest of the capsule instead of staying on the old preset.
+  const applyPresetDefaultsToState = (presetMood: MoodTheme) => {
+    const defaults = getThemeDefaults(presetMood, activeCapsule.type);
+    const presetImage =
+      activeCapsule.type !== "group" ? PRESET_THEME_BACKGROUNDS[presetMood] ?? "" : "";
+    setPageNavbarColors(createUniformPageColorMap(defaults.navbar));
+    setPageNavbarTextColors(createUniformPageColorMap(defaults.navbarText));
+    setPageBackgrounds(createUniformPageColorMap(defaults.background));
+    setPageSurfaceColors(createUniformPageColorMap(defaults.background));
+    setPageTextColors(createUniformPageColorMap(defaults.text));
+    setPageImageUrls({
+      home: presetImage,
+      timeline: presetImage,
+      gallery: presetImage,
+      add: presetImage,
+      settings: presetImage,
+    });
+    setPageImagePaths(createEmptyPageImageMap());
+    setPageImageFiles({});
+    setPageBackgroundOpacities(createUniformPageOpacityMap(0.68));
+    setPageSurfaceOpacities(createUniformPageOpacityMap(0.55));
+    setHeroTitleColor(defaults.heroTitle);
+    setHeroBrightness(1);
+    setHeroImageOpacity(defaultHeroOverlay);
+    setHeroMistOpacity(defaults.heroMist);
+    setHighlightColor(defaults.highlight);
+    setSelectedThemeName("__none__");
+  };
+
+  useEffect(() => {
+    if (mood !== "custom") applyPresetDefaultsToState(mood);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mood]);
+
   // Discard unsaved editor changes and show the capsule's saved look again.
   // Nothing is written to the database; Reset Everything is the one that wipes saved styling.
   const resetPreviewToSaved = () => {
+    if (mood !== "custom") {
+      applyPresetDefaultsToState(mood);
+      setThemeName("");
+      toast.success("Preview reset to the active preset theme");
+      return;
+    }
     const saved = activeCapsule;
     const savedThemesFromDb = readThemeSets(saved.custom_themes);
     setSavedThemes(savedThemesFromDb);
