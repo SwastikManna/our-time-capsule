@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Edit2, Heart, Play, Trash2 } from "lucide-react";
 import { useEvents, useDeleteEvent } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
+import { useMood } from "@/hooks/useMood";
+import { PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -41,6 +43,7 @@ function TimelineShell({ background, children }: { background: string; children:
 export default function TimelinePage() {
   const { data: events, isLoading } = useEvents();
   const { activeCapsule } = useAuth();
+  const { mood } = useMood();
   const deleteEvent = useDeleteEvent();
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
@@ -51,7 +54,11 @@ export default function TimelinePage() {
   const activeEvent = sortedEvents[activeIndex] ?? null;
   const isGroup = activeCapsule?.type === "group";
   const pageTitle = isGroup ? "Shared Timeline" : "Our Timeline";
-  const background = getTimelineBackgroundImage(activeCapsule?.custom_page_background_images) ?? (isGroup ? groupHeroBg : COUPLE_BG);
+  // Custom artwork only shows in Custom; preset moods use their own artwork, everything else the original sunset.
+  const background =
+    (mood === "custom" ? getTimelineBackgroundImage(activeCapsule?.custom_page_background_images) : null) ??
+    (!isGroup && mood !== "custom" ? PRESET_THEME_BACKGROUNDS[mood] : undefined) ??
+    (isGroup ? groupHeroBg : COUPLE_BG);
   const capsuleBase = activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile";
 
   // Start each memory on its first photo.

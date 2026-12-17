@@ -1,8 +1,8 @@
 .otc-tl {
   --otc-text: var(--capsule-page-timeline-text, #fbeedd);
   --otc-accent: var(--capsule-highlight-color, #ffd2a1);
-  --otc-glass: var(--capsule-page-timeline-surface-tint, rgba(26, 12, 44, 0.58));
-  --otc-shade: var(--capsule-page-timeline-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+  --otc-glass: color-mix(in srgb, var(--capsule-page-timeline-surface-tint, rgba(26, 12, 44, 0.58)) 45%, var(--capsule-page-timeline-surface, rgba(26, 12, 44, 0.58)) 55%);
+  --otc-shade: linear-gradient(180deg, rgba(12, 6, 24, 0.16), rgba(12, 6, 24, 0.34));
 
   --tl-cream: var(--otc-text);
   --tl-gold: var(--otc-accent);
@@ -36,8 +36,10 @@
   z-index: 1;
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  padding: 1.4rem clamp(1rem, 3vw, 2.5rem) 0.8rem;
+  padding: 0.9rem clamp(1rem, 3vw, 2.5rem) 0.6rem;
   scrollbar-width: none;
 }
 .otc-tl-scroll::-webkit-scrollbar {
@@ -50,7 +52,7 @@
   gap: 0.9rem;
   align-items: flex-start;
   max-width: 88rem;
-  margin: 0 auto 1.1rem;
+  margin: 0 auto 0.6rem;
 }
 .otc-tl-head-star {
   width: 1.5rem;
@@ -70,7 +72,7 @@
 }
 .otc-tl-head h1 {
   font-family: "Cormorant Garamond", serif;
-  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
   font-weight: 600;
   line-height: 1.1;
   color: var(--tl-cream);
@@ -92,7 +94,7 @@
   margin-top: 0.2rem;
   font-family: "Cormorant Garamond", serif;
   font-style: italic;
-  font-size: 1.15rem;
+  font-size: 1rem;
   color: color-mix(in srgb, var(--otc-text) 85%, transparent);
 }
 
@@ -142,8 +144,8 @@
   gap: 1.4rem;
   max-width: 88rem;
   margin: 0 auto;
-  min-height: min(32rem, 100%);
-  height: calc(100% - 5rem);
+  flex: 1;
+  min-height: 0;
 }
 .otc-tl-stage-frame,
 .otc-tl-detail {
@@ -156,7 +158,7 @@
 }
 .otc-tl-stage-frame {
   padding: 0.7rem;
-  min-height: 18rem;
+  min-height: 0;
 }
 .otc-tl-stage {
   position: relative;
@@ -253,7 +255,7 @@
 .otc-tl-detail {
   display: flex;
   flex-direction: column;
-  padding: 1.8rem 1.8rem 1.5rem;
+  padding: 1.2rem 1.4rem 1.1rem;
   min-height: 0;
 }
 .otc-tl-date {
@@ -275,9 +277,9 @@
   background: linear-gradient(90deg, color-mix(in srgb, var(--otc-accent) 50%, transparent), transparent);
 }
 .otc-tl-title {
-  margin-top: 0.8rem;
+  margin-top: 0.5rem;
   font-family: "Cormorant Garamond", serif;
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
   font-weight: 600;
   line-height: 1.05;
   color: var(--tl-cream);
@@ -286,7 +288,7 @@
 .otc-tl-body {
   flex: 1;
   min-height: 0;
-  margin-top: 1rem;
+  margin-top: 0.6rem;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -296,8 +298,8 @@
 .otc-tl-desc {
   font-family: "Cormorant Garamond", serif;
   font-style: italic;
-  font-size: 1.3rem;
-  line-height: 1.5;
+  font-size: 1.12rem;
+  line-height: 1.45;
   color: color-mix(in srgb, var(--otc-text) 92%, transparent);
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -319,7 +321,7 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  margin: 1.1rem 0;
+  margin: 0.7rem 0;
   color: var(--tl-gold);
 }
 .otc-tl-divider::before,
@@ -492,20 +494,20 @@
 /* Narrow screens: stack and let the page scroll */
 @media (max-width: 900px) {
   .otc-tl {
-    height: auto;
-    min-height: calc(100svh - 4.2rem);
-    overflow: visible;
+    height: calc(100svh - 4.2rem);
+    overflow: hidden;
   }
   .otc-tl-scroll {
-    overflow: visible;
+    overflow-y: auto;
   }
   .otc-tl-main {
     grid-template-columns: 1fr;
     height: auto;
+    flex: none;
   }
   .otc-tl-stage-frame {
-    height: 62vw;
-    min-height: 15rem;
+    height: min(40svh, 20rem);
+    min-height: 10rem;
   }
   .otc-tl-strip {
     flex-wrap: wrap;

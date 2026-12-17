@@ -79,11 +79,22 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
         });
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
+      }}
+    >
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpen(true)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Theme"
         className="rounded-full"
         style={textColor ? { color: textColor } : undefined}
       >
@@ -96,9 +107,20 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
             initial={{ opacity: 0, y: -8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            className="absolute right-0 top-12 glass-card-strong rounded-2xl p-3 w-60 shadow-elevated z-50"
+            className="absolute right-0 top-12 rounded-2xl p-3 w-60 shadow-elevated z-50 border"
+            style={{
+              background:
+                "linear-gradient(180deg, color-mix(in srgb, var(--capsule-navbar-color) 24%, hsl(var(--card)) 76%), hsl(var(--card) / 0.98))",
+              borderColor: "color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent)",
+              color: "hsl(var(--card-foreground))",
+            }}
           >
-            <p className="text-xs font-medium text-muted-foreground mb-2 px-1">Mood Theme</p>
+            <p
+              className="text-xs font-medium mb-2 px-1"
+              style={{ color: "color-mix(in srgb, hsl(var(--card-foreground)) 72%, transparent)" }}
+            >
+              Mood Theme
+            </p>
             {orderedMoods.map((m) => {
               const Icon = m.icon;
 
@@ -109,18 +131,50 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                     setMood(m.id);
                     setOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
+                  style={
                     mood === m.id
-                      ? "bg-primary/10 text-primary"
-                      : "hover:bg-muted text-foreground"
+                      ? {
+                          background: "var(--capsule-navbar-color)",
+                          color: "var(--capsule-navbar-text-color, #ffffff)",
+                        }
+                      : undefined
+                  }
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
+                    mood === m.id ? "" : "hover:bg-muted"
                   }`}
                 >
-                  <div className="w-7 h-7 rounded-full bg-background/70 border border-border/60 flex items-center justify-center shadow-sm">
-                    <Icon className={`w-4 h-4 ${m.iconClass}`} />
+                  <div
+                    className="w-7 h-7 rounded-full border flex items-center justify-center shadow-sm"
+                    style={
+                      mood === m.id
+                        ? {
+                            background:
+                              "color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 16%, transparent)",
+                            borderColor:
+                              "color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 45%, transparent)",
+                          }
+                        : {
+                            background: "hsl(var(--card-foreground) / 0.08)",
+                            borderColor: "hsl(var(--card-foreground) / 0.16)",
+                          }
+                    }
+                  >
+                    <Icon className={mood === m.id ? "w-4 h-4" : `w-4 h-4 ${m.iconClass}`} />
                   </div>
                   <div>
                     <p className="font-medium">{m.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{m.desc}</p>
+                    <p
+                      className="text-[10px]"
+                      style={{
+                        color:
+                          mood === m.id
+                            ? "inherit"
+                            : "color-mix(in srgb, hsl(var(--card-foreground)) 72%, transparent)",
+                        opacity: mood === m.id ? 0.85 : undefined,
+                      }}
+                    >
+                      {m.desc}
+                    </p>
                   </div>
                 </button>
               );
@@ -133,18 +187,50 @@ export default function MoodSelector({ textColor }: { textColor?: string | null 
                     setOpen(false);
                     navigate(activeCapsule ? `/capsule/${activeCapsule.id}/customize` : "/app/profile");
                   }}
-                  className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
+                  style={
                     mood === "custom"
-                      ? "bg-primary/10 text-primary"
-                      : "hover:bg-muted text-foreground"
+                      ? {
+                          background: "var(--capsule-navbar-color)",
+                          color: "var(--capsule-navbar-text-color, #ffffff)",
+                        }
+                      : undefined
+                  }
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all text-sm ${
+                    mood === "custom" ? "" : "hover:bg-muted"
                   }`}
                 >
-                  <div className="w-7 h-7 rounded-full bg-background/70 border border-border/60 flex items-center justify-center shadow-sm">
-                    <Pencil className="w-4 h-4 text-primary" />
+                  <div
+                    className="w-7 h-7 rounded-full border flex items-center justify-center shadow-sm"
+                    style={
+                      mood === "custom"
+                        ? {
+                            background:
+                              "color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 16%, transparent)",
+                            borderColor:
+                              "color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 45%, transparent)",
+                          }
+                        : {
+                            background: "hsl(var(--card-foreground) / 0.08)",
+                            borderColor: "hsl(var(--card-foreground) / 0.16)",
+                          }
+                    }
+                  >
+                    <Pencil className={mood === "custom" ? "w-4 h-4" : "w-4 h-4 text-primary"} />
                   </div>
                   <div>
                     <p className="font-medium">Your Own World</p>
-                    <p className="text-[10px] text-muted-foreground">Build your own theme</p>
+                    <p
+                      className="text-[10px]"
+                      style={{
+                        color:
+                          mood === "custom"
+                            ? "inherit"
+                            : "color-mix(in srgb, hsl(var(--card-foreground)) 72%, transparent)",
+                        opacity: mood === "custom" ? 0.85 : undefined,
+                      }}
+                    >
+                      Build your own theme
+                    </p>
                   </div>
                 </button>
               </>

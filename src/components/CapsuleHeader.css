@@ -1,9 +1,10 @@
-/* The in-capsule header: the landing page's header, always on dark glass so it reads on every mood. */
+/* The in-capsule header: the landing page's header, coloured per mood below
+   (Rose Glow gradient is the no-class default). */
 .otc-cap-header {
-  background: linear-gradient(180deg, rgba(20, 10, 36, 0.9), rgba(14, 8, 28, 0.78));
+  background: linear-gradient(135deg, hsl(334 85% 62%), hsl(320 82% 54%));
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid hsl(332 85% 58% / 0.55);
   box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.75);
   padding-top: calc(0.9em + env(safe-area-inset-top));
   padding-bottom: 0.9em;
@@ -73,6 +74,53 @@
 .otc-cap-icon .otc-bell-icon {
   width: 1.2em;
   height: 1.2em;
+}
+
+/* Preset navbars: each mood gets its own distinct colour (golden is properly
+   golden, azure properly blue, and so on) with text chosen to stay readable. */
+.otc-cap-header .lp-logo,
+.otc-cap-header .lp-logo-icon,
+.otc-cap-header .lp-nav a,
+.otc-cap-header .lp-nav .lp-nav-btn,
+.otc-cap-header .lp-nav-heart,
+.otc-cap-header .otc-cap-actions,
+.otc-cap-header .otc-cap-icon {
+  color: var(--capsule-navbar-text-color, #ffffff);
+}
+.otc-cap-header .lp-logo:hover,
+.otc-cap-header .lp-nav a:hover,
+.otc-cap-header .otc-cap-icon:hover {
+  color: var(--capsule-navbar-text-color, #ffffff);
+  opacity: 0.85;
+  text-shadow: none;
+}
+.otc-cap-header .otc-cap-chip {
+  border-color: color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 40%, transparent);
+  background: color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 10%, transparent);
+}
+.otc-cap-header .otc-cap-chip-type {
+  color: var(--capsule-navbar-text-color, #ffffff);
+  background: color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 14%, transparent);
+}
+.theme-twilight .otc-cap-header {
+  background: linear-gradient(135deg, hsl(262 48% 36%), hsl(282 45% 27%));
+  border-bottom-color: hsl(262 60% 62% / 0.5);
+}
+.theme-azure .otc-cap-header {
+  background: linear-gradient(135deg, hsl(206 92% 60%), hsl(214 90% 48%));
+  border-bottom-color: hsl(206 90% 68% / 0.6);
+}
+.theme-golden .otc-cap-header {
+  background: linear-gradient(135deg, hsl(44 100% 62%), hsl(30 97% 50%));
+  border-bottom-color: hsl(38 95% 45% / 0.55);
+}
+.theme-night .otc-cap-header {
+  background: linear-gradient(135deg, hsl(258 44% 27%), hsl(226 50% 19%));
+  border-bottom-color: hsl(262 55% 58% / 0.45);
+}
+.theme-crimson .otc-cap-header {
+  background: linear-gradient(135deg, hsl(354 64% 36%), hsl(344 60% 25%));
+  border-bottom-color: hsl(354 68% 52% / 0.5);
 }
 
 /* Custom themes can pick their own header text colour. */

@@ -28,6 +28,8 @@ import "./SettingsMerged.css";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useCustomPageImage } from "@/hooks/useCustomPageImage";
+import { useMood } from "@/hooks/useMood";
+import { PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
 import { supabase } from "@/integrations/supabase/client";
 import { removeCapsuleFiles } from "@/lib/storageCleanup";
 import { cn } from "@/lib/utils";
@@ -239,6 +241,12 @@ export default function SettingsPage() {
   }, [requested, activeCapsule?.id]);
 
   const customImage = useCustomPageImage("settings");
+  const { mood } = useMood();
+  const isGroupCapsule = activeCapsule?.type === "group";
+  const settingsBackground =
+    customImage ??
+    (!isGroupCapsule && mood !== "custom" ? PRESET_THEME_BACKGROUNDS[mood] : undefined) ??
+    (isGroupCapsule ? groupHeroBg : "/capsule-hero.jpg");
 
   if (!activeCapsule) return null;
 
@@ -414,7 +422,7 @@ export default function SettingsPage() {
 
   return (
     <div className="otc-set">
-      <img src={customImage ?? (activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg")} alt="" className="otc-set-bg" />
+      <img src={settingsBackground} alt="" className="otc-set-bg" />
       <div className="otc-set-shade" aria-hidden="true" />
       <div className="otc-set-inner">
         <header className="otc-set-head">

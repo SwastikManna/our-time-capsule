@@ -67,6 +67,15 @@ function hexToHslTriplet(hex: string) {
   return `${h} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 }
 
+function hexLuminance(hex: string) {
+  const normalized = hex.replace("#", "");
+  if (normalized.length !== 6) return 0.5;
+  const r = parseInt(normalized.slice(0, 2), 16) / 255;
+  const g = parseInt(normalized.slice(2, 4), 16) / 255;
+  const b = parseInt(normalized.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 function readColorMap(value: unknown) {
   if (!value || typeof value !== "object") return {};
   const obj = value as Record<string, unknown>;
@@ -209,6 +218,7 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     if (!hasCustomTheme) {
       root.classList.remove("capsule-custom-theme");
       root.style.removeProperty("--capsule-navbar-color");
+      root.style.removeProperty("--capsule-navbar-text-color");
       root.style.removeProperty("--capsule-background-color");
       root.style.removeProperty("--capsule-background-tint");
       root.style.removeProperty("--capsule-text-color");
@@ -269,6 +279,11 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     const resolvedTextColor = (textColor as string) ?? "#2b1720";
 
     root.style.setProperty("--capsule-navbar-color", resolvedNavbarColor);
+    root.style.setProperty(
+      "--capsule-navbar-text-color",
+      activeCapsule?.custom_navbar_text_color ??
+        (hexLuminance(resolvedNavbarColor) > 0.55 ? "#2b1720" : "#ffffff")
+    );
     root.style.setProperty("--capsule-background-color", resolvedBackgroundColor);
     root.style.setProperty(
       "--capsule-background-tint",
@@ -372,6 +387,7 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     activeCapsule?.custom_background_opacity,
     activeCapsule?.custom_highlight_color,
     activeCapsule?.custom_navbar_color,
+    activeCapsule?.custom_navbar_text_color,
     activeCapsule?.custom_page_background_opacities,
     activeCapsule?.custom_page_backgrounds,
     activeCapsule?.custom_page_background_images,

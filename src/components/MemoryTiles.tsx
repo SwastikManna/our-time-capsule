@@ -50,7 +50,7 @@ type Placed = { event: Event; width: number; height: number };
  */
 function justify(events: Event[], ratios: Record<string, number>, width: number): Placed[][] {
   if (width <= 0) return [];
-  const target = Math.max(210, Math.min(310, width / 3.2));
+  const target = Math.max(150, Math.min(215, width / 4.4));
   const rows: Placed[][] = [];
   let current: { event: Event; ratio: number }[] = [];
   let ratioSum = 0;
@@ -60,7 +60,7 @@ function justify(events: Event[], ratios: Record<string, number>, width: number)
     const usable = width - GAP * (current.length - 1);
     let height = usable / ratioSum;
     // A short last row is not blown up to fill the width; it stays a sensible size.
-    if (!stretch) height = Math.min(height, target * 1.5);
+    if (!stretch) height = Math.min(height, target * 1.35);
     rows.push(current.map(({ event, ratio }) => ({ event, width: ratio * height, height })));
     current = [];
     ratioSum = 0;

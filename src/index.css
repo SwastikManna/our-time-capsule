@@ -388,8 +388,9 @@
     linear-gradient(180deg, hsl(326 34% 20%) 0%, hsl(318 28% 16%) 100%);
 }
 
-:root {
+:root.capsule-custom-theme {
   --capsule-navbar-color: #da4f8e;
+  --capsule-navbar-text-color: #ffffff;
   --capsule-background-color: #f7b1cf;
   --capsule-background-tint: rgba(247, 177, 207, 0.68);
   --capsule-text-color: #2b1720;
@@ -438,6 +439,34 @@
   --capsule-page-timeline-image: none;
   --capsule-page-add-image: none;
   --capsule-page-settings-image: none;
+}
+
+/* Preset navbar colours: every mood owns a distinct navbar colour (also used
+   by the theme dropdown and the Customize button), with readable text on it.
+   The :root default is Rose Glow (soft-love has no theme class). */
+:root {
+  --capsule-navbar-color: #d63384;
+  --capsule-navbar-text-color: #ffffff;
+}
+.theme-twilight {
+  --capsule-navbar-color: #5b4390;
+  --capsule-navbar-text-color: #fff4e6;
+}
+.theme-azure {
+  --capsule-navbar-color: #1f8ae0;
+  --capsule-navbar-text-color: #ffffff;
+}
+.theme-golden {
+  --capsule-navbar-color: #e79a16;
+  --capsule-navbar-text-color: #3a2403;
+}
+.theme-night {
+  --capsule-navbar-color: #3d377d;
+  --capsule-navbar-text-color: #eceaff;
+}
+.theme-crimson {
+  --capsule-navbar-color: #b3122f;
+  --capsule-navbar-text-color: #ffeef2;
 }
 
 .capsule-custom-theme .navbar-themed {

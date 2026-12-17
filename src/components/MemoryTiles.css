@@ -3,8 +3,8 @@
 .otc-home {
   --otc-text: var(--capsule-page-home-text, #fbeedd);
   --otc-accent: var(--capsule-highlight-color, #ffd2a1);
-  --otc-glass: var(--capsule-page-home-surface-tint, rgba(26, 12, 44, 0.58));
-  --otc-shade: var(--capsule-page-home-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+  --otc-glass: color-mix(in srgb, var(--capsule-page-home-surface-tint, rgba(26, 12, 44, 0.58)) 45%, var(--capsule-page-home-surface, rgba(26, 12, 44, 0.58)) 55%);
+  --otc-shade: linear-gradient(180deg, rgba(12, 6, 24, 0.16), rgba(12, 6, 24, 0.34));
 
   position: relative;
   box-sizing: border-box;
@@ -46,7 +46,7 @@
   z-index: 10;
   max-width: 78rem;
   margin: 0 auto;
-  padding: clamp(1rem, 2.5vw, 1.8rem);
+  padding: clamp(0.8rem, 1.8vw, 1.2rem);
   border: 1px solid color-mix(in srgb, var(--otc-accent) 28%, transparent);
   border-radius: 1.6rem;
   background: linear-gradient(160deg, var(--otc-glass), var(--otc-glass));
@@ -83,7 +83,7 @@
 
 .otc-tiles-title h1 {
   margin: 0;
-  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
   font-weight: 500;
   line-height: 1.1;
   color: var(--otc-text);
@@ -92,7 +92,7 @@
 .otc-tiles-title p {
   margin: 0.3rem 0 0;
   font-style: italic;
-  font-size: 1.15rem;
+  font-size: 1rem;
   color: color-mix(in srgb, var(--otc-text) 82%, transparent);
 }
 
@@ -155,8 +155,8 @@
 
 .otc-tiles-rows,
 .otc-tiles-empty {
-  margin-top: 1.3rem;
-  padding-top: 1.2rem;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 

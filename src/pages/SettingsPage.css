@@ -1,8 +1,8 @@
 .otc-set {
   --otc-text: var(--capsule-page-settings-text, #fbeedd);
   --otc-accent: var(--capsule-highlight-color, #ffd2a1);
-  --otc-glass: var(--capsule-page-settings-surface-tint, rgba(26, 12, 44, 0.58));
-  --otc-shade: var(--capsule-page-settings-tint, linear-gradient(180deg, rgba(14, 6, 28, 0.4), rgba(14, 6, 28, 0.65)));
+  --otc-glass: color-mix(in srgb, var(--capsule-page-settings-surface-tint, rgba(26, 12, 44, 0.58)) 45%, var(--capsule-page-settings-surface, rgba(26, 12, 44, 0.58)) 55%);
+  --otc-shade: linear-gradient(180deg, rgba(12, 6, 24, 0.16), rgba(12, 6, 24, 0.34));
 
   /* Dark-glass tokens so every shadcn input, label and button inside reads on the sunset. */
   --foreground: 33 70% 92%;

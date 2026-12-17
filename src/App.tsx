@@ -11,6 +11,7 @@ import AccountNavbar from "@/components/AccountNavbar";
 import AccountShell from "@/components/AccountShell";
 import CapsuleRouteGuard from "@/components/CapsuleRouteGuard";
 import FloatingHearts from "@/components/FloatingHearts";
+import CustomizeFab from "@/components/CustomizeFab";
 import PublicLandingPage from "./pages/PublicLandingPage";
 
 // Pages other than the landing page are loaded on demand to keep the first download small.
@@ -55,6 +56,7 @@ function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; i
       <>
         <FloatingHearts />
         <Navbar />
+        <CustomizeFab />
         <Suspense fallback={pageFallback}>
           <Routes>
             <Route path="/capsule/:capsuleId" element={<CapsuleRouteGuard />}>
