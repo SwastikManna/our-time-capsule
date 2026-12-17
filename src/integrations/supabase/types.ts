@@ -97,6 +97,7 @@ export type Database = {
           custom_page_text_colors: Json | null
           custom_text_color: string | null
           custom_themes: Json | null
+          theme_mood: string | null
           hero_image_path: string | null
           hero_image_url: string | null
           id: string
@@ -130,6 +131,7 @@ export type Database = {
           custom_page_text_colors?: Json | null
           custom_text_color?: string | null
           custom_themes?: Json | null
+          theme_mood?: string | null
           hero_image_path?: string | null
           hero_image_url?: string | null
           id?: string
@@ -163,6 +165,7 @@ export type Database = {
           custom_page_text_colors?: Json | null
           custom_text_color?: string | null
           custom_themes?: Json | null
+          theme_mood?: string | null
           hero_image_path?: string | null
           hero_image_url?: string | null
           id?: string

@@ -50,7 +50,10 @@ type SavedThemeSet = {
   heroImageOpacity: number;
   heroMistOpacity?: number;
   highlightColor?: string;
+  createdBy?: string;
 };
+
+const MAX_THEMES_PER_USER = 3;
 
 type StudioTab = "page" | "theme" | "typography" | "advanced";
 
@@ -201,7 +204,7 @@ function readThemeSets(value: unknown): SavedThemeSet[] {
 }
 
 export default function CustomizePage() {
-  const { activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
+  const { user, activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
   const { mood, setMood } = useMood();
   const navigate = useNavigate();
 
@@ -415,6 +418,7 @@ export default function CustomizePage() {
     heroImageOpacity,
     heroMistOpacity,
     highlightColor,
+    createdBy: user?.id,
   });
 
   const normalizeThemeSet = (theme: SavedThemeSet): SavedThemeSet => ({
@@ -493,6 +497,10 @@ export default function CustomizePage() {
   }, [selectedThemeName, savedThemes]);
 
   const saveThemeSet = async () => {
+    if (!isCapsuleAdmin) {
+      toast.error("Only the capsule owner or an admin can save theme sets");
+      return;
+    }
     const trimmed = themeName.trim();
     if (!trimmed) {
       toast.error("Add a theme name first");
@@ -502,46 +510,185 @@ export default function CustomizePage() {
       toast.error("Apply image uploads first, then save a theme set.");
       return;
     }
-    const nextTheme = createCurrentThemeSnapshot(trimmed);
+    const legacyCreatorId = activeCapsule.created_by ?? undefined;
+    const isExistingTheme = savedThemes.some((theme) => theme.name === trimmed);
+    const ownThemeCount = savedThemes.filter(
+      (theme) => (theme.createdBy ?? legacyCreatorId) === user?.id
+    ).length;
+    if (!isExistingTheme && ownThemeCount >= MAX_THEMES_PER_USER) {
+      toast.error(
+        `You can save up to ${MAX_THEMES_PER_USER} themes per capsule. Delete a saved theme first.`
+      );
+      return;
+    }
+    const nextTheme = normalizeThemeSet(createCurrentThemeSnapshot(trimmed));
     const filtered = savedThemes.filter((theme) => theme.name !== trimmed).map(normalizeThemeSet);
-    const nextThemes = [normalizeThemeSet(nextTheme), ...filtered].slice(0, 20);
+    const nextThemes = [nextTheme, ...filtered];
+    setIsSaving(true);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("capsules")
         .update({
           custom_themes: nextThemes,
           active_custom_theme_name: trimmed,
+          theme_mood: "custom",
+          custom_navbar_color: nextTheme.pageNavbarColors.home,
+          custom_navbar_text_color:
+            nextTheme.pageNavbarTextColors?.home ?? fallbackNavbarText,
+          custom_background_color: nextTheme.pageBackgrounds.home,
+          custom_text_color: nextTheme.pageTextColors.home,
+          custom_background_opacity: Math.min(
+            Math.max(nextTheme.pageBackgroundOpacities.home, 0),
+            1
+          ),
+          custom_hero_title_color: nextTheme.heroTitleColor,
+          custom_hero_brightness: Math.min(Math.max(nextTheme.heroBrightness, 0.4), 1.8),
+          custom_hero_overlay_opacity: Math.min(Math.max(nextTheme.heroImageOpacity, 0), 1),
+          custom_hero_mist_opacity: Math.min(
+            Math.max(nextTheme.heroMistOpacity ?? themeDefaults.heroMist, 0),
+            1
+          ),
+          custom_highlight_color: nextTheme.highlightColor ?? themeDefaults.highlight,
+          custom_page_navbar_colors: nextTheme.pageNavbarColors,
+          custom_page_navbar_text_colors:
+            nextTheme.pageNavbarTextColors ?? createUniformPageColorMap(fallbackNavbarText),
+          custom_page_backgrounds: nextTheme.pageBackgrounds,
+          custom_page_background_opacities: nextTheme.pageBackgroundOpacities,
+          custom_page_surface_colors:
+            nextTheme.pageSurfaceColors ?? createUniformPageColorMap(fallbackBg),
+          custom_page_surface_opacities:
+            nextTheme.pageSurfaceOpacities ?? createUniformPageOpacityMap(0.55),
+          custom_page_text_colors: nextTheme.pageTextColors,
+          custom_page_background_images: nextTheme.pageBackgroundImages,
+          custom_page_background_image_paths:
+            nextTheme.pageBackgroundImagePaths ?? createEmptyPageImageMap(),
         })
-        .eq("id", activeCapsule.id);
+        .eq("id", activeCapsule.id)
+        .select("id");
       if (error) throw error;
+      if (!data?.length) throw new Error("Could not save theme set for this capsule");
       setSavedThemes(nextThemes);
       setSelectedThemeName(trimmed);
       setThemeName("");
+      setMood("custom");
       await refreshCapsules();
       toast.success(`Saved theme set "${trimmed}"`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not persist theme set");
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const resetDefaults = () => {
-    setPageNavbarColors(createUniformPageColorMap(themeDefaults.navbar));
-    setPageBackgrounds(createUniformPageColorMap(themeDefaults.background));
-    setPageSurfaceColors(createUniformPageColorMap(themeDefaults.background));
-    setPageTextColors(createUniformPageColorMap(themeDefaults.text));
-    setPageNavbarTextColors(createUniformPageColorMap(themeDefaults.navbarText));
-    setPageImageUrls(createEmptyPageImageMap());
-    setPageImagePaths(createEmptyPageImageMap());
+  const deleteThemeSet = async () => {
+    if (!isCapsuleAdmin) {
+      toast.error("Only the capsule owner or an admin can delete theme sets");
+      return;
+    }
+    if (selectedThemeName === "__none__") return;
+    const deletingActiveTheme = selectedThemeName === activeCapsule.active_custom_theme_name;
+    const nextThemes = savedThemes
+      .filter((theme) => theme.name !== selectedThemeName)
+      .map(normalizeThemeSet);
+    setIsSaving(true);
+    try {
+      const { data, error } = await supabase
+        .from("capsules")
+        .update({
+          custom_themes: nextThemes,
+          active_custom_theme_name: deletingActiveTheme ? null : selectedThemeName,
+        })
+        .eq("id", activeCapsule.id)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Could not delete theme set for this capsule");
+      setSavedThemes(nextThemes);
+      if (deletingActiveTheme) setSelectedThemeName("__none__");
+      await refreshCapsules();
+      toast.success(`Deleted theme set "${selectedThemeName}"`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete theme set");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Discard unsaved editor changes and show the capsule's saved look again.
+  // Nothing is written to the database; Reset Everything is the one that wipes saved styling.
+  const resetPreviewToSaved = () => {
+    const saved = activeCapsule;
+    const savedThemesFromDb = readThemeSets(saved.custom_themes);
+    setSavedThemes(savedThemesFromDb);
+
+    const activeTheme = saved.active_custom_theme_name
+      ? savedThemesFromDb.find((theme) => theme.name === saved.active_custom_theme_name)
+      : undefined;
+
+    if (activeTheme) {
+      applyNormalizedThemeToState(normalizeThemeSet(activeTheme), false);
+    } else {
+      const savedImageUrls = readLoosePageMap(saved.custom_page_background_images);
+      const savedImagePaths = readLoosePageMap(saved.custom_page_background_image_paths);
+      setPageNavbarColors(
+        isPageColorMap(saved.custom_page_navbar_colors)
+          ? clonePageColorMap(saved.custom_page_navbar_colors)
+          : createUniformPageColorMap(saved.custom_navbar_color ?? themeDefaults.navbar)
+      );
+      setPageNavbarTextColors(
+        isPageColorMap(saved.custom_page_navbar_text_colors)
+          ? clonePageColorMap(saved.custom_page_navbar_text_colors)
+          : createUniformPageColorMap(saved.custom_navbar_text_color ?? themeDefaults.navbarText)
+      );
+      setPageBackgrounds(
+        isPageColorMap(saved.custom_page_backgrounds)
+          ? clonePageColorMap(saved.custom_page_backgrounds)
+          : createUniformPageColorMap(saved.custom_background_color ?? themeDefaults.background)
+      );
+      setPageSurfaceColors(
+        isPageColorMap(saved.custom_page_surface_colors)
+          ? clonePageColorMap(saved.custom_page_surface_colors)
+          : createUniformPageColorMap(saved.custom_background_color ?? themeDefaults.background)
+      );
+      setPageTextColors(
+        isPageColorMap(saved.custom_page_text_colors)
+          ? clonePageColorMap(saved.custom_page_text_colors)
+          : createUniformPageColorMap(saved.custom_text_color ?? themeDefaults.text)
+      );
+      setPageImageUrls({
+        home: savedImageUrls.home ?? "",
+        timeline: savedImageUrls.timeline ?? "",
+        gallery: savedImageUrls.gallery ?? "",
+        add: savedImageUrls.add ?? "",
+        settings: savedImageUrls.settings ?? "",
+      });
+      setPageImagePaths({
+        home: savedImagePaths.home ?? "",
+        timeline: savedImagePaths.timeline ?? "",
+        gallery: savedImagePaths.gallery ?? "",
+        add: savedImagePaths.add ?? "",
+        settings: savedImagePaths.settings ?? "",
+      });
+      setPageBackgroundOpacities(
+        isPageOpacityMap(saved.custom_page_background_opacities)
+          ? clonePageOpacityMap(saved.custom_page_background_opacities)
+          : createUniformPageOpacityMap(saved.custom_background_opacity ?? 0.68)
+      );
+      setPageSurfaceOpacities(
+        isPageOpacityMap(saved.custom_page_surface_opacities)
+          ? clonePageOpacityMap(saved.custom_page_surface_opacities)
+          : createUniformPageOpacityMap(0.55)
+      );
+      setHeroTitleColor(saved.custom_hero_title_color ?? themeDefaults.heroTitle);
+      setHeroBrightness(saved.custom_hero_brightness ?? 1);
+      setHeroImageOpacity(saved.custom_hero_overlay_opacity ?? defaultHeroOverlay);
+      setHeroMistOpacity(saved.custom_hero_mist_opacity ?? themeDefaults.heroMist);
+      setHighlightColor(saved.custom_highlight_color ?? themeDefaults.highlight);
+      setSelectedThemeName("__none__");
+    }
+
     setPageImageFiles({});
-    setPageBackgroundOpacities(createUniformPageOpacityMap(0.68));
-    setPageSurfaceOpacities(createUniformPageOpacityMap(0.55));
-    setHeroTitleColor(themeDefaults.heroTitle);
-    setHeroBrightness(1);
-    setHeroImageOpacity(defaultHeroOverlay);
-    setHeroMistOpacity(themeDefaults.heroMist);
-    setHighlightColor(themeDefaults.highlight);
-    setSelectedThemeName("__none__");
-    toast.success("Preview reset to defaults");
+    setThemeName("");
+    toast.success("Preview reset to your saved customization");
   };
 
   const saveCustomization = async () => {
@@ -570,6 +717,7 @@ export default function CustomizePage() {
         custom_page_background_image_paths: clonePageImageMap(pageImagePaths),
         custom_themes: savedThemes.map(normalizeThemeSet),
         active_custom_theme_name: selectedThemeName === "__none__" ? null : selectedThemeName,
+        theme_mood: "custom",
         hero_image_path: activeCapsule.hero_image_path,
         hero_image_url: activeCapsule.hero_image_url,
       };
@@ -598,8 +746,12 @@ export default function CustomizePage() {
         }
       }
 
+      const existingSelectedTheme = savedThemes.find(
+        (theme) => theme.name === selectedThemeName
+      );
       const snapshotForSelectedTheme: SavedThemeSet = normalizeThemeSet({
         ...createCurrentThemeSnapshot(selectedThemeName === "__none__" ? "" : selectedThemeName),
+        createdBy: existingSelectedTheme?.createdBy ?? user?.id,
         pageBackgroundImages: clonePageImageMap(patch.custom_page_background_images),
         pageBackgroundImagePaths: clonePageImageMap(patch.custom_page_background_image_paths),
       });
@@ -611,7 +763,7 @@ export default function CustomizePage() {
               ...savedThemes
                 .filter((theme) => theme.name !== selectedThemeName)
                 .map(normalizeThemeSet),
-            ].slice(0, 20);
+            ];
       patch.custom_themes = normalizedThemes;
 
       const { error } = await supabase.from("capsules").update(patch).eq("id", activeCapsule.id);
@@ -633,6 +785,7 @@ export default function CustomizePage() {
 
   const resetAndApplyDefaults = async () => {
     if (!isCapsuleAdmin) return;
+    const defaultMood: MoodTheme = activeCapsule.type === "group" ? "azure-skies" : "soft-love";
     setIsSaving(true);
     try {
       const { error } = await supabase
@@ -659,9 +812,11 @@ export default function CustomizePage() {
           custom_page_background_image_paths: null,
           custom_themes: null,
           active_custom_theme_name: null,
+          theme_mood: defaultMood,
         })
         .eq("id", activeCapsule.id);
       if (error) throw error;
+      setMood(defaultMood);
       await refreshCapsules();
       toast.success("Capsule styling reset to default");
       navigate(activeCapsule ? `/capsule/${activeCapsule.id}/home` : "/app/profile");
@@ -873,32 +1028,6 @@ export default function CustomizePage() {
 
               {tab === "theme" && (
                 <>
-                  <div className="otc-cz-field">
-                    <span className="otc-cz-label">Saved Theme Sets</span>
-                    <select
-                      className="otc-cz-select"
-                      value={selectedThemeName}
-                      onChange={(e) => applyThemeSet(e.target.value)}
-                    >
-                      <option value="__none__">None</option>
-                      {savedThemes.map((theme) => (
-                        <option key={theme.name} value={theme.name}>
-                          {theme.name}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="otc-cz-row">
-                      <input
-                        className="otc-cz-text"
-                        value={themeName}
-                        onChange={(event) => setThemeName(event.target.value)}
-                        placeholder="Name this set"
-                      />
-                      <button type="button" className="otc-cz-ghost" onClick={saveThemeSet}>
-                        <Save className="w-4 h-4" /> Save
-                      </button>
-                    </div>
-                  </div>
                   {colorField("Highlight / Button Color", highlightColor, setHighlightColor)}
                   {pagePills}
                   {colorField("Navbar Color", pageNavbarColors[selectedPage], (value) =>
@@ -921,29 +1050,51 @@ export default function CustomizePage() {
 
               {tab === "advanced" && (
                 <>
-                  {sliderField("Hero Image Brightness", `${heroBrightness.toFixed(2)}x`, {
-                    min: 0.4,
-                    max: 1.8,
-                    step: 0.01,
-                    value: heroBrightness,
-                    onChange: setHeroBrightness,
-                  })}
-                  {sliderField("Hero Overlay Opacity", `${Math.round(heroImageOpacity * 100)}%`, {
-                    min: 0,
-                    max: 1,
-                    step: 0.01,
-                    value: heroImageOpacity,
-                    onChange: setHeroImageOpacity,
-                  })}
-                  {sliderField("Hero Mist Strength", `${Math.round(heroMistOpacity * 100)}%`, {
-                    min: 0,
-                    max: 0.9,
-                    step: 0.01,
-                    value: heroMistOpacity,
-                    onChange: setHeroMistOpacity,
-                  })}
+                  <div className="otc-cz-field">
+                    <span className="otc-cz-label">Saved Theme Sets</span>
+                    <select
+                      className="otc-cz-select"
+                      value={selectedThemeName}
+                      onChange={(e) => applyThemeSet(e.target.value)}
+                    >
+                      <option value="__none__">None</option>
+                      {savedThemes.map((theme) => (
+                        <option key={theme.name} value={theme.name}>
+                          {theme.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="otc-cz-row">
+                      <input
+                        className="otc-cz-text"
+                        value={themeName}
+                        onChange={(event) => setThemeName(event.target.value)}
+                        placeholder="Name this set"
+                      />
+                      <button
+                        type="button"
+                        className="otc-cz-ghost"
+                        onClick={() => void saveThemeSet()}
+                        disabled={!isCapsuleAdmin || isSaving}
+                      >
+                        <Save className="w-4 h-4" /> Save
+                      </button>
+                      <button
+                        type="button"
+                        className="otc-cz-ghost otc-cz-danger"
+                        onClick={() => void deleteThemeSet()}
+                        disabled={!isCapsuleAdmin || isSaving || selectedThemeName === "__none__"}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                    <p className="otc-cz-note">
+                      You can save up to {MAX_THEMES_PER_USER} themes per capsule. Saved themes are
+                      shared with all capsule members.
+                    </p>
+                  </div>
                   <div className="otc-cz-row otc-cz-resets">
-                    <button type="button" className="otc-cz-ghost" onClick={resetDefaults}>
+                    <button type="button" className="otc-cz-ghost" onClick={resetPreviewToSaved}>
                       <RefreshCcw className="w-4 h-4" /> Reset Preview
                     </button>
                     <button

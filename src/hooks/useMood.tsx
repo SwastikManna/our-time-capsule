@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { isPreviewFrame } from "@/lib/themePreview";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export type MoodTheme =
   | "soft-love"
@@ -90,17 +92,52 @@ function readNumberMap(value: unknown) {
 const getDefaultMoodForCapsuleType = (capsuleType: "couple" | "group" | undefined): MoodTheme =>
   capsuleType === "group" ? "azure-skies" : "soft-love";
 
+const moodThemes: MoodTheme[] = [
+  "soft-love",
+  "azure-skies",
+  "golden-memories",
+  "night-nostalgia",
+  "crimson-velvet",
+  "custom",
+];
+
+function isMoodTheme(value: unknown): value is MoodTheme {
+  return typeof value === "string" && (moodThemes as string[]).includes(value);
+}
+
 export function MoodProvider({ children }: { children: ReactNode }) {
-  const { activeCapsule } = useAuth();
+  const { activeCapsule, refreshCapsules } = useAuth();
   const previewing = isPreviewFrame();
   const [storedMood, setStoredMood] = useState<MoodTheme>(() => {
     const stored = localStorage.getItem("timecapsule-mood");
     return (stored as MoodTheme) || "soft-love";
   });
   // The live preview always shows the custom theme and never touches the saved mood.
-  const mood: MoodTheme = previewing ? "custom" : storedMood;
+  // Otherwise a capsule's saved mood is shared by every member, so it wins over this browser's stored choice.
+  const capsuleMood = isMoodTheme(activeCapsule?.theme_mood) ? activeCapsule.theme_mood : null;
+  const mood: MoodTheme = previewing ? "custom" : capsuleMood ?? storedMood;
   const setMood = (next: MoodTheme) => {
-    if (!previewing) setStoredMood(next);
+    if (previewing) return;
+    const capsuleId = activeCapsule?.id;
+    if (!capsuleId) {
+      setStoredMood(next);
+      return;
+    }
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("capsules")
+          .update({ theme_mood: next })
+          .eq("id", capsuleId)
+          .select("id");
+        if (error) throw error;
+        if (!data?.length) throw new Error("Theme was not saved");
+        setStoredMood(next);
+        await refreshCapsules();
+      } catch {
+        toast.error("Only the capsule owner or an admin can change the shared theme");
+      }
+    })();
   };
 
   useEffect(() => {

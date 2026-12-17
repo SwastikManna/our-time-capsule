@@ -190,6 +190,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Keep every member in sync: when anyone saves theme/customization changes on the
+  // capsule row, reload so the new look shows up here without a manual refresh.
+  useEffect(() => {
+    if (!session?.user || !activeCapsuleId) return;
+    const user = session.user;
+    const channel = supabase
+      .channel(`capsule-theme-${activeCapsuleId}-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "capsules",
+          filter: `id=eq.${activeCapsuleId}`,
+        },
+        () => {
+          void loadCapsuleState(user).catch((error) =>
+            console.error("Failed to sync capsule changes", error)
+          );
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [session?.user?.id, activeCapsuleId]);
+
   const savedCapsule =
     memberships.find((membership) => membership.capsule_id === activeCapsuleId)?.capsule ?? null;
   // Inside the Customize page's live preview, unsaved choices sit on top of the saved capsule.
