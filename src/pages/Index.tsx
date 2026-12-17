@@ -6,7 +6,7 @@ import { Sparkles, ArrowRight } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
-import { useMood } from "@/hooks/useMood";
+import { useMood, type MoodTheme } from "@/hooks/useMood";
 import MemoryTiles from "@/components/MemoryTiles";
 import Slideshow from "@/components/Slideshow";
 import CapsuleSidebar from "@/components/CapsuleSidebar";
@@ -161,8 +161,13 @@ export default function Index() {
   // preset entry, so it keeps the original hero; Custom keeps the couple's own image.
   const presetThemeImage =
     !isGroupCapsule && !isCustomMood ? PRESET_THEME_BACKGROUNDS[mood] : undefined;
+  // In Custom (including the Customize live preview, where mood is forced to custom),
+  // fall back to the artwork of the preset this capsule was on, not always Twilight.
+  const savedPresetThemeImage = !isGroupCapsule
+    ? PRESET_THEME_BACKGROUNDS[activeCapsule?.theme_mood as MoodTheme]
+    : undefined;
   const heroImage = isCustomMood
-    ? homeCustomImage || activeCapsule?.hero_image_url || defaultHeroImage
+    ? homeCustomImage || activeCapsule?.hero_image_url || savedPresetThemeImage || defaultHeroImage
     : presetThemeImage ?? defaultHeroImage;
   const heroSrc =
     failedHeroSrc === heroImage ? (isGroupCapsule ? groupHeroBg : heroBg) : heroImage;

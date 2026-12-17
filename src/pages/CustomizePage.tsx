@@ -21,6 +21,7 @@ import { type MoodTheme, useMood } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
+import { PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
 import LivePreview from "@/components/LivePreview";
 import "./CustomizePage.css";
 
@@ -249,6 +250,13 @@ export default function CustomizePage() {
   const looseImagePaths = isEditingSavedCustom
     ? readLoosePageMap(activeCapsule.custom_page_background_image_paths)
     : {};
+  // Coming from a preset mood, its artwork is the correct starting background for
+  // every page (home included), so the preview and editor show it instead of
+  // always falling back to the Twilight Reverie artwork.
+  const presetEditorImage =
+    !isEditingSavedCustom && activeCapsule.type !== "group"
+      ? PRESET_THEME_BACKGROUNDS[mood]
+      : undefined;
 
   const [selectedPage, setSelectedPage] = useState<EditablePage>("home");
   const [tab, setTab] = useState<StudioTab>("page");
@@ -279,11 +287,11 @@ export default function CustomizePage() {
       : createUniformPageColorMap(fallbackText)
   );
   const [pageImageUrls, setPageImageUrls] = useState<PageImageMap>({
-    home: looseImageUrls.home ?? "",
-    timeline: looseImageUrls.timeline ?? "",
-    gallery: looseImageUrls.gallery ?? "",
-    add: looseImageUrls.add ?? "",
-    settings: looseImageUrls.settings ?? "",
+    home: looseImageUrls.home ?? presetEditorImage ?? "",
+    timeline: looseImageUrls.timeline ?? presetEditorImage ?? "",
+    gallery: looseImageUrls.gallery ?? presetEditorImage ?? "",
+    add: looseImageUrls.add ?? presetEditorImage ?? "",
+    settings: looseImageUrls.settings ?? presetEditorImage ?? "",
   });
   const [pageImagePaths, setPageImagePaths] = useState<PageImageMap>({
     home: looseImagePaths.home ?? "",
@@ -917,11 +925,21 @@ export default function CustomizePage() {
     </div>
   );
 
+  // The editor backdrop is the home page's correct background right now:
+  // the chosen home image, then the capsule hero, then the current preset's artwork.
+  const customizeBackdropSrc =
+    pageImageUrls.home ||
+    activeCapsule.hero_image_url ||
+    (!isEditingSavedCustom && activeCapsule.type !== "group"
+      ? PRESET_THEME_BACKGROUNDS[mood]
+      : undefined) ||
+    (activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg");
+
   const settingsPath = `/capsule/${activeCapsule.id}/settings`;
 
   return (
     <div className="otc-cz">
-      <img src={activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg"} alt="" className="otc-cz-bg" />
+      <img src={customizeBackdropSrc} alt="" className="otc-cz-bg" />
       <div className="otc-cz-shade" aria-hidden="true" />
       <div className="otc-cz-inner">
         <header className="otc-cz-head">
