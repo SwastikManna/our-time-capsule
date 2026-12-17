@@ -1,7 +1,7 @@
 /* The in-capsule header: the landing page's header, coloured per mood below
    (Rose Glow gradient is the no-class default). */
 .otc-cap-header {
-  background: linear-gradient(135deg, hsl(334 85% 62%), hsl(320 82% 54%));
+  background: linear-gradient(135deg, hsl(334 85% 57%), hsl(320 82% 49%));
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid hsl(332 85% 58% / 0.55);
@@ -84,8 +84,24 @@
 .otc-cap-header .lp-nav .lp-nav-btn,
 .otc-cap-header .lp-nav-heart,
 .otc-cap-header .otc-cap-actions,
-.otc-cap-header .otc-cap-icon {
+.otc-cap-header .otc-cap-icon,
+.otc-cap-header .otc-chip,
+.otc-cap-header .otc-chip-name {
   color: var(--capsule-navbar-text-color, #ffffff);
+}
+.otc-cap-header .lp-logo {
+  font-weight: 600;
+}
+.otc-cap-header .lp-nav a,
+.otc-cap-header .lp-nav .lp-nav-btn,
+.otc-cap-header .otc-chip-name {
+  font-weight: 600;
+  opacity: 1;
+}
+.otc-cap-header .otc-chip:hover .otc-chip-name,
+.otc-cap-header .otc-chip.is-active .otc-chip-name {
+  color: var(--capsule-navbar-text-color, #ffffff);
+  text-shadow: none;
 }
 .otc-cap-header .lp-logo:hover,
 .otc-cap-header .lp-nav a:hover,
@@ -107,11 +123,11 @@
   border-bottom-color: hsl(262 60% 62% / 0.5);
 }
 .theme-azure .otc-cap-header {
-  background: linear-gradient(135deg, hsl(206 92% 60%), hsl(214 90% 48%));
+  background: linear-gradient(135deg, hsl(206 92% 52%), hsl(214 90% 44%));
   border-bottom-color: hsl(206 90% 68% / 0.6);
 }
 .theme-golden .otc-cap-header {
-  background: linear-gradient(135deg, hsl(44 100% 62%), hsl(30 97% 50%));
+  background: linear-gradient(135deg, hsl(45 100% 64%), hsl(32 98% 54%));
   border-bottom-color: hsl(38 95% 45% / 0.55);
 }
 .theme-night .otc-cap-header {
