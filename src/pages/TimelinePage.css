@@ -23,6 +23,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: brightness(var(--capsule-page-timeline-brightness, 1));
   z-index: 0;
 }
 .otc-tl-shade {
@@ -71,7 +72,7 @@
   gap: 0.9rem;
 }
 .otc-tl-head h1 {
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: clamp(1.5rem, 3vw, 2.1rem);
   font-weight: 600;
   line-height: 1.1;
@@ -92,7 +93,7 @@
 }
 .otc-tl-head p {
   margin-top: 0.2rem;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-style: italic;
   font-size: 1rem;
   color: color-mix(in srgb, var(--otc-text) 85%, transparent);
@@ -278,7 +279,7 @@
 }
 .otc-tl-title {
   margin-top: 0.5rem;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: clamp(1.6rem, 2.6vw, 2.2rem);
   font-weight: 600;
   line-height: 1.05;
@@ -296,7 +297,7 @@
   display: none;
 }
 .otc-tl-desc {
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-style: italic;
   font-size: 1.12rem;
   line-height: 1.45;
@@ -484,7 +485,7 @@
   justify-content: center;
   gap: 1rem;
   color: color-mix(in srgb, var(--otc-text) 85%, transparent);
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: 1.4rem;
 }
 .otc-tl-empty svg {

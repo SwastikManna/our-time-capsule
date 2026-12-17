@@ -16,6 +16,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: brightness(var(--capsule-page-add-brightness, 1));
   z-index: 0;
 }
 .otc-mf-shade {
@@ -57,7 +58,7 @@
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--otc-accent) 70%, transparent));
 }
 .otc-mf-head h1 {
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: clamp(1.55rem, 3.2vh, 2.1rem);
   font-weight: 600;
   line-height: 1.1;
@@ -70,7 +71,7 @@
   gap: 1rem;
   max-width: 44rem;
   margin: 0.2rem auto 0;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-style: italic;
   font-size: 1rem;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
@@ -147,7 +148,7 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--otc-text);
@@ -237,7 +238,7 @@ textarea.otc-input {
   border: 1.5px dashed color-mix(in srgb, var(--otc-accent) 45%, transparent);
   background: rgba(40, 20, 55, 0.2);
   color: color-mix(in srgb, var(--otc-text) 90%, transparent);
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: 1.05rem;
   text-align: center;
   cursor: pointer;
@@ -307,7 +308,7 @@ textarea.otc-input {
   border-radius: 999px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--otc-accent) 55%, white), var(--otc-accent));
   color: #2a1530;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", serif);
   font-size: 1.3rem;
   font-weight: 700;
   cursor: pointer;

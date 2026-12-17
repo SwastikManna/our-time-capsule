@@ -87,6 +87,9 @@ export type Database = {
           custom_navbar_color: string | null
           custom_navbar_text_color: string | null
           custom_page_background_opacities: Json | null
+          custom_page_background_brightness: Json | null
+          custom_font_family: string | null
+          custom_font_scale: string | null
           custom_page_backgrounds: Json | null
           custom_page_background_image_paths: Json | null
           custom_page_background_images: Json | null
@@ -121,6 +124,9 @@ export type Database = {
           custom_navbar_color?: string | null
           custom_navbar_text_color?: string | null
           custom_page_background_opacities?: Json | null
+          custom_page_background_brightness?: Json | null
+          custom_font_family?: string | null
+          custom_font_scale?: string | null
           custom_page_backgrounds?: Json | null
           custom_page_background_image_paths?: Json | null
           custom_page_background_images?: Json | null
@@ -155,6 +161,9 @@ export type Database = {
           custom_navbar_color?: string | null
           custom_navbar_text_color?: string | null
           custom_page_background_opacities?: Json | null
+          custom_page_background_brightness?: Json | null
+          custom_font_family?: string | null
+          custom_font_scale?: string | null
           custom_page_backgrounds?: Json | null
           custom_page_background_image_paths?: Json | null
           custom_page_background_images?: Json | null

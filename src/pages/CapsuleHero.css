@@ -110,7 +110,7 @@
 .otc-hero-top {
   display: block;
   padding: 0 0.1em;
-  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
   font-size: clamp(1.7rem, min(5cqw, 8.4cqh), 3.9rem);
   font-weight: 500;
   letter-spacing: -0.01em;

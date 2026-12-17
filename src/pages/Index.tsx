@@ -52,6 +52,15 @@ function getHomeTextColorFromCapsule(raw: unknown): string | null {
   return typeof map.home === "string" && map.home.length > 0 ? map.home : null;
 }
 
+function getHomeBrightnessFromCapsule(raw: unknown): number {
+  if (!raw || typeof raw !== "object") return 1;
+  const map = raw as Record<string, unknown>;
+  const value = map.home;
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.min(Math.max(value, 0.5), 1.5)
+    : 1;
+}
+
 // Crossfades between hero artwork when the theme (and therefore the image) changes:
 // the old image stays underneath while the new one fades in over ~1s, so there is
 // never a flash of empty background. The fade only plays on an actual change, not on mount.
@@ -184,6 +193,10 @@ export default function Index() {
   const heroBrightness = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_brightness ?? 1, 0.4), 1.8)
     : 1;
+  const homePageBrightness = isCustomMood
+    ? getHomeBrightnessFromCapsule(activeCapsule?.custom_page_background_brightness)
+    : 1;
+  const heroFilterBrightness = heroBrightness * homePageBrightness;
   const heroOverlayOpacity = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_overlay_opacity ?? (isGroupCapsule ? 0.62 : 0.3), 0), 1)
     : isGroupCapsule
@@ -222,7 +235,7 @@ export default function Index() {
         <CrossfadeHeroImage
           src={heroSrc}
           className="otc-hero-img"
-          style={{ filter: `brightness(${heroBrightness})` }}
+          style={{ filter: `brightness(${heroFilterBrightness})` }}
           width={1933}
           height={814}
           onError={handleHeroError}
@@ -339,7 +352,7 @@ export default function Index() {
       <CrossfadeHeroImage
         src={heroSrc}
         className="otc-home-bg"
-        style={{ filter: `brightness(${heroBrightness})` }}
+        style={{ filter: `brightness(${heroFilterBrightness})` }}
         onError={handleHeroError}
       />
       <div className="otc-home-shade" aria-hidden="true" />

@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Playfair Display', 'serif'],
+        display: ['var(--font-display)', 'Playfair Display', 'serif'],
         script: ['Dancing Script', 'cursive'],
-        body: ['Nunito', 'sans-serif'],
+        body: ['var(--font-body)', 'Nunito', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

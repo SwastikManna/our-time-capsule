@@ -13,7 +13,7 @@
   overflow: hidden;
   padding: clamp(0.75rem, 2vw, 1.4rem) clamp(0.75rem, 3vw, 2.5rem);
   background: #140b24;
-  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
   color: var(--otc-text);
   font-variant-numeric: lining-nums;
 }
@@ -26,6 +26,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 22% 68%;
+  filter: brightness(var(--capsule-page-home-brightness, 1));
 }
 
 .otc-home-shade {

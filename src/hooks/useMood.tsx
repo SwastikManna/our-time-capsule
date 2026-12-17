@@ -76,6 +76,23 @@ function hexLuminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+export type CapsuleFontFamily = "serif" | "script" | "sans";
+export type CapsuleFontScale = "compact" | "default" | "large";
+
+const FONT_FAMILY_STACKS: Record<CapsuleFontFamily, string> = {
+  serif: "'Cormorant Garamond', 'Playfair Display', serif",
+  script: "'Dancing Script', 'Cormorant Garamond', cursive",
+  sans: "'Nunito', sans-serif",
+};
+
+function isFontFamily(value: unknown): value is CapsuleFontFamily {
+  return value === "serif" || value === "script" || value === "sans";
+}
+
+function isFontScale(value: unknown): value is CapsuleFontScale {
+  return value === "compact" || value === "default" || value === "large";
+}
+
 function readColorMap(value: unknown) {
   if (!value || typeof value !== "object") return {};
   const obj = value as Record<string, unknown>;
@@ -202,6 +219,9 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     const pageBackgroundOpacities = readNumberMap(activeCapsule?.custom_page_background_opacities);
     const pageSurfaceColors = readColorMap(activeCapsule?.custom_page_surface_colors);
     const pageSurfaceOpacities = readNumberMap(activeCapsule?.custom_page_surface_opacities);
+    const pageBrightnesses = readNumberMap(activeCapsule?.custom_page_background_brightness);
+    const fontFamily = activeCapsule?.custom_font_family;
+    const fontScale = activeCapsule?.custom_font_scale;
     const hasCustomTheme = mood === "custom" && Boolean(
       navbarColor ||
         backgroundColor ||
@@ -212,7 +232,10 @@ export function MoodProvider({ children }: { children: ReactNode }) {
         Object.keys(pageNavbarColors).length ||
         Object.keys(pageBackgroundOpacities).length ||
         Object.keys(pageSurfaceColors).length ||
-        Object.keys(pageSurfaceOpacities).length
+        Object.keys(pageSurfaceOpacities).length ||
+        Object.keys(pageBrightnesses).length ||
+        isFontFamily(fontFamily) ||
+        isFontScale(fontScale)
     );
 
     if (!hasCustomTheme) {
@@ -268,6 +291,15 @@ export function MoodProvider({ children }: { children: ReactNode }) {
       root.style.removeProperty("--capsule-page-add-surface-tint");
       root.style.removeProperty("--capsule-page-settings-surface-tint");
       root.style.removeProperty("--capsule-highlight-color");
+      root.style.removeProperty("--capsule-page-home-brightness");
+      root.style.removeProperty("--capsule-page-gallery-brightness");
+      root.style.removeProperty("--capsule-page-timeline-brightness");
+      root.style.removeProperty("--capsule-page-add-brightness");
+      root.style.removeProperty("--capsule-page-settings-brightness");
+      root.style.removeProperty("--capsule-font-display");
+      root.style.removeProperty("--font-display");
+      root.style.removeProperty("--font-body");
+      root.style.removeProperty("font-size");
       root.style.removeProperty("--primary");
       root.style.removeProperty("--ring");
       return;
@@ -376,6 +408,23 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--capsule-page-add-surface-tint", hexToRgba(surfaceAdd, surfaceOpacityAdd));
     root.style.setProperty("--capsule-page-settings-surface-tint", hexToRgba(surfaceSettings, surfaceOpacitySettings));
 
+    const clampBrightness = (value: number | undefined) => `${Math.min(Math.max(value ?? 1, 0.5), 1.5)}`;
+    root.style.setProperty("--capsule-page-home-brightness", clampBrightness(pageBrightnesses.home));
+    root.style.setProperty("--capsule-page-gallery-brightness", clampBrightness(pageBrightnesses.gallery));
+    root.style.setProperty("--capsule-page-timeline-brightness", clampBrightness(pageBrightnesses.timeline));
+    root.style.setProperty("--capsule-page-add-brightness", clampBrightness(pageBrightnesses.add));
+    root.style.setProperty("--capsule-page-settings-brightness", clampBrightness(pageBrightnesses.settings));
+
+    if (isFontFamily(fontFamily)) {
+      const stack = FONT_FAMILY_STACKS[fontFamily];
+      root.style.setProperty("--capsule-font-display", stack);
+      root.style.setProperty("--font-display", stack);
+      root.style.setProperty("--font-body", "'Nunito', sans-serif");
+    }
+    if (fontScale === "compact") root.style.fontSize = "15px";
+    else if (fontScale === "large") root.style.fontSize = "17.5px";
+    else root.style.removeProperty("font-size");
+
     root.style.setProperty("--capsule-page-home-navbar", pageNavbarColors.home ?? resolvedNavbarColor);
     root.style.setProperty("--capsule-page-gallery-navbar", pageNavbarColors.gallery ?? resolvedNavbarColor);
     root.style.setProperty("--capsule-page-timeline-navbar", pageNavbarColors.timeline ?? resolvedNavbarColor);
@@ -386,6 +435,9 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     activeCapsule?.custom_background_color,
     activeCapsule?.custom_background_opacity,
     activeCapsule?.custom_highlight_color,
+    activeCapsule?.custom_font_family,
+    activeCapsule?.custom_font_scale,
+    activeCapsule?.custom_page_background_brightness,
     activeCapsule?.custom_navbar_color,
     activeCapsule?.custom_navbar_text_color,
     activeCapsule?.custom_page_background_opacities,
