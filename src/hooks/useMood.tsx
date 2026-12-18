@@ -141,8 +141,8 @@ export function MoodProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem("timecapsule-mood");
     return (stored as MoodTheme) || "soft-love";
   });
-  // The live preview always shows the custom theme and never touches the saved mood.
-  // Otherwise a capsule's saved mood is shared by every member, so it wins over this browser's stored choice.
+  // A capsule's saved mood is shared by every member, so it wins over this browser's stored choice.
+  // The preview frame never writes the saved mood (setMood below is a no-op there).
   const capsuleMood = isMoodTheme(activeCapsule?.theme_mood) ? activeCapsule.theme_mood : null;
   // In the preview frame, a preset capsule renders as that preset (matching the real
   // page exactly) until the editor sends a draft marked theme_mood:"custom".
@@ -196,16 +196,19 @@ export function MoodProvider({ children }: { children: ReactNode }) {
   }, [activeCapsule?.type]);
 
   useEffect(() => {
-    if (previewing) return;
-    localStorage.setItem("timecapsule-mood", mood);
-    if (mood !== "custom") {
-      localStorage.setItem("timecapsule-last-prebuilt-mood", mood);
+    // The preview frame still needs the theme class (it renders the real preset
+    // page); only the localStorage writes are skipped there.
+    if (!previewing) {
+      localStorage.setItem("timecapsule-mood", mood);
+      if (mood !== "custom") {
+        localStorage.setItem("timecapsule-last-prebuilt-mood", mood);
+      }
     }
     const root = document.documentElement;
     root.classList.remove("theme-twilight", "theme-azure", "theme-golden", "theme-night", "theme-crimson");
     const cls = moodClasses[mood];
     if (cls) root.classList.add(cls);
-  }, [mood]);
+  }, [mood, previewing]);
 
   useEffect(() => {
     const root = document.documentElement;
