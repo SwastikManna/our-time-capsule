@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronDown,
+  Copy,
   Image as ImageIcon,
   ImagePlus,
   Palette,
@@ -766,6 +767,34 @@ export default function CustomizePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mood]);
 
+  // Copy every per-page setting from the page being edited to all pages at once.
+  // (Fonts and the hero title colour are already capsule-wide, so they need no copy.)
+  const applyCurrentPageToAllPages = () => {
+    const src = selectedPage;
+    const uniform = <T,>(value: T): Record<EditablePage, T> => ({
+      home: value,
+      timeline: value,
+      gallery: value,
+      add: value,
+      settings: value,
+    });
+    setPageNavbarColors(createUniformPageColorMap(pageNavbarColors[src]));
+    setPageNavbarTextColors(createUniformPageColorMap(pageNavbarTextColors[src]));
+    setPageBackgrounds(createUniformPageColorMap(pageBackgrounds[src]));
+    setPageSurfaceColors(createUniformPageColorMap(pageSurfaceColors[src]));
+    setPageTextColors(createUniformPageColorMap(pageTextColors[src]));
+    setPageBackgroundOpacities(createUniformPageOpacityMap(pageBackgroundOpacities[src]));
+    setPageSurfaceOpacities(createUniformPageOpacityMap(pageSurfaceOpacities[src]));
+    setPageBackgroundBrightness(createUniformPageOpacityMap(pageBackgroundBrightness[src]));
+    setPageImageUrls(uniform(pageImageUrls[src]));
+    // Only the source page keeps ownership of the saved storage file, so clearing
+    // the image on a copied page later can't delete the shared file.
+    setPageImagePaths({ ...uniform(""), [src]: pageImagePaths[src] });
+    const srcFile = pageImageFiles[src];
+    setPageImageFiles(srcFile ? uniform(srcFile) : {});
+    toast.success(`Copied ${pageOptions.find((p) => p.id === src)?.label ?? "page"} settings to all pages`);
+  };
+
   const saveCustomization = async () => {
     if (!isCapsuleAdmin) return;
     setIsSaving(true);
@@ -1193,6 +1222,16 @@ export default function CustomizePage() {
               <Sparkles className="w-4 h-4" /> Customization Properties
             </p>
             <div className="otc-cz-props-body">
+              {(tab === "page" || tab === "typography") && (
+                <button
+                  type="button"
+                  className="otc-cz-ghost"
+                  onClick={applyCurrentPageToAllPages}
+                  disabled={!isCapsuleAdmin}
+                >
+                  <Copy className="h-4 w-4" /> Apply to all pages
+                </button>
+              )}
 
               {tab === "page" && (
                 <>
