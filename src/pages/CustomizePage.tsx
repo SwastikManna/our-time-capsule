@@ -344,6 +344,8 @@ export default function CustomizePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [themeName, setThemeName] = useState("");
   const [expandedFields, setExpandedFields] = useState<Record<string, boolean>>({});
+  const [pageMenuOpen, setPageMenuOpen] = useState(false);
+  const [homeMenuOpen, setHomeMenuOpen] = useState(false);
   const [savedThemes, setSavedThemes] = useState<SavedThemeSet[]>(
     readThemeSets(activeCapsule.custom_themes)
   );
@@ -938,20 +940,7 @@ export default function CustomizePage() {
     </div>
   );
 
-  const pagePills = (
-    <div className="otc-cz-pills otc-cz-pills-compact">
-      {pageOptions.map((page) => (
-        <button
-          key={page.id}
-          type="button"
-          className={selectedPage === page.id ? "is-active" : undefined}
-          onClick={() => setSelectedPage(page.id)}
-        >
-          {page.label}
-        </button>
-      ))}
-    </div>
-  );
+  const currentPageLabel = pageOptions.find((page) => page.id === selectedPage)?.label ?? "Home";
 
   // The editor backdrop is the home page's correct background right now:
   // the chosen home image, then the capsule hero, then the current preset's artwork.
@@ -1009,17 +998,88 @@ export default function CustomizePage() {
               <span>
                 <Sparkles className="w-4 h-4" /> Our Time Capsule
               </span>
-              <div className="otc-cz-preview-pages">
-                {pagePills}
+              <div
+                className="otc-cz-preview-pages"
+                onMouseLeave={() => {
+                  setPageMenuOpen(false);
+                  setHomeMenuOpen(false);
+                }}
+              >
+                <div className="otc-cz-dropdown-wrap">
+                  <button
+                    type="button"
+                    className="otc-cz-dropdown-btn"
+                    aria-haspopup="menu"
+                    aria-expanded={pageMenuOpen}
+                    onClick={() => {
+                      setPageMenuOpen((value) => !value);
+                      setHomeMenuOpen(false);
+                    }}
+                  >
+                    {currentPageLabel}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${pageMenuOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {pageMenuOpen && (
+                    <div className="otc-cz-dropdown-panel" role="menu" aria-label="Choose page">
+                      {pageOptions.map((page) => (
+                        <button
+                          key={page.id}
+                          type="button"
+                          role="menuitem"
+                          className={`otc-cz-dropdown-item${selectedPage === page.id ? " is-active" : ""}`}
+                          onClick={() => {
+                            setSelectedPage(page.id);
+                            setPageMenuOpen(false);
+                          }}
+                        >
+                          {page.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 {selectedPage === "home" && (
-                  <span className="otc-cz-toggle">
-                    <button type="button" className={homeView === "cover" ? "is-active" : undefined} onClick={() => setHomeView("cover")}>
-                      Cover
+                  <div className="otc-cz-dropdown-wrap">
+                    <button
+                      type="button"
+                      className="otc-cz-dropdown-btn"
+                      aria-haspopup="menu"
+                      aria-expanded={homeMenuOpen}
+                      onClick={() => {
+                        setHomeMenuOpen((value) => !value);
+                        setPageMenuOpen(false);
+                      }}
+                    >
+                      {homeView === "cover" ? "Cover" : "Memories"}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${homeMenuOpen ? "rotate-180" : ""}`} />
                     </button>
-                    <button type="button" className={homeView === "memories" ? "is-active" : undefined} onClick={() => setHomeView("memories")}>
-                      Memories
-                    </button>
-                  </span>
+                    {homeMenuOpen && (
+                      <div className="otc-cz-dropdown-panel" role="menu" aria-label="Home view">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={`otc-cz-dropdown-item${homeView === "cover" ? " is-active" : ""}`}
+                          onClick={() => {
+                            setHomeView("cover");
+                            setHomeMenuOpen(false);
+                          }}
+                        >
+                          Cover
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={`otc-cz-dropdown-item${homeView === "memories" ? " is-active" : ""}`}
+                          onClick={() => {
+                            setHomeView("memories");
+                            setHomeMenuOpen(false);
+                          }}
+                        >
+                          Memories
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
