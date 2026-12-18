@@ -354,6 +354,50 @@ export default function CustomizePage() {
   );
   const hasSyncedSelectedThemeOnLoad = useRef(false);
 
+  const buildEditorSnapshot = (v: Record<string, unknown>) =>
+    JSON.stringify({
+      pageNavbarColors: v.pageNavbarColors,
+      pageNavbarTextColors: v.pageNavbarTextColors,
+      pageBackgrounds: v.pageBackgrounds,
+      pageSurfaceColors: v.pageSurfaceColors,
+      pageTextColors: v.pageTextColors,
+      pageImageUrls: v.pageImageUrls,
+      pageImagePaths: v.pageImagePaths,
+      pageBackgroundOpacities: v.pageBackgroundOpacities,
+      pageSurfaceOpacities: v.pageSurfaceOpacities,
+      pageBackgroundBrightness: v.pageBackgroundBrightness,
+      fontFamily: v.fontFamily,
+      fontScale: v.fontScale,
+      heroTitleColor: v.heroTitleColor,
+      heroBrightness: v.heroBrightness,
+      heroImageOpacity: v.heroImageOpacity,
+      heroMistOpacity: v.heroMistOpacity,
+      highlightColor: v.highlightColor,
+    });
+
+  const initialEditorSnapshotRef = useRef<string | null>(null);
+  if (initialEditorSnapshotRef.current === null) {
+    initialEditorSnapshotRef.current = buildEditorSnapshot({
+      pageNavbarColors,
+      pageNavbarTextColors,
+      pageBackgrounds,
+      pageSurfaceColors,
+      pageTextColors,
+      pageImageUrls,
+      pageImagePaths,
+      pageBackgroundOpacities,
+      pageSurfaceOpacities,
+      pageBackgroundBrightness,
+      fontFamily,
+      fontScale,
+      heroTitleColor,
+      heroBrightness,
+      heroImageOpacity,
+      heroMistOpacity,
+      highlightColor,
+    });
+  }
+
   const pageFileInputRef = useRef<HTMLInputElement>(null);
 
   const pageTint = useMemo(
@@ -690,6 +734,31 @@ export default function CustomizePage() {
     setHeroMistOpacity(defaults.heroMist);
     setHighlightColor(defaults.highlight);
     setSelectedThemeName("__none__");
+    initialEditorSnapshotRef.current = buildEditorSnapshot({
+      pageNavbarColors: createUniformPageColorMap(defaults.navbar),
+      pageNavbarTextColors: createUniformPageColorMap(defaults.navbarText),
+      pageBackgrounds: createUniformPageColorMap(defaults.background),
+      pageSurfaceColors: createUniformPageColorMap(defaults.background),
+      pageTextColors: createUniformPageColorMap(defaults.text),
+      pageImageUrls: {
+        home: presetImage,
+        timeline: presetImage,
+        gallery: presetImage,
+        add: presetImage,
+        settings: presetImage,
+      },
+      pageImagePaths: createEmptyPageImageMap(),
+      pageBackgroundOpacities: createUniformPageOpacityMap(0.68),
+      pageSurfaceOpacities: createUniformPageOpacityMap(0.55),
+      pageBackgroundBrightness: createUniformPageOpacityMap(1),
+      fontFamily: "serif",
+      fontScale: "default",
+      heroTitleColor: defaults.heroTitle,
+      heroBrightness: 1,
+      heroImageOpacity: defaultHeroOverlay,
+      heroMistOpacity: defaults.heroMist,
+      highlightColor: defaults.highlight,
+    });
   };
 
   useEffect(() => {
@@ -840,8 +909,35 @@ export default function CustomizePage() {
   };
 
   // Everything the editor shows, in the same shape the capsule stores it. The preview frame overlays this on the saved capsule.
+  // Coming from a preset with no edits yet, send no draft at all: the frame then renders the real
+  // preset page, so its colours match the actual page exactly. The first edit sends the draft
+  // marked as custom, and the preview switches to the custom rendering being built.
+  const editorSnapshot = buildEditorSnapshot({
+    pageNavbarColors,
+    pageNavbarTextColors,
+    pageBackgrounds,
+    pageSurfaceColors,
+    pageTextColors,
+    pageImageUrls,
+    pageImagePaths,
+    pageBackgroundOpacities,
+    pageSurfaceOpacities,
+    pageBackgroundBrightness,
+    fontFamily,
+    fontScale,
+    heroTitleColor,
+    heroBrightness,
+    heroImageOpacity,
+    heroMistOpacity,
+    highlightColor,
+  });
+  const isPristinePreset =
+    !isEditingSavedCustom && editorSnapshot === initialEditorSnapshotRef.current;
   const draft = useMemo(
-    () => ({
+    () =>
+      isPristinePreset
+        ? null
+        : ({
       custom_navbar_color: pageNavbarColors.home,
       custom_navbar_text_color: pageNavbarTextColors.home,
       custom_background_color: pageBackgrounds.home,
@@ -863,6 +959,7 @@ export default function CustomizePage() {
       custom_font_scale: fontScale,
       custom_page_text_colors: pageTextColors,
       custom_page_background_images: pageImageUrls,
+      theme_mood: "custom",
     }),
     [
       heroBrightness,
@@ -881,6 +978,7 @@ export default function CustomizePage() {
       fontFamily,
       fontScale,
       pageTextColors,
+      isPristinePreset,
     ]
   );
   const previewBase = `/capsule/${activeCapsule.id}`;

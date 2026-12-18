@@ -14,7 +14,7 @@ export default function LivePreview({
 }: {
   /** Path of the page to show, e.g. /capsule/123/timeline */
   path: string;
-  draft: Record<string, unknown>;
+  draft: Record<string, unknown> | null;
   query?: string;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);

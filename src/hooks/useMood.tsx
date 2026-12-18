@@ -144,7 +144,9 @@ export function MoodProvider({ children }: { children: ReactNode }) {
   // The live preview always shows the custom theme and never touches the saved mood.
   // Otherwise a capsule's saved mood is shared by every member, so it wins over this browser's stored choice.
   const capsuleMood = isMoodTheme(activeCapsule?.theme_mood) ? activeCapsule.theme_mood : null;
-  const mood: MoodTheme = previewing ? "custom" : capsuleMood ?? storedMood;
+  // In the preview frame, a preset capsule renders as that preset (matching the real
+  // page exactly) until the editor sends a draft marked theme_mood:"custom".
+  const mood: MoodTheme = previewing ? capsuleMood ?? "custom" : capsuleMood ?? storedMood;
   const setMood = (next: MoodTheme) => {
     if (previewing) return;
     const capsuleId = activeCapsule?.id;

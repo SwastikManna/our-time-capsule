@@ -277,6 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             name: trimmedName || fallbackName,
             type,
             created_by: session.user.id,
+            theme_mood: type === "group" ? "azure-skies" : "twilight-reverie",
           })
           .select("*")
           .single();

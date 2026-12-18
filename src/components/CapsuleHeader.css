@@ -90,7 +90,7 @@
   color: var(--capsule-navbar-text-color, #ffffff);
 }
 .otc-cap-header .lp-logo {
-  font-weight: 600;
+  font-weight: 700;
 }
 .otc-cap-header .lp-nav a,
 .otc-cap-header .lp-nav .lp-nav-btn,
@@ -137,6 +137,15 @@
 .theme-crimson .otc-cap-header {
   background: linear-gradient(135deg, hsl(354 64% 36%), hsl(344 60% 25%));
   border-bottom-color: hsl(354 68% 52% / 0.5);
+}
+
+/* The rule beside the logo follows the navbar text colour so it stays visible on light themes. */
+.otc-cap-header .lp-rule {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 55%, transparent),
+    color-mix(in srgb, var(--capsule-navbar-text-color, #ffffff) 15%, transparent)
+  );
 }
 
 /* Custom themes can pick their own header text colour. */
