@@ -15,14 +15,15 @@ export default function CustomizeFab() {
   return (
     <Link
       to={`/capsule/${activeCapsule.id}/customize`}
-      className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-elevated transition-transform hover:-translate-y-0.5"
+      aria-label="Customize"
+      title="Customize"
+      className="fixed bottom-6 right-6 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full shadow-elevated transition-transform hover:-translate-y-0.5"
       style={{
         background: "var(--capsule-navbar-color)",
         color: "var(--capsule-navbar-text-color, #ffffff)",
       }}
     >
-      <Palette className="h-4 w-4" aria-hidden="true" />
-      Customize
+      <Palette className="h-6 w-6" aria-hidden="true" />
     </Link>
   );
 }

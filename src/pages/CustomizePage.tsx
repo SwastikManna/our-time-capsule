@@ -1301,6 +1301,24 @@ export default function CustomizePage() {
               {tab === "advanced" && (
                 <>
                   <div className="otc-cz-field">
+                    <span className="otc-cz-label">Preset Theme</span>
+                    <select
+                      className="otc-cz-select"
+                      value={mood}
+                      onChange={(event) => setMood(event.target.value as MoodTheme)}
+                      disabled={!isCapsuleAdmin}
+                      aria-label="Preset theme"
+                    >
+                      <option value="twilight-reverie">Twilight Reverie</option>
+                      <option value="soft-love">Rose Glow</option>
+                      <option value="azure-skies">Azure Dreams</option>
+                      <option value="golden-memories">Golden Hour</option>
+                      <option value="night-nostalgia">Midnight Whispers</option>
+                      <option value="crimson-velvet">Crimson Romance</option>
+                      <option value="custom">Your Own World</option>
+                    </select>
+                  </div>
+                  <div className="otc-cz-field">
                     <span className="otc-cz-label">Saved Theme Sets</span>
                     <select
                       className="otc-cz-select"

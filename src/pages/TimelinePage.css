@@ -347,7 +347,8 @@
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
+  flex-wrap: nowrap;
+  align-items: flex-start;
   gap: 0.6rem;
   margin: 0.6rem clamp(1rem, 3vw, 2.5rem) 1rem;
   padding: 0.5rem 0.9rem;
@@ -362,6 +363,8 @@
 }
 .otc-tl-strip-arrow {
   flex: none;
+  /* Centred on the timeline line (strip padding + track padding + line offset). */
+  margin-top: 0.9rem;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
@@ -472,6 +475,8 @@
 }
 .otc-tl-viewall {
   flex: none;
+  /* Centred on the timeline line, same as the arrows. */
+  margin-top: 0.85rem;
 }
 
 /* Empty state */
@@ -513,6 +518,11 @@
   .otc-tl-strip {
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+  }
+  .otc-tl-strip-arrow,
+  .otc-tl-viewall {
+    margin-top: 0;
   }
   .otc-tl-track {
     flex-basis: 100%;

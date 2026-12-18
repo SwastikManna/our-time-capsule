@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import CapsulesMenu from "@/components/CapsulesMenu";
-import MoodSelector from "@/components/MoodSelector";
 import NotificationBell from "@/components/NotificationBell";
 import ProfileChip from "@/components/ProfileChip";
 import { useAuth } from "@/hooks/useAuth";
@@ -90,7 +89,6 @@ export default function Navbar() {
             <span className="otc-cap-chip-type">{activeCapsule.type}</span>
           </span>
         )}
-        <MoodSelector textColor={pageNavbarTextColor} />
         <NotificationBell className="otc-cap-icon" />
         <ProfileChip />
       </div>
