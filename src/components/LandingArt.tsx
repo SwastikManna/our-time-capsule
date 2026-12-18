@@ -7,20 +7,24 @@ export function AnimatedHourglass({ className = "" }: { className?: string }) {
       focusable="false"
     >
       <defs>
+        {/* Clips trace the glass walls exactly, so the sand fills the bulbs edge to edge. */}
         <clipPath id="lp-hg-top-clip">
-          <path d="M6 4 H18 V7.5 C18 11 13.2 13.6 12 16 C10.8 13.6 6 11 6 7.5 Z" />
+          <path d="M5.5 2.5 H18.5 V7.5 C18.5 11.5 13.5 13.8 12.6 16 H11.4 C10.5 13.8 5.5 11.5 5.5 7.5 Z" />
         </clipPath>
         <clipPath id="lp-hg-bottom-clip">
-          <path d="M12 16 C13.2 18.4 18 21 18 24.5 V28 H6 V24.5 C6 21 10.8 18.4 12 16 Z" />
+          <path d="M11.4 16 H12.6 C13.5 18.2 18.5 20.5 18.5 24.5 V29.5 H5.5 V24.5 C5.5 20.5 10.5 18.2 11.4 16 Z" />
         </clipPath>
       </defs>
       <g clipPath="url(#lp-hg-top-clip)">
-        <rect className="lp-hg-sand-top" x="5" y="4" width="14" height="12" />
+        <rect className="lp-hg-sand-top" x="5.5" y="2.5" width="13" height="13.5" />
       </g>
       <g clipPath="url(#lp-hg-bottom-clip)">
-        <path className="lp-hg-sand-bottom" d="M5 28 L12 17 L19 28 Z" />
+        <path
+          className="lp-hg-sand-bottom"
+          d="M5.5 29.5 V24.5 C5.5 21.5 9 18.5 12 17.8 C15 18.5 18.5 21.5 18.5 24.5 V29.5 Z"
+        />
       </g>
-      <line className="lp-hg-stream" x1="12" y1="15.4" x2="12" y2="27" />
+      <line className="lp-hg-stream" x1="12" y1="16" x2="12" y2="28.4" />
       <path
         className="lp-hg-glass"
         d="M5.5 2.5 V7.5 C5.5 11.5 10.5 13.8 11.4 16 C10.5 18.2 5.5 20.5 5.5 24.5 V29.5 M18.5 2.5 V7.5 C18.5 11.5 13.5 13.8 12.6 16 C13.5 18.2 18.5 20.5 18.5 24.5 V29.5"
