@@ -21,10 +21,10 @@ export function AnimatedHourglass({ className = "" }: { className?: string }) {
       <g clipPath="url(#lp-hg-bottom-clip)">
         <path
           className="lp-hg-sand-bottom"
-          d="M5.5 29.5 V24.5 C5.5 21.5 9 18.5 12 17.8 C15 18.5 18.5 21.5 18.5 24.5 V29.5 Z"
+          d="M11.4 16 H12.6 C13.5 18.2 18.5 20.5 18.5 24.5 V29.5 H5.5 V24.5 C5.5 20.5 10.5 18.2 11.4 16 Z"
         />
       </g>
-      <line className="lp-hg-stream" x1="12" y1="16" x2="12" y2="28.4" />
+      <line className="lp-hg-stream" x1="12" y1="16" x2="12" y2="29.5" />
       <path
         className="lp-hg-glass"
         d="M5.5 2.5 V7.5 C5.5 11.5 10.5 13.8 11.4 16 C10.5 18.2 5.5 20.5 5.5 24.5 V29.5 M18.5 2.5 V7.5 C18.5 11.5 13.5 13.8 12.6 16 C13.5 18.2 18.5 20.5 18.5 24.5 V29.5"
