@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
@@ -33,8 +34,35 @@ async function attachSignedUrls(events: Event[]): Promise<Event[]> {
   }));
 }
 
+/** Keeps memory lists live: any member's create/edit/delete (or photo change)
+ *  refetches this capsule's events, so nobody has to refresh to see updates. */
+function useCapsuleEventsRealtime(capsuleId: string | undefined) {
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    if (!capsuleId) return;
+    const invalidate = () => {
+      void qc.invalidateQueries({ queryKey: ["events", capsuleId] });
+    };
+    const channel = supabase
+      .channel(`capsule-events-${capsuleId}-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "events", filter: `capsule_id=eq.${capsuleId}` },
+        invalidate
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "event_images" }, invalidate)
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [capsuleId, qc]);
+}
+
 export function useEvents() {
   const { activeCapsule } = useAuth();
+  useCapsuleEventsRealtime(activeCapsule?.id);
 
   return useQuery({
     queryKey: ["events", activeCapsule?.id],
@@ -54,6 +82,7 @@ export function useEvents() {
 
 export function useEvent(id: string | undefined) {
   const { activeCapsule } = useAuth();
+  useCapsuleEventsRealtime(activeCapsule?.id);
 
   return useQuery({
     queryKey: ["events", activeCapsule?.id, id],
