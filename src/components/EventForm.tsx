@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { X, ImagePlus, Sparkles, Star, CalendarDays, FileText, Tag, Image as ImageIcon, ArrowRight } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
 
+const MAX_TITLE_LENGTH = 20;
+
 interface EventDraft {
   title: string;
   description: string;
@@ -47,7 +49,7 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
 
     try {
       const draft = JSON.parse(rawDraft) as Partial<EventDraft>;
-      setTitle(draft.title ?? "");
+      setTitle((draft.title ?? "").slice(0, MAX_TITLE_LENGTH));
       setDescription(draft.description ?? "");
       setEventDate(draft.eventDate ?? "");
       setTags(draft.tags ?? []);
@@ -116,7 +118,14 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
     if (draftStorageKey && !initialData) {
       localStorage.removeItem(draftStorageKey);
     }
-    onSubmit({ title, description, event_date: eventDate, tags, files, removedImageIds });
+    onSubmit({
+      title: title.slice(0, MAX_TITLE_LENGTH),
+      description,
+      event_date: eventDate,
+      tags,
+      files,
+      removedImageIds,
+    });
   };
 
   return (
@@ -135,11 +144,15 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
           <input
             id="title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => setTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))}
             placeholder="e.g. Our First Adventure..."
             required
+            maxLength={MAX_TITLE_LENGTH}
             className="otc-input"
           />
+          <span className="otc-char-count">
+            {title.length}/{MAX_TITLE_LENGTH}
+          </span>
         </div>
 
         <div className="otc-field">

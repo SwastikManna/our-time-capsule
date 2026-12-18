@@ -158,6 +158,12 @@
   height: 1.15rem;
   color: var(--otc-accent);
 }
+.otc-char-count {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0.75;
+}
 .otc-input {
   width: 100%;
   min-height: 2.4rem;
