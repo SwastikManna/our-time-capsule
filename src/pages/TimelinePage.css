@@ -364,7 +364,7 @@
 .otc-tl-strip-arrow {
   flex: none;
   /* Centred on the timeline line (strip padding + track padding + line offset). */
-  margin-top: 0.9rem;
+  margin-top: 0.35rem;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
@@ -476,7 +476,7 @@
 .otc-tl-viewall {
   flex: none;
   /* Centred on the timeline line, same as the arrows. */
-  margin-top: 0.85rem;
+  margin-top: 0.15rem;
 }
 
 /* Empty state */
