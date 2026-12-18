@@ -38,8 +38,9 @@ export default function CustomizeFab() {
       onMouseLeave={() => setOpen(false)}
     >
       {open && (
+        <div className="absolute bottom-full right-0 pb-3">
         <div
-          className="absolute bottom-full right-0 mb-3 flex w-56 flex-col gap-1 rounded-2xl border p-2 shadow-elevated"
+          className="flex w-56 flex-col gap-1 rounded-2xl border p-2 shadow-elevated"
           style={{
             background:
               "linear-gradient(180deg, color-mix(in srgb, var(--capsule-navbar-color) 24%, hsl(var(--card)) 76%), hsl(var(--card) / 0.98))",
@@ -95,6 +96,7 @@ export default function CustomizeFab() {
             <span className="flex-1">Your Own World</span>
             {mood === "custom" && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
           </button>
+        </div>
         </div>
       )}
       <button
