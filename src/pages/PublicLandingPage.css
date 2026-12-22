@@ -291,6 +291,13 @@
   letter-spacing: -0.01em;
   text-align: left;
   filter: drop-shadow(0 6px 26px rgba(255, 170, 90, 0.28));
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.3s;
+}
+
+/* The whole title lifts as one chunk on hover, instead of letter by letter. */
+.lp-title-wrap:hover .lp-title {
+  transform: translateY(-0.04em) scale(1.02);
+  filter: drop-shadow(0 8px 30px rgba(255, 190, 120, 0.45));
 }
 
 .lp-line {
@@ -321,17 +328,12 @@
   color: transparent;
   cursor: default;
   animation: lp-letter-float 5.5s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.4s);
+  animation-delay: 0s;
   transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.3s;
 }
 
 .lp-line-2 .lp-letter {
   background-image: linear-gradient(180deg, #f6d9b4 0%, #e6b27c 50%, #cf9254 100%);
-}
-
-.lp-letter:hover {
-  transform: translateY(-0.07em) scale(1.12) rotate(-3deg);
-  filter: drop-shadow(0 0 0.18em rgba(255, 205, 150, 0.9));
 }
 
 .lp-swirl {
@@ -474,11 +476,6 @@
   animation: lp-card-float 7s ease-in-out infinite;
 }
 
-.lp-card:hover {
-  transform: rotate(0deg) scale(1.018);
-  box-shadow: 0 30px 90px rgba(30, 8, 40, 0.5), 0 0 40px rgba(255, 190, 150, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
 .lp-card p {
   margin: 0 0 1em;
   color: #fffaf2;
@@ -490,11 +487,6 @@
   transition: color 0.3s, transform 0.3s;
 }
 
-.lp-card p:hover {
-  color: #fff;
-  transform: translateX(3px);
-}
-
 .lp-card-heart {
   display: block;
   width: 1.9em;
@@ -503,10 +495,6 @@
   color: #ff8d9b;
   animation: lp-beat 3.4s ease-in-out infinite;
   transition: filter 0.3s;
-}
-
-.lp-card-heart:hover {
-  filter: drop-shadow(0 0 10px rgba(255, 127, 142, 0.9));
 }
 
 .lp-card .lp-signature {
@@ -522,12 +510,6 @@
   color: #ffd9ad;
   text-shadow: 0 1px 3px rgba(20, 6, 30, 0.6);
   transform: rotate(-3deg);
-}
-
-.lp-card .lp-signature:hover {
-  color: #ffe6c8;
-  transform: rotate(-3deg);
-  animation: lp-wiggle 0.7s ease-in-out;
 }
 
 .lp-signature-heart {
