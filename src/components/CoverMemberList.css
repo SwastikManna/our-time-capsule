@@ -1,9 +1,63 @@
 /* Member list floating in the cover's empty right-hand sky. */
-.otc-cover-members {
+/* Centred on the right edge of the cover; collapses away behind the arrow tab. */
+.otc-cover-members-wrap {
   position: absolute;
-  top: 1.4rem;
-  right: clamp(1rem, 3vw, 2.5rem);
+  top: 50%;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  transform: translateY(-50%);
   z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.otc-cm-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 3.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent);
+  background: linear-gradient(170deg, rgba(34, 15, 46, 0.66), rgba(22, 10, 36, 0.52));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 30px -12px rgba(6, 2, 16, 0.8);
+  color: var(--otc-text, #fbeedd);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.otc-cm-toggle:hover {
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 22%, rgba(22, 10, 36, 0.6));
+}
+
+.otc-cm-row-btn {
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.otc-cm-row-btn:hover .otc-cm-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.otc-cm-pair-btn {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.otc-cover-members {
   width: min(16.5rem, 80vw);
   padding: 1.1rem 1.15rem;
   border-radius: 1.4rem;
@@ -207,7 +261,7 @@
 }
 
 @media (max-width: 1100px) {
-  .otc-cover-members {
+  .otc-cover-members-wrap {
     display: none;
   }
 }
