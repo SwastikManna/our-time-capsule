@@ -1,0 +1,213 @@
+/* Member list floating in the cover's empty right-hand sky. */
+.otc-cover-members {
+  position: absolute;
+  top: 1.4rem;
+  right: clamp(1rem, 3vw, 2.5rem);
+  z-index: 20;
+  width: min(16.5rem, 80vw);
+  padding: 1.1rem 1.15rem;
+  border-radius: 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 30%, transparent);
+  background: linear-gradient(170deg, rgba(34, 15, 46, 0.62), rgba(22, 10, 36, 0.5));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px -24px rgba(6, 2, 16, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--otc-text, #fbeedd);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
+}
+
+.otc-cm-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.otc-cm-list-scroll {
+  max-height: 15rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.otc-cm-list-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.otc-cm-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.otc-cm-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.otc-cm-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.otc-cm-sub {
+  font-size: 0.82rem;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.otc-cm-avatar {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.otc-cm-avatar-lg {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 60%, transparent);
+  box-shadow: 0 8px 22px rgba(6, 2, 16, 0.5);
+}
+
+.otc-cm-avatar-waiting {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border-style: dashed;
+  color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 65%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.otc-cm-fallback {
+  background: linear-gradient(135deg, #ffd2a1, #e69a45);
+  color: #2a1530;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Couples: overlapping pair with a heart badge, script title, joined dates. */
+.otc-cm-pair {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.35rem;
+}
+
+.otc-cm-pair-second {
+  margin-left: -0.8rem;
+}
+
+.otc-cm-heart-badge {
+  position: absolute;
+  left: 50%;
+  bottom: -0.45rem;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8d9b, #e63c67);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(255, 110, 140, 0.65);
+  animation: otc-cm-heartbeat 1.6s ease-in-out infinite;
+}
+
+@keyframes otc-cm-heartbeat {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+  30% {
+    transform: translateX(-50%) scale(1.18);
+  }
+}
+
+.otc-cm-couple-title {
+  margin: 0.55rem 0 0;
+  text-align: center;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--capsule-highlight-color, #ffd2a1);
+}
+
+.otc-cm-waiting {
+  font-style: italic;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* Groups: crew heading, count chip, role badges. */
+.otc-cm-head-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.otc-cm-head-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  color: var(--capsule-highlight-color, #ffd2a1);
+}
+
+.otc-cm-group-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.otc-cm-count {
+  margin-left: auto;
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.otc-cm-role {
+  flex: none;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.otc-cm-role-owner {
+  background: linear-gradient(135deg, #ffe3a3, #e5a83b);
+  color: #3a2403;
+}
+
+.otc-cm-role-admin {
+  border: 1px solid rgba(167, 139, 250, 0.5);
+  background: rgba(167, 139, 250, 0.25);
+  color: #ddd6fe;
+}
+
+.otc-cm-role-member {
+  background: rgba(255, 255, 255, 0.08);
+  color: color-mix(in srgb, var(--otc-text, #fbeedd) 80%, transparent);
+}
+
+@media (max-width: 1100px) {
+  .otc-cover-members {
+    display: none;
+  }
+}

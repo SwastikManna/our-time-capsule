@@ -10,6 +10,7 @@ import { useMood, type MoodTheme } from "@/hooks/useMood";
 import MemoryTiles from "@/components/MemoryTiles";
 import Slideshow from "@/components/Slideshow";
 import CapsuleSidebar from "@/components/CapsuleSidebar";
+import CoverMemberList from "@/components/CoverMemberList";
 import EventDetailModal from "@/components/EventDetailModal";
 import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -254,6 +255,8 @@ export default function Index() {
             opacity: heroMistOpacity,
           }}
         />
+
+        <CoverMemberList />
 
         <motion.div
           initial={{ opacity: 0, y: 40 }}
