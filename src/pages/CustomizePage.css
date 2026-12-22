@@ -167,9 +167,9 @@
 }
 .otc-cz-preview-pages {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin-left: auto;
 }
 .otc-cz-pills-compact button {
@@ -201,13 +201,15 @@
 .otc-cz-dropdown-panel {
   position: absolute;
   right: 0;
-  top: calc(100% + 0.4rem);
+  /* No gap between button and panel: the padding bridges it so moving the
+     pointer from the button into the panel never leaves the hover area. */
+  top: 100%;
   z-index: 40;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
   min-width: 10rem;
-  padding: 0.45rem;
+  padding: 0.85rem 0.45rem 0.45rem;
   border-radius: 1rem;
   border: 1px solid var(--cz-edge);
   background: rgba(26, 12, 44, 0.94);
@@ -233,6 +235,49 @@
 .otc-cz-dropdown-item.is-active {
   background: rgba(255, 214, 160, 0.2);
   border-color: var(--cz-gold);
+}
+.otc-cz-dropdown-panel-left {
+  right: auto;
+  left: 0;
+}
+.otc-cz-dropdown-btn-sm {
+  padding: 0.22rem 0.7rem;
+  font-size: 0.85rem;
+}
+.otc-cz-dropdown-group {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.otc-cz-dropdown-group .otc-cz-dropdown-item {
+  flex: 1;
+}
+.otc-cz-dropdown-chevron {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: none;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cz-cream);
+  cursor: pointer;
+}
+.otc-cz-dropdown-chevron:hover {
+  background: rgba(255, 214, 160, 0.14);
+}
+.otc-cz-dropdown-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.15rem 0 0.3rem 0.9rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--cz-edge);
+}
+.otc-cz-dropdown-item-sub {
+  font-size: 0.92rem;
+  padding: 0.35rem 0.7rem;
 }
 .otc-cz-preview-head span {
   display: inline-flex;

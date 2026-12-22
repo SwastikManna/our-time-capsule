@@ -347,6 +347,7 @@ export default function CustomizePage() {
   const [expandedFields, setExpandedFields] = useState<Record<string, boolean>>({});
   const [pageMenuOpen, setPageMenuOpen] = useState(false);
   const [homeMenuOpen, setHomeMenuOpen] = useState(false);
+  const [homeSubOpen, setHomeSubOpen] = useState(false);
   const [savedThemes, setSavedThemes] = useState<SavedThemeSet[]>(
     readThemeSets(activeCapsule.custom_themes)
   );
@@ -1130,6 +1131,7 @@ export default function CustomizePage() {
                 onMouseLeave={() => {
                   setPageMenuOpen(false);
                   setHomeMenuOpen(false);
+                  setHomeSubOpen(false);
                 }}
               >
                 <div className="otc-cz-dropdown-wrap">
@@ -1140,6 +1142,7 @@ export default function CustomizePage() {
                     aria-expanded={pageMenuOpen}
                     onClick={() => {
                       setPageMenuOpen((value) => !value);
+                      setHomeSubOpen(selectedPage === "home");
                       setHomeMenuOpen(false);
                     }}
                   >
@@ -1147,20 +1150,62 @@ export default function CustomizePage() {
                     <ChevronDown className={`h-4 w-4 transition-transform ${pageMenuOpen ? "rotate-180" : ""}`} />
                   </button>
                   {pageMenuOpen && (
-                    <div className="otc-cz-dropdown-panel" role="menu" aria-label="Choose page">
+                    <div className="otc-cz-dropdown-panel otc-cz-dropdown-panel-left" role="menu" aria-label="Choose page">
                       {pageOptions.map((page) => (
-                        <button
-                          key={page.id}
-                          type="button"
-                          role="menuitem"
-                          className={`otc-cz-dropdown-item${selectedPage === page.id ? " is-active" : ""}`}
-                          onClick={() => {
-                            setSelectedPage(page.id);
-                            setPageMenuOpen(false);
-                          }}
-                        >
-                          {page.label}
-                        </button>
+                        <div key={page.id}>
+                          <div className="otc-cz-dropdown-group">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className={`otc-cz-dropdown-item${selectedPage === page.id ? " is-active" : ""}`}
+                              onClick={() => {
+                                setSelectedPage(page.id);
+                                setPageMenuOpen(false);
+                              }}
+                            >
+                              {page.label}
+                            </button>
+                            {page.id === "home" && (
+                              <button
+                                type="button"
+                                className="otc-cz-dropdown-chevron"
+                                aria-label="Home views"
+                                aria-expanded={homeSubOpen}
+                                onClick={() => setHomeSubOpen((value) => !value)}
+                              >
+                                <ChevronDown className={`h-4 w-4 transition-transform ${homeSubOpen ? "rotate-180" : ""}`} />
+                              </button>
+                            )}
+                          </div>
+                          {page.id === "home" && homeSubOpen && (
+                            <div className="otc-cz-dropdown-sub">
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className={`otc-cz-dropdown-item otc-cz-dropdown-item-sub${selectedPage === "home" && homeView === "cover" ? " is-active" : ""}`}
+                                onClick={() => {
+                                  setSelectedPage("home");
+                                  setHomeView("cover");
+                                  setPageMenuOpen(false);
+                                }}
+                              >
+                                Cover
+                              </button>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className={`otc-cz-dropdown-item otc-cz-dropdown-item-sub${selectedPage === "home" && homeView === "memories" ? " is-active" : ""}`}
+                                onClick={() => {
+                                  setSelectedPage("home");
+                                  setHomeView("memories");
+                                  setPageMenuOpen(false);
+                                }}
+                              >
+                                Memories
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   )}
@@ -1169,7 +1214,7 @@ export default function CustomizePage() {
                   <div className="otc-cz-dropdown-wrap">
                     <button
                       type="button"
-                      className="otc-cz-dropdown-btn"
+                      className="otc-cz-dropdown-btn otc-cz-dropdown-btn-sm"
                       aria-haspopup="menu"
                       aria-expanded={homeMenuOpen}
                       onClick={() => {

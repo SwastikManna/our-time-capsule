@@ -104,7 +104,8 @@ function buildSavedThemePatch(theme: SavedThemeLike) {
 
 /** Floating palette button (bottom-right): hovering or clicking opens a small
  *  drop-up with the preset themes, your saved theme sets, and Your Own World,
- *  which leads to the Customize page. */
+ *  which leads to the Customize page. The inactive group (presets while a saved
+ *  theme is active, saved themes while a preset is showing) is dimmed. */
 export default function CustomizeFab() {
   const { activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
   const { mood, setMood } = useMood();
@@ -119,6 +120,7 @@ export default function CustomizeFab() {
   const savedThemes = readSavedThemes(activeCapsule.custom_themes);
   const activeSavedThemeName =
     mood === "custom" ? activeCapsule.active_custom_theme_name : null;
+  const savedActive = !!activeSavedThemeName;
 
   const itemStyle = (active: boolean) =>
     active
@@ -171,30 +173,35 @@ export default function CustomizeFab() {
             <p className="px-2 pb-1 pt-1 text-xs font-semibold" style={headingStyle}>
               Theme
             </p>
-            {PRESET_THEMES.map((theme) => {
-              const active = mood === theme.id;
-              return (
-                <button
-                  key={theme.id}
-                  type="button"
-                  role="menuitem"
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
-                  style={{ ...itemStyle(active), fontWeight: active ? 600 : undefined }}
-                  onClick={() => {
-                    setMood(theme.id);
-                    setOpen(false);
-                  }}
-                >
-                  <span
-                    className="h-3 w-3 flex-none rounded-full border border-white/40"
-                    style={{ background: theme.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="flex-1">{theme.label}</span>
-                  {active && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
-                </button>
-              );
-            })}
+            <div
+              className="flex flex-col gap-1"
+              style={{ opacity: savedActive ? 0.45 : 1, transition: "opacity 0.25s ease" }}
+            >
+              {PRESET_THEMES.map((theme) => {
+                const active = mood === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                    style={{ ...itemStyle(active), fontWeight: active ? 600 : undefined }}
+                    onClick={() => {
+                      setMood(theme.id);
+                      setOpen(false);
+                    }}
+                  >
+                    <span
+                      className="h-3 w-3 flex-none rounded-full border border-white/40"
+                      style={{ background: theme.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="flex-1">{theme.label}</span>
+                    {active && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
             <div className="my-1 h-px bg-border/70" aria-hidden="true" />
             <button
               type="button"
@@ -211,32 +218,37 @@ export default function CustomizeFab() {
               {mood === "custom" && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
             </button>
             <div className="my-1 h-px bg-border/70" aria-hidden="true" />
-            <p className="px-2 pb-1 pt-1 text-xs font-semibold" style={headingStyle}>
-              Saved Themes
-            </p>
-            {savedThemes.length === 0 ? (
-              <p className="px-3 py-1 text-xs" style={headingStyle}>
-                No saved themes yet
+            <div
+              className="flex flex-col gap-1"
+              style={{ opacity: savedActive ? 1 : 0.45, transition: "opacity 0.25s ease" }}
+            >
+              <p className="px-2 pb-1 pt-1 text-xs font-semibold" style={headingStyle}>
+                Saved Themes
               </p>
-            ) : (
-              savedThemes.map((theme) => {
-                const active = activeSavedThemeName === theme.name;
-                return (
-                  <button
-                    key={theme.name}
-                    type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
-                    style={{ ...itemStyle(active), fontWeight: active ? 600 : undefined }}
-                    onClick={() => void applySavedTheme(theme)}
-                  >
-                    <Bookmark className="h-4 w-4 flex-none" aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate">{theme.name}</span>
-                    {active && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
-                  </button>
-                );
-              })
-            )}
+              {savedThemes.length === 0 ? (
+                <p className="px-3 py-1 text-xs" style={headingStyle}>
+                  No saved themes yet
+                </p>
+              ) : (
+                savedThemes.map((theme) => {
+                  const active = activeSavedThemeName === theme.name;
+                  return (
+                    <button
+                      key={theme.name}
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                      style={{ ...itemStyle(active), fontWeight: active ? 600 : undefined }}
+                      onClick={() => void applySavedTheme(theme)}
+                    >
+                      <Bookmark className="h-4 w-4 flex-none" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{theme.name}</span>
+                      {active && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}
