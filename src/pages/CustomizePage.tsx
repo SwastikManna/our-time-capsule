@@ -23,7 +23,10 @@ import { type MoodTheme, useMood } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
-import { PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
+import {
+  GROUP_PRESET_THEME_BACKGROUNDS,
+  PRESET_THEME_BACKGROUNDS,
+} from "@/lib/presetThemeBackgrounds";
 import LivePreview from "@/components/LivePreview";
 import "./CustomizePage.css";
 
@@ -260,10 +263,11 @@ export default function CustomizePage() {
   // Coming from a preset mood, its artwork is the correct starting background for
   // every page (home included), so the preview and editor show it instead of
   // always falling back to the Twilight Reverie artwork.
-  const presetEditorImage =
-    !isEditingSavedCustom && activeCapsule.type !== "group"
-      ? PRESET_THEME_BACKGROUNDS[mood]
-      : undefined;
+  const presetEditorImage = !isEditingSavedCustom
+    ? activeCapsule.type === "group"
+      ? GROUP_PRESET_THEME_BACKGROUNDS[mood]
+      : PRESET_THEME_BACKGROUNDS[mood]
+    : undefined;
 
   const [selectedPage, setSelectedPage] = useState<EditablePage>("home");
   const [tab, setTab] = useState<StudioTab>("page");
@@ -710,7 +714,9 @@ export default function CustomizePage() {
   const applyPresetDefaultsToState = (presetMood: MoodTheme) => {
     const defaults = getThemeDefaults(presetMood, activeCapsule.type);
     const presetImage =
-      activeCapsule.type !== "group" ? PRESET_THEME_BACKGROUNDS[presetMood] ?? "" : "";
+      activeCapsule.type === "group"
+        ? GROUP_PRESET_THEME_BACKGROUNDS[presetMood] ?? ""
+        : PRESET_THEME_BACKGROUNDS[presetMood] ?? "";
     setPageNavbarColors(createUniformPageColorMap(defaults.navbar));
     setPageNavbarTextColors(createUniformPageColorMap(defaults.navbarText));
     setPageBackgrounds(createUniformPageColorMap(defaults.background));
@@ -1075,8 +1081,10 @@ export default function CustomizePage() {
   const customizeBackdropSrc =
     pageImageUrls.home ||
     activeCapsule.hero_image_url ||
-    (!isEditingSavedCustom && activeCapsule.type !== "group"
-      ? PRESET_THEME_BACKGROUNDS[mood]
+    (!isEditingSavedCustom
+      ? activeCapsule.type === "group"
+        ? GROUP_PRESET_THEME_BACKGROUNDS[mood]
+        : PRESET_THEME_BACKGROUNDS[mood]
       : undefined) ||
     (activeCapsule.type === "group" ? groupHeroBg : "/capsule-hero.jpg");
 

@@ -16,6 +16,8 @@ import type { Event } from "@/hooks/useEvents";
 import heroBg from "@/assets/hero-bg.jpg";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import {
+  GROUP_PRESET_THEME_BACKGROUNDS,
+  GROUP_PRESET_THEME_BACKGROUND_LIST,
   PRESET_THEME_BACKGROUNDS,
   PRESET_THEME_BACKGROUND_LIST,
 } from "@/lib/presetThemeBackgrounds";
@@ -169,13 +171,16 @@ export default function Index() {
   const isCustomMood = mood === "custom";
   // Couple capsules show each preset mood's own artwork. Twilight Reverie has no
   // preset entry, so it keeps the original hero; Custom keeps the couple's own image.
-  const presetThemeImage =
-    !isGroupCapsule && !isCustomMood ? PRESET_THEME_BACKGROUNDS[mood] : undefined;
+  const presetThemeImage = !isCustomMood
+    ? isGroupCapsule
+      ? GROUP_PRESET_THEME_BACKGROUNDS[mood]
+      : PRESET_THEME_BACKGROUNDS[mood]
+    : undefined;
   // In Custom (including the Customize live preview, where mood is forced to custom),
   // fall back to the artwork of the preset this capsule was on, not always Twilight.
-  const savedPresetThemeImage = !isGroupCapsule
-    ? PRESET_THEME_BACKGROUNDS[activeCapsule?.theme_mood as MoodTheme]
-    : undefined;
+  const savedPresetThemeImage = isGroupCapsule
+    ? GROUP_PRESET_THEME_BACKGROUNDS[activeCapsule?.theme_mood as MoodTheme]
+    : PRESET_THEME_BACKGROUNDS[activeCapsule?.theme_mood as MoodTheme];
   const heroImage = isCustomMood
     ? homeCustomImage || activeCapsule?.hero_image_url || savedPresetThemeImage || defaultHeroImage
     : presetThemeImage ?? defaultHeroImage;
@@ -185,11 +190,12 @@ export default function Index() {
 
   // Preload the preset artwork up front so switching themes never flickers.
   useEffect(() => {
-    if (isGroupCapsule) return;
-    PRESET_THEME_BACKGROUND_LIST.forEach((presetSrc) => {
-      const img = new Image();
-      img.src = presetSrc;
-    });
+    (isGroupCapsule ? GROUP_PRESET_THEME_BACKGROUND_LIST : PRESET_THEME_BACKGROUND_LIST).forEach(
+      (presetSrc) => {
+        const img = new Image();
+        img.src = presetSrc;
+      }
+    );
   }, [isGroupCapsule]);
   const heroBrightness = isCustomMood
     ? Math.min(Math.max(activeCapsule?.custom_hero_brightness ?? 1, 0.4), 1.8)

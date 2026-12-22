@@ -4,7 +4,10 @@ import { PenLine } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCustomPageImage } from "@/hooks/useCustomPageImage";
 import { useMood } from "@/hooks/useMood";
-import { PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
+import {
+  GROUP_PRESET_THEME_BACKGROUNDS,
+  PRESET_THEME_BACKGROUNDS,
+} from "@/lib/presetThemeBackgrounds";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import "./MemoryFormShell.css";
 
@@ -22,7 +25,11 @@ export default function MemoryFormShell({ title, subtitle, children }: Props) {
   const isGroup = activeCapsule?.type === "group";
   const bg =
     customImage ??
-    (!isGroup && mood !== "custom" ? PRESET_THEME_BACKGROUNDS[mood] : undefined) ??
+    (mood !== "custom"
+      ? isGroup
+        ? GROUP_PRESET_THEME_BACKGROUNDS[mood]
+        : PRESET_THEME_BACKGROUNDS[mood]
+      : undefined) ??
     (isGroup ? groupHeroBg : "/capsule-hero.jpg");
 
   return (

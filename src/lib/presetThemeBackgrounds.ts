@@ -4,6 +4,9 @@ import roseGlow from "@/assets/themes/rose-glow.jpg";
 import goldenHour from "@/assets/themes/golden-hour.jpg";
 import midnightWhispers from "@/assets/themes/midnight-whispers.jpg";
 import crimsonRomance from "@/assets/themes/crimson-romance.jpg";
+import groupGoldenHour from "@/assets/themes/group-golden-hour.jpg";
+import groupMidnightWhispers from "@/assets/themes/group-midnight-whispers.jpg";
+import groupCrimsonRomance from "@/assets/themes/group-crimson-romance.jpg";
 
 /**
  * Background artwork for each preset mood on couple capsules.
@@ -19,3 +22,18 @@ export const PRESET_THEME_BACKGROUNDS: Partial<Record<MoodTheme, string>> = {
 };
 
 export const PRESET_THEME_BACKGROUND_LIST: string[] = Object.values(PRESET_THEME_BACKGROUNDS);
+
+/**
+ * Background artwork for preset moods on group (friends) capsules.
+ * Only the moods with supplied group artwork appear here; the rest keep the
+ * group's original hero until their artwork is added.
+ */
+export const GROUP_PRESET_THEME_BACKGROUNDS: Partial<Record<MoodTheme, string>> = {
+  "golden-memories": groupGoldenHour,
+  "night-nostalgia": groupMidnightWhispers,
+  "crimson-velvet": groupCrimsonRomance,
+};
+
+export const GROUP_PRESET_THEME_BACKGROUND_LIST: string[] = Object.values(
+  GROUP_PRESET_THEME_BACKGROUNDS
+);

@@ -4,7 +4,10 @@ import { ArrowRight, ChevronLeft, ChevronRight, Edit2, Heart, Play, Trash2 } fro
 import { useEvents, useDeleteEvent } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
-import { PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
+import {
+  GROUP_PRESET_THEME_BACKGROUNDS,
+  PRESET_THEME_BACKGROUNDS,
+} from "@/lib/presetThemeBackgrounds";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -57,7 +60,11 @@ export default function TimelinePage() {
   // Custom artwork only shows in Custom; preset moods use their own artwork, everything else the original sunset.
   const background =
     (mood === "custom" ? getTimelineBackgroundImage(activeCapsule?.custom_page_background_images) : null) ??
-    (!isGroup && mood !== "custom" ? PRESET_THEME_BACKGROUNDS[mood] : undefined) ??
+    (mood !== "custom"
+      ? isGroup
+        ? GROUP_PRESET_THEME_BACKGROUNDS[mood]
+        : PRESET_THEME_BACKGROUNDS[mood]
+      : undefined) ??
     (isGroup ? groupHeroBg : COUPLE_BG);
   const capsuleBase = activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile";
 
