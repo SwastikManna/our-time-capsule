@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Heart, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, Crown, Heart, Sparkles, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -56,9 +56,18 @@ function joinedLabel(joinedAt: string | null) {
   return Number.isNaN(date.getTime()) ? null : format(date, "MMM yyyy");
 }
 
+function StarDivider() {
+  return (
+    <div className="otc-cm-divider" aria-hidden="true">
+      <span className="otc-cm-divider-star">✦</span>
+    </div>
+  );
+}
+
 /** Member list floating centred on the cover's right edge, collapsed behind a
  *  small arrow tab. Couples get a romantic pair layout; groups a crew list.
- *  Clicking a member's name opens their profile. */
+ *  Clicking a member opens their profile. The panel has no close button —
+ *  the arrow inside its body pulls it back in. */
 export default function CoverMemberList() {
   const { activeCapsule, user } = useAuth();
   const isGroup = activeCapsule?.type === "group";
@@ -89,19 +98,6 @@ export default function CoverMemberList() {
   const nameOf = (member: MemberRow) => member.profile?.display_name?.trim() || "Member";
   const selectedMember = sorted.find((member) => member.user_id === selectedMemberId) ?? null;
 
-  const toggle = (
-    <button
-      type="button"
-      className="otc-cm-toggle"
-      onClick={() => setExpanded((value) => !value)}
-      aria-expanded={expanded}
-      aria-label={expanded ? "Collapse members list" : "Show members list"}
-      title={expanded ? "Collapse members list" : "Show members list"}
-    >
-      {expanded ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
-    </button>
-  );
-
   const profileDialog = (
     <PublicProfileDialog
       userId={selectedMemberId}
@@ -112,6 +108,31 @@ export default function CoverMemberList() {
       initialName={selectedMember ? nameOf(selectedMember) : null}
       initialAvatarUrl={selectedMember?.profile?.avatar_url ?? null}
     />
+  );
+
+  const collapseArrow = (
+    <button
+      type="button"
+      className="otc-cm-pullin"
+      onClick={() => setExpanded(false)}
+      aria-label="Collapse members list"
+      title="Pull in"
+    >
+      <ChevronRight className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
+
+  const header = (
+    <div className="otc-cm-head">
+      <span className="otc-cm-head-icon-wrap" aria-hidden="true">
+        <Users className="otc-cm-head-icon" />
+      </span>
+      <p className="otc-cm-title">The Inner Circle</p>
+      <span className="otc-cm-count">
+        {members.length} {members.length === 1 ? "member" : "members"}
+      </span>
+      {collapseArrow}
+    </div>
   );
 
   if (!isGroup) {
@@ -127,6 +148,10 @@ export default function CoverMemberList() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               aria-label="Capsule members"
             >
+              <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
+              <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
+              {header}
+              <StarDivider />
               <div className="otc-cm-pair">
                 <button
                   type="button"
@@ -171,7 +196,10 @@ export default function CoverMemberList() {
                             {nameOf(member)}
                             {user?.id === member.user_id ? " (You)" : ""}
                           </span>
-                          {joined && <span className="otc-cm-sub">Joined {joined}</span>}
+                          <span className="otc-cm-sub">
+                            {joined ? `Joined ${joined}` : "Together in this capsule"}
+                            <Heart className="otc-cm-sub-heart" fill="currentColor" aria-hidden="true" />
+                          </span>
                         </span>
                       </button>
                     </li>
@@ -186,9 +214,20 @@ export default function CoverMemberList() {
                   </li>
                 )}
               </ul>
+              <StarDivider />
+              <p className="otc-cm-tagline">Two hearts, one little world</p>
             </motion.aside>
           )}
-          {toggle}
+          <button
+            type="button"
+            className="otc-cm-toggle"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            aria-label={expanded ? "Collapse members list" : "Show members list"}
+            title={expanded ? "Collapse members list" : "Show members list"}
+          >
+            {expanded ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          </button>
         </div>
         {profileDialog}
       </>
@@ -206,13 +245,10 @@ export default function CoverMemberList() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Capsule members"
           >
-            <div className="otc-cm-head-row">
-              <Users className="otc-cm-head-icon" aria-hidden="true" />
-              <p className="otc-cm-group-title">The whole crew</p>
-              <span className="otc-cm-count">
-                {members.length} {members.length === 1 ? "member" : "members"}
-              </span>
-            </div>
+            <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
+            <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
+            {header}
+            <StarDivider />
             <ul className="otc-cm-list otc-cm-list-scroll">
               {sorted.map((member) => (
                 <li key={member.id}>
@@ -223,18 +259,40 @@ export default function CoverMemberList() {
                     aria-label={`View ${nameOf(member)}'s profile`}
                   >
                     <MemberAvatar name={nameOf(member)} url={member.profile?.avatar_url} />
-                    <span className="otc-cm-name">
-                      {nameOf(member)}
-                      {user?.id === member.user_id ? " (You)" : ""}
+                    <span className="otc-cm-texts">
+                      <span className="otc-cm-name">
+                        {nameOf(member)}
+                        {user?.id === member.user_id ? " (You)" : ""}
+                      </span>
+                      <span className="otc-cm-sub">
+                        {member.role === "owner" ? "Our capsule" : "Crew member"}
+                      </span>
                     </span>
-                    <span className={`otc-cm-role otc-cm-role-${member.role}`}>{roleLabel(member.role)}</span>
+                    <span className={`otc-cm-role otc-cm-role-${member.role}`}>
+                      {member.role === "owner" && <Crown className="h-3 w-3" aria-hidden="true" />}
+                      {roleLabel(member.role)}
+                    </span>
                   </button>
                 </li>
               ))}
             </ul>
+            <StarDivider />
+            <p className="otc-cm-tagline">
+              A little world shared together
+              <Sparkles className="otc-cm-tagline-icon" aria-hidden="true" />
+            </p>
           </motion.aside>
         )}
-        {toggle}
+        <button
+          type="button"
+          className="otc-cm-toggle"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          aria-label={expanded ? "Collapse members list" : "Show members list"}
+          title={expanded ? "Collapse members list" : "Show members list"}
+        >
+          {expanded ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+        </button>
       </div>
       {profileDialog}
     </>

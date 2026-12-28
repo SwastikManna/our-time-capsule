@@ -1,5 +1,5 @@
-/* Member list floating in the cover's empty right-hand sky. */
-/* Centred on the right edge of the cover; collapses away behind the arrow tab. */
+/* Member list floating centred on the cover's right edge, collapsed behind an
+   arrow tab. Dark glass panel with a soft gold trim, like the reference. */
 .otc-cover-members-wrap {
   position: absolute;
   top: 50%;
@@ -58,16 +58,138 @@
 }
 
 .otc-cover-members {
-  width: min(16.5rem, 80vw);
-  padding: 1.1rem 1.15rem;
+  position: relative;
+  overflow: hidden;
+  width: min(19rem, 82vw);
+  padding: 1.15rem 1.25rem 1rem;
   border-radius: 1.4rem;
-  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 30%, transparent);
-  background: linear-gradient(170deg, rgba(34, 15, 46, 0.62), rgba(22, 10, 36, 0.5));
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 24px 60px -24px rgba(6, 2, 16, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  background: linear-gradient(170deg, rgba(26, 10, 38, 0.82), rgba(18, 8, 30, 0.74));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 0 0 1px rgba(255, 210, 161, 0.12),
+    0 24px 60px -24px rgba(6, 2, 16, 0.9),
+    0 0 28px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: var(--otc-text, #fbeedd);
   font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
+}
+
+/* Soft gold corner flourishes, echoing the reference panel. */
+.otc-cm-flourish {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent), transparent 65%);
+  filter: blur(1px);
+}
+
+.otc-cm-flourish-tl {
+  top: -1.2rem;
+  left: -1.2rem;
+}
+
+.otc-cm-flourish-br {
+  bottom: -1.2rem;
+  right: -1.2rem;
+}
+
+/* Header: crew icon, title, count chip, pull-in arrow (no close cross). */
+.otc-cm-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  position: relative;
+  z-index: 1;
+}
+
+.otc-cm-head-icon-wrap {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.otc-cm-head-icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--capsule-highlight-color, #ffd2a1);
+}
+
+.otc-cm-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.otc-cm-count {
+  flex: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent);
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 12%, transparent);
+  color: var(--capsule-highlight-color, #ffd2a1);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.otc-cm-pullin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 40%, transparent);
+  background: transparent;
+  color: var(--capsule-highlight-color, #ffd2a1);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.otc-cm-pullin:hover {
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent);
+}
+
+/* Star dividers under the header and above the tagline. */
+.otc-cm-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.65rem 0.2rem 0.15rem;
+  position: relative;
+  z-index: 1;
+}
+
+.otc-cm-divider::before,
+.otc-cm-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent),
+    transparent
+  );
+}
+
+.otc-cm-divider-star {
+  color: var(--capsule-highlight-color, #ffd2a1);
+  font-size: 0.75rem;
+  line-height: 1;
 }
 
 .otc-cm-list {
@@ -76,7 +198,9 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.55rem;
+  position: relative;
+  z-index: 1;
 }
 
 .otc-cm-list-scroll {
@@ -92,37 +216,49 @@
 .otc-cm-row {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   min-width: 0;
 }
 
 .otc-cm-texts {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 
 .otc-cm-name {
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.02rem;
+  font-size: 1.08rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .otc-cm-sub {
-  font-size: 0.82rem;
-  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  opacity: 0.78;
   white-space: nowrap;
 }
 
-.otc-cm-avatar {
-  width: 2rem;
-  height: 2rem;
+.otc-cm-sub-heart {
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--capsule-highlight-color, #ffd2a1);
   flex: none;
+}
+
+.otc-cm-avatar {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  border: 1.5px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  box-shadow: 0 0 0 2px rgba(10, 5, 20, 0.35), 0 6px 16px rgba(6, 2, 16, 0.45);
 }
 
 .otc-cm-avatar-lg {
@@ -144,16 +280,17 @@
 .otc-cm-fallback {
   background: linear-gradient(135deg, #ffd2a1, #e69a45);
   color: #2a1530;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
 }
 
 /* Couples: overlapping pair with a heart badge, script title, joined dates. */
 .otc-cm-pair {
   position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
-  margin-bottom: 0.35rem;
+  margin-top: 0.35rem;
 }
 
 .otc-cm-pair-second {
@@ -187,13 +324,14 @@
 }
 
 .otc-cm-couple-title {
-  margin: 0.55rem 0 0;
+  margin: 0.7rem 0 0;
   text-align: center;
-  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
   font-style: italic;
   font-size: 1.35rem;
   font-weight: 600;
   color: var(--capsule-highlight-color, #ffd2a1);
+  position: relative;
+  z-index: 1;
 }
 
 .otc-cm-waiting {
@@ -202,51 +340,26 @@
   opacity: 0.85;
 }
 
-/* Groups: crew heading, count chip, role badges. */
-.otc-cm-head-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.otc-cm-head-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  flex: none;
-  color: var(--capsule-highlight-color, #ffd2a1);
-}
-
-.otc-cm-group-title {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-
-.otc-cm-count {
-  margin-left: auto;
-  flex: none;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
+/* Role pills. */
 .otc-cm-role {
   flex: none;
-  padding: 0.18rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
+  margin-left: auto;
 }
 
 .otc-cm-role-owner {
   background: linear-gradient(135deg, #ffe3a3, #e5a83b);
   color: #3a2403;
+  box-shadow: 0 0 14px rgba(255, 200, 110, 0.35);
 }
 
 .otc-cm-role-admin {
@@ -256,8 +369,29 @@
 }
 
 .otc-cm-role-member {
-  background: rgba(255, 255, 255, 0.08);
-  color: color-mix(in srgb, var(--otc-text, #fbeedd) 80%, transparent);
+  background: rgba(167, 139, 250, 0.22);
+  color: #ddd6fe;
+}
+
+/* Footer tagline beneath the bottom star divider. */
+.otc-cm-tagline {
+  position: relative;
+  z-index: 1;
+  margin: 0.35rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--capsule-highlight-color, #ffd2a1);
+  text-align: center;
+}
+
+.otc-cm-tagline-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
 }
 
 @media (max-width: 1100px) {
