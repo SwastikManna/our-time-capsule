@@ -1,0 +1,125 @@
+/* Full calendar page: same dark-glass panel style as the home calendar column. */
+.otc-calpage {
+  --otc-text: var(--capsule-page-timeline-text, #fbeedd);
+  --otc-accent: var(--capsule-highlight-color, #ffd2a1);
+  --otc-glass: color-mix(in srgb, var(--capsule-page-timeline-surface-tint, rgba(26, 12, 44, 0.58)) 45%, var(--capsule-page-timeline-surface, rgba(26, 12, 44, 0.58)) 55%);
+  --otc-shade: linear-gradient(180deg, rgba(12, 6, 24, 0.16), rgba(12, 6, 24, 0.34));
+
+  position: relative;
+  height: calc(100svh - 4.2rem);
+  overflow: hidden;
+  color: var(--otc-text);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
+  font-variant-numeric: lining-nums;
+}
+
+.otc-calpage-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(var(--capsule-page-timeline-brightness, 1));
+  z-index: 0;
+}
+
+.otc-calpage-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--otc-shade);
+}
+
+.otc-calpage-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 3vw, 2rem) 1.2rem;
+}
+
+.otc-calpage-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.otc-calpage-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 45%, transparent);
+  color: var(--otc-accent);
+}
+
+.otc-calpage-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.otc-calpage-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.otc-calpage-head h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.4vh, 2.3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+.otc-calpage-head p {
+  margin: 0.15rem 0 0;
+  font-style: italic;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.otc-calpage-back {
+  flex: none;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--otc-accent) 50%, transparent);
+  color: var(--otc-text);
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.otc-calpage-back:hover {
+  background: color-mix(in srgb, var(--otc-accent) 15%, transparent);
+}
+
+.otc-calpage-card {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 28%, transparent);
+  border-radius: 1.6rem;
+  background: linear-gradient(160deg, var(--otc-glass), var(--otc-glass));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -34px rgba(6, 2, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.otc-calpage-card::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .otc-calpage-head {
+    flex-wrap: wrap;
+  }
+}

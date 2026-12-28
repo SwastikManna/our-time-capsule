@@ -17,6 +17,7 @@ import PublicLandingPage from "./pages/PublicLandingPage";
 // Pages other than the landing page are loaded on demand to keep the first download small.
 const Index = lazy(() => import("./pages/Index"));
 const TimelinePage = lazy(() => import("./pages/TimelinePage"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
 const AddEventPage = lazy(() => import("./pages/AddEventPage"));
 const EditEventPage = lazy(() => import("./pages/EditEventPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
@@ -63,6 +64,7 @@ function AuthedRouting({ sessionExists, isLoading }: { sessionExists: boolean; i
               <Route index element={<Navigate to="home" replace />} />
               <Route path="home" element={<Index />} />
               <Route path="timeline" element={<TimelinePage />} />
+              <Route path="calendar" element={<CalendarPage />} />
               <Route path="gallery" element={<Navigate to="../home" replace />} />
               <Route path="add" element={<AddEventPage />} />
               <Route path="edit/:id" element={<EditEventPage />} />

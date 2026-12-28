@@ -17,6 +17,48 @@
   margin: 0;
 }
 
+/* Right column: the same dark-glass panel, holding the calendar. It also powers
+   the standalone calendar page, where it fills the column on its own. */
+.otc-home-calendar {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: clamp(0.85rem, 1.6vw, 1.2rem);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 28%, transparent);
+  border-radius: 1.6rem;
+  background: linear-gradient(160deg, var(--otc-glass), var(--otc-glass));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -34px rgba(6, 2, 16, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.otc-home-calendar::-webkit-scrollbar {
+  display: none;
+}
+
+.otc-cal-head-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.otc-cal-head-title svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--otc-accent);
+  flex: none;
+}
+
+@media (min-width: 1350px) {
+  .otc-home-layout {
+    grid-template-columns: 15.5rem minmax(0, 1fr) 19rem;
+    max-width: 112rem;
+  }
+}
+
 .otc-side {
   /* Sizes below scale with this panel's height (cqh, capped) so the content
      always fits the panel exactly — it never needs to scroll internally. */

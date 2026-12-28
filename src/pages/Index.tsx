@@ -2,12 +2,13 @@ import { isPreviewFrame } from "@/lib/themePreview";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, CalendarDays } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import { useEvents } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood, type MoodTheme } from "@/hooks/useMood";
 import MemoryTiles from "@/components/MemoryTiles";
+import CalendarPanel from "@/components/CalendarPanel";
 import Slideshow from "@/components/Slideshow";
 import CapsuleSidebar from "@/components/CapsuleSidebar";
 import CoverMemberList from "@/components/CoverMemberList";
@@ -387,6 +388,18 @@ export default function Index() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
         />
+        <motion.aside
+          className="otc-home-calendar"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          aria-label="Memory calendar"
+        >
+          <p className="otc-cal-head-title">
+            <CalendarDays aria-hidden="true" /> Calendar
+          </p>
+          <CalendarPanel events={events ?? []} onOpen={setSelectedEvent} />
+        </motion.aside>
       </div>
 
       {showSlideshow && newestFirst.length > 0 && (

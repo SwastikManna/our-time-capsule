@@ -138,6 +138,13 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
                 <Icon className="h-4 w-4" /> {label}
               </button>
             ))}
+            <Link
+              to={`/capsule/${activeCapsule.id}/calendar`}
+              className={itemClass}
+              onClick={() => setOpen(false)}
+            >
+              <CalendarDays className="h-4 w-4" /> Calendar
+            </Link>
           </>
         ) : (
           <button
@@ -145,7 +152,7 @@ export default function ProfileChip({ compact = false }: { compact?: boolean }) 
             className={itemClass}
             onClick={() => {
               setOpen(false);
-              toast("Calendar is coming soon");
+              toast("Join or create a capsule to see its calendar");
             }}
           >
             <CalendarDays className="h-4 w-4" /> Calendar

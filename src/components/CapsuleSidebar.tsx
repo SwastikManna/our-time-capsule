@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Clock, Heart, Play, Plus, Shuffle } from "lucide-react";
+import { CalendarDays, Clock, Heart, Play, Plus, Shuffle } from "lucide-react";
 import { AnimatedHourglass } from "@/components/LandingArt";
 import CapsulesMenu from "@/components/CapsulesMenu";
 import "./CapsuleSidebar.css";
@@ -51,6 +51,10 @@ export default function CapsuleSidebar({
         <Link to={`${capsuleBase}/timeline`} className="otc-side-item">
           <Clock className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
           Timeline
+        </Link>
+        <Link to={`${capsuleBase}/calendar`} className="otc-side-item">
+          <CalendarDays className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />
+          Calendar
         </Link>
         <button type="button" className="otc-side-item" onClick={onSlideshow} disabled={!canSurprise}>
           <Play className="otc-side-icon" strokeWidth={1.5} aria-hidden="true" />

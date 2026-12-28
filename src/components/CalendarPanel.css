@@ -1,0 +1,222 @@
+/* Month calendar for the inner home's right column (and the calendar page):
+   memory days carry gold dots, the selected day lists its memories below. */
+.otc-cal {
+  color: var(--otc-text, #fbeedd);
+  font-variant-numeric: lining-nums;
+}
+
+.otc-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.otc-cal-nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent, #ffd2a1) 35%, transparent);
+  background: transparent;
+  color: var(--otc-accent, #ffd2a1);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.otc-cal-nav:hover {
+  background: color-mix(in srgb, var(--otc-accent, #ffd2a1) 15%, transparent);
+}
+
+.otc-cal-title {
+  background: none;
+  border: 0;
+  padding: 0.2rem 0.4rem;
+  color: var(--otc-text, #fbeedd);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 0.6rem;
+}
+
+.otc-cal-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.otc-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 0.35rem;
+}
+
+.otc-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.22rem;
+}
+
+.otc-cal-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  aspect-ratio: 1;
+  min-height: 2.1rem;
+  border-radius: 0.7rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--otc-text, #fbeedd);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.otc-cal-day:hover {
+  background: color-mix(in srgb, var(--otc-accent, #ffd2a1) 14%, transparent);
+}
+
+.otc-cal-day.is-outside {
+  opacity: 0.35;
+}
+
+.otc-cal-day.is-today {
+  border-color: color-mix(in srgb, var(--otc-accent, #ffd2a1) 55%, transparent);
+  font-weight: 700;
+}
+
+.otc-cal-day.is-selected {
+  background: linear-gradient(135deg, #ffe3a3, #e5a83b);
+  color: #3a2403;
+  font-weight: 700;
+}
+
+.otc-cal-day-num {
+  line-height: 1;
+}
+
+.otc-cal-dots {
+  display: inline-flex;
+  gap: 0.18rem;
+  line-height: 0;
+}
+
+.otc-cal-dot {
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: var(--otc-accent, #ffd2a1);
+}
+
+.otc-cal-day.is-selected .otc-cal-dot {
+  background: #3a2403;
+}
+
+.otc-cal-detail {
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid color-mix(in srgb, var(--otc-accent, #ffd2a1) 28%, transparent);
+}
+
+.otc-cal-detail-title {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--otc-accent, #ffd2a1);
+}
+
+.otc-cal-empty {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.otc-cal-hint {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid color-mix(in srgb, var(--otc-accent, #ffd2a1) 28%, transparent);
+  text-align: center;
+}
+
+.otc-cal-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.otc-cal-event {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.4rem;
+  border-radius: 0.9rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.otc-cal-event:hover {
+  background: color-mix(in srgb, var(--otc-accent, #ffd2a1) 12%, transparent);
+  border-color: color-mix(in srgb, var(--otc-accent, #ffd2a1) 30%, transparent);
+}
+
+.otc-cal-event img,
+.otc-cal-event-blank {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.otc-cal-event-blank {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--otc-accent, #ffd2a1) 18%, transparent);
+  color: var(--otc-accent, #ffd2a1);
+}
+
+.otc-cal-event-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.otc-cal-event-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.otc-cal-event-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-style: italic;
+  opacity: 0.75;
+}
