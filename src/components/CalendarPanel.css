@@ -88,11 +88,11 @@
 
 /* Memory days are circled in gold with a heart beneath the number. */
 .otc-cal-day.has-memories {
-  border-color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 70%, transparent);
+  border: 2px solid #f5c04e;
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent),
-    0 0 14px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 35%, transparent);
-  font-weight: 600;
+    0 0 0 1px rgba(245, 192, 78, 0.35),
+    0 0 16px rgba(245, 192, 78, 0.45);
+  font-weight: 700;
 }
 
 .otc-cal-mark {
@@ -101,9 +101,10 @@
 }
 
 .otc-cal-heart {
-  width: 0.7rem;
-  height: 0.7rem;
-  color: var(--capsule-highlight-color, #ffd2a1);
+  width: 0.75rem;
+  height: 0.75rem;
+  color: #f5c04e;
+  filter: drop-shadow(0 0 4px rgba(245, 192, 78, 0.7));
 }
 
 .otc-cal-day.is-selected .otc-cal-heart {
