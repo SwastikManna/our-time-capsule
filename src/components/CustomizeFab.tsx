@@ -117,6 +117,30 @@ export default function CustomizeFab() {
   if (isPreviewFrame()) return null;
   if (pathname.endsWith("/customize")) return null;
 
+  // FAB hue always follows the active mood directly (preset gradients match the
+  // navbar gradients in CapsuleHeader.css), so it can never drift out of sync
+  // with the CSS variables. Custom keeps using the capsule's own colours.
+  const fabBackground =
+    mood === "custom"
+      ? "var(--capsule-navbar-color)"
+      : mood === "twilight-reverie"
+        ? "linear-gradient(135deg, hsl(262 48% 36%), hsl(282 45% 27%))"
+        : mood === "azure-skies"
+          ? "linear-gradient(135deg, hsl(206 92% 52%), hsl(214 90% 44%))"
+          : mood === "golden-memories"
+            ? "linear-gradient(135deg, hsl(45 100% 64%), hsl(32 98% 54%))"
+            : mood === "night-nostalgia"
+              ? "linear-gradient(135deg, hsl(258 44% 27%), hsl(226 50% 19%))"
+              : mood === "crimson-velvet"
+                ? "linear-gradient(135deg, hsl(354 64% 36%), hsl(344 60% 25%))"
+                : "linear-gradient(135deg, hsl(334 85% 57%), hsl(320 82% 49%))";
+  const fabForeground =
+    mood === "custom"
+      ? "var(--capsule-navbar-text-color, #ffffff)"
+      : mood === "golden-memories"
+        ? "#241102"
+        : "#ffffff";
+
   const savedThemes = readSavedThemes(activeCapsule.custom_themes);
   const activeSavedThemeName =
     mood === "custom" ? activeCapsule.active_custom_theme_name : null;
@@ -260,10 +284,7 @@ export default function CustomizeFab() {
         title="Customize"
         onClick={() => setOpen((value) => !value)}
         className="inline-flex h-14 w-14 items-center justify-center rounded-full shadow-elevated transition-transform hover:-translate-y-0.5"
-        style={{
-          background: "var(--capsule-navbar-color)",
-          color: "var(--capsule-navbar-text-color, #ffffff)",
-        }}
+        style={{ background: fabBackground, color: fabForeground }}
       >
         <Palette className="h-6 w-6" aria-hidden="true" />
       </button>

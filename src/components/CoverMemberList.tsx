@@ -110,28 +110,12 @@ export default function CoverMemberList() {
     />
   );
 
-  const collapseArrow = (
-    <button
-      type="button"
-      className="otc-cm-pullin"
-      onClick={() => setExpanded(false)}
-      aria-label="Collapse members list"
-      title="Pull in"
-    >
-      <ChevronRight className="h-5 w-5" aria-hidden="true" />
-    </button>
-  );
-
   const header = (
     <div className="otc-cm-head">
       <span className="otc-cm-head-icon-wrap" aria-hidden="true">
         <Users className="otc-cm-head-icon" />
       </span>
       <p className="otc-cm-title">The Inner Circle</p>
-      <span className="otc-cm-count">
-        {members.length} {members.length === 1 ? "member" : "members"}
-      </span>
-      {collapseArrow}
     </div>
   );
 
