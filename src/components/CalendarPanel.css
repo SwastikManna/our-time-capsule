@@ -63,7 +63,7 @@
 .otc-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0.22rem;
+  gap: 0.3rem;
 }
 
 .otc-cal-day {
@@ -72,17 +72,42 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  aspect-ratio: 1;
-  min-height: 2.1rem;
-  border-radius: 0.7rem;
+  gap: 0.12rem;
+  /* Flat tiles: fixed height instead of aspect-ratio, so every week row fits
+     neatly on any screen instead of stretching past the viewport. */
+  height: 2.9rem;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--otc-text, #fbeedd);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Memory days are circled in gold with a heart beneath the number. */
+.otc-cal-day.has-memories {
+  border-color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 70%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent),
+    0 0 14px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 35%, transparent);
+  font-weight: 600;
+}
+
+.otc-cal-mark {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.otc-cal-heart {
+  width: 0.7rem;
+  height: 0.7rem;
+  color: var(--capsule-highlight-color, #ffd2a1);
+}
+
+.otc-cal-day.is-selected .otc-cal-heart {
+  color: #3a2403;
 }
 
 .otc-cal-day:hover {
@@ -106,23 +131,6 @@
 
 .otc-cal-day-num {
   line-height: 1;
-}
-
-.otc-cal-dots {
-  display: inline-flex;
-  gap: 0.18rem;
-  line-height: 0;
-}
-
-.otc-cal-dot {
-  width: 0.32rem;
-  height: 0.32rem;
-  border-radius: 999px;
-  background: var(--otc-accent, #ffd2a1);
-}
-
-.otc-cal-day.is-selected .otc-cal-dot {
-  background: #3a2403;
 }
 
 .otc-cal-detail {

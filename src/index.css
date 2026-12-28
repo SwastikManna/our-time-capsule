@@ -447,26 +447,32 @@
 :root {
   --capsule-navbar-color: #d63384;
   --capsule-navbar-text-color: #ffffff;
+  --capsule-highlight-color: #ff8fb5;
 }
 .theme-twilight {
   --capsule-navbar-color: #5b4390;
   --capsule-navbar-text-color: #fff4e6;
+  --capsule-highlight-color: #f2a44e;
 }
 .theme-azure {
   --capsule-navbar-color: #1f8ae0;
   --capsule-navbar-text-color: #ffffff;
+  --capsule-highlight-color: #7dd3fc;
 }
 .theme-golden {
   --capsule-navbar-color: #e79a16;
   --capsule-navbar-text-color: #241102;
+  --capsule-highlight-color: #f5b93f;
 }
 .theme-night {
   --capsule-navbar-color: #3d377d;
   --capsule-navbar-text-color: #eceaff;
+  --capsule-highlight-color: #a5b4fc;
 }
 .theme-crimson {
   --capsule-navbar-color: #b3122f;
   --capsule-navbar-text-color: #ffeef2;
+  --capsule-highlight-color: #fb7185;
 }
 
 .capsule-custom-theme .navbar-themed {

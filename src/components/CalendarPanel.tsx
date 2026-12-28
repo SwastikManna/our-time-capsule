@@ -126,6 +126,7 @@ export default function CalendarPanel({
               className={cn(
                 "otc-cal-day",
                 !inMonth && "is-outside",
+                dayEvents.length > 0 && "has-memories",
                 isToday && "is-today",
                 isSelected && "is-selected"
               )}
@@ -135,11 +136,8 @@ export default function CalendarPanel({
             >
               <span className="otc-cal-day-num">{format(day, "d")}</span>
               {dayEvents.length > 0 && (
-                <span className="otc-cal-dots" aria-hidden="true">
-                  {dayEvents.slice(0, 3).map((event) => (
-                    <span key={event.id} className="otc-cal-dot" />
-                  ))}
-                  {dayEvents.length > 3 && <span className="otc-cal-dot otc-cal-dot-more" />}
+                <span className="otc-cal-mark" aria-hidden="true">
+                  <Heart className="otc-cal-heart" fill="currentColor" strokeWidth={0} />
                 </span>
               )}
             </button>
