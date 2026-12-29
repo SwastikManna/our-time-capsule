@@ -11,8 +11,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(100vh - var(--otc-nav-h));
-  height: calc(100svh - var(--otc-nav-h));
+  /* Fill the space under the header exactly. The old calc(100svh - nav-h) left
+     a few px of body showing at the bottom (the white strip), because the
+     estimated header height didn't match the real one. */
+  flex: 1;
   min-height: 24rem;
   overflow: hidden;
   container-type: size;

@@ -194,6 +194,15 @@
     font-family: var(--font-body);
     overflow-x: hidden;
     transition: background-color 0.5s ease, color 0.5s ease;
+    /* Dark backdrop behind full-height pages, so any sub-pixel gap at the
+       viewport bottom blends with the artwork instead of showing white. */
+    background-color: #140b24;
+  }
+  #root {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background-color: #140b24;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);

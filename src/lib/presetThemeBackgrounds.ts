@@ -4,6 +4,7 @@ import roseGlow from "@/assets/themes/rose-glow.jpg";
 import goldenHour from "@/assets/themes/golden-hour.jpg";
 import midnightWhispers from "@/assets/themes/midnight-whispers.jpg";
 import crimsonRomance from "@/assets/themes/crimson-romance.jpg";
+import groupTwilightReverie from "@/assets/themes/group-twilight-reverie.jpg";
 import groupAzureDreams from "@/assets/themes/group-azure-dreams.jpg";
 import groupRoseGlow from "@/assets/themes/group-rose-glow.jpg";
 import groupGoldenHour from "@/assets/themes/group-golden-hour.jpg";
@@ -31,6 +32,7 @@ export const PRESET_THEME_BACKGROUND_LIST: string[] = Object.values(PRESET_THEME
  * group's original hero until their artwork is added.
  */
 export const GROUP_PRESET_THEME_BACKGROUNDS: Partial<Record<MoodTheme, string>> = {
+  "twilight-reverie": groupTwilightReverie,
   "azure-skies": groupAzureDreams,
   "soft-love": groupRoseGlow,
   "golden-memories": groupGoldenHour,
