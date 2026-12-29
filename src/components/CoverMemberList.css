@@ -92,8 +92,8 @@
   position: relative;
   overflow: hidden;
   flex: none;
-  width: min(23rem, 84vw);
-  padding: 1.35rem 1.5rem 1.2rem;
+  width: min(27rem, 88vw);
+  padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-left: 0;
@@ -129,11 +129,11 @@
 }
 
 .otc-cm-flourish-br {
-  bottom: -0.9rem;
-  right: 0.2rem;
-  opacity: 0.35;
+  bottom: 0;
+  right: 0;
+  opacity: 0.3;
   background:
-    radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 22%, transparent), transparent 62%);
+    radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent), transparent 58%);
 }
 
 /* Header: crew icon, title, count chip, pull-in arrow (no close cross). */

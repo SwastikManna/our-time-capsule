@@ -102,10 +102,11 @@ function buildSavedThemePatch(theme: SavedThemeLike) {
   };
 }
 
-/** Floating palette button (bottom-right): hovering or clicking opens a small
- *  drop-up with the preset themes, your saved theme sets, and Your Own World,
- *  which leads to the Customize page. The inactive group (presets while a saved
- *  theme is active, saved themes while a preset is showing) is dimmed. */
+/** Vertical theme bookmark flush to the right edge, stacked just above the
+ *  MEMBERS bookmark: hovering or clicking opens a small drop-up with the preset
+ *  themes, your saved theme sets, and Your Own World, which leads to the
+ *  Customize page. The inactive group (presets while a saved theme is active,
+ *  saved themes while a preset is showing) is dimmed. */
 export default function CustomizeFab() {
   const { activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
   const { mood, setMood } = useMood();
@@ -175,12 +176,12 @@ export default function CustomizeFab() {
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-50"
+      className="fixed right-0 top-1/2 z-50 -translate-y-[calc(50%+4.6rem)]"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
       {open && (
-        <div className="absolute bottom-full right-0 pb-3">
+        <div className="absolute bottom-full right-3 pb-3">
           <div
             className="flex w-56 flex-col gap-1 overflow-y-auto rounded-2xl border p-2 shadow-elevated"
             style={{
@@ -283,10 +284,10 @@ export default function CustomizeFab() {
         aria-expanded={open}
         title="Customize"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-14 w-14 items-center justify-center rounded-full shadow-elevated transition-transform hover:-translate-y-0.5"
+        className="otc-fab-bookmark"
         style={{ background: fabBackground, color: fabForeground }}
       >
-        <Palette className="h-6 w-6" aria-hidden="true" />
+        <Palette className="otc-fab-bookmark-icon" aria-hidden="true" />
       </button>
     </div>
   );
