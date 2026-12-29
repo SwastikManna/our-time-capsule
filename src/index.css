@@ -454,32 +454,32 @@
    by the theme dropdown and the Customize button), with readable text on it.
    The :root default is Rose Glow (soft-love has no theme class). */
 :root {
-  --capsule-navbar-color: #d63384;
+  --capsule-navbar-color: #b52a6e;
   --capsule-navbar-text-color: #ffffff;
   --capsule-highlight-color: #ff8fb5;
 }
 .theme-twilight {
-  --capsule-navbar-color: #5b4390;
+  --capsule-navbar-color: #46306e;
   --capsule-navbar-text-color: #fff4e6;
   --capsule-highlight-color: #f2a44e;
 }
 .theme-azure {
-  --capsule-navbar-color: #1f8ae0;
+  --capsule-navbar-color: #2563a8;
   --capsule-navbar-text-color: #ffffff;
   --capsule-highlight-color: #7dd3fc;
 }
 .theme-golden {
-  --capsule-navbar-color: #e79a16;
-  --capsule-navbar-text-color: #241102;
+  --capsule-navbar-color: #a86a12;
+  --capsule-navbar-text-color: #fff7e8;
   --capsule-highlight-color: #f5b93f;
 }
 .theme-night {
-  --capsule-navbar-color: #3d377d;
+  --capsule-navbar-color: #2c2560;
   --capsule-navbar-text-color: #eceaff;
   --capsule-highlight-color: #a5b4fc;
 }
 .theme-crimson {
-  --capsule-navbar-color: #b3122f;
+  --capsule-navbar-color: #8c1c34;
   --capsule-navbar-text-color: #ffeef2;
   --capsule-highlight-color: #fb7185;
 }

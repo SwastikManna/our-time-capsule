@@ -124,21 +124,21 @@ export default function CustomizeFab() {
     mood === "custom"
       ? "var(--capsule-navbar-color)"
       : mood === "twilight-reverie"
-        ? "linear-gradient(135deg, hsl(262 48% 36%), hsl(282 45% 27%))"
+        ? "linear-gradient(135deg, hsl(258 42% 30%), hsl(275 40% 22%))"
         : mood === "azure-skies"
-          ? "linear-gradient(135deg, hsl(206 92% 52%), hsl(214 90% 44%))"
+          ? "linear-gradient(135deg, hsl(207 68% 38%), hsl(217 72% 32%))"
           : mood === "golden-memories"
-            ? "linear-gradient(135deg, hsl(45 100% 64%), hsl(32 98% 54%))"
+            ? "linear-gradient(135deg, hsl(42 72% 42%), hsl(28 78% 32%))"
             : mood === "night-nostalgia"
-              ? "linear-gradient(135deg, hsl(258 44% 27%), hsl(226 50% 19%))"
+              ? "linear-gradient(135deg, hsl(252 42% 20%), hsl(222 48% 13%))"
               : mood === "crimson-velvet"
-                ? "linear-gradient(135deg, hsl(354 64% 36%), hsl(344 60% 25%))"
-                : "linear-gradient(135deg, hsl(334 85% 57%), hsl(320 82% 49%))";
+                ? "linear-gradient(135deg, hsl(352 52% 27%), hsl(342 50% 19%))"
+                : "linear-gradient(135deg, hsl(332 62% 44%), hsl(318 60% 36%))";
   const fabForeground =
     mood === "custom"
       ? "var(--capsule-navbar-text-color, #ffffff)"
       : mood === "golden-memories"
-        ? "#241102"
+        ? "#fff7e8"
         : "#ffffff";
 
   const savedThemes = readSavedThemes(activeCapsule.custom_themes);
