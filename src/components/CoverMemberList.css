@@ -13,6 +13,7 @@
 
 .otc-cm-bookmark {
   flex: none;
+  align-self: center;
   position: relative;
   z-index: 2;
   display: flex;
@@ -20,6 +21,7 @@
   align-items: center;
   justify-content: space-between;
   width: 3.4rem;
+  height: min(19rem, 62vh);
   padding: 1.15rem 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-right: 0;
