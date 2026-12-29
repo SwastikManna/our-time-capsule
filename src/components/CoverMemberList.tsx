@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { ChevronLeft, ChevronRight, Crown, Heart, Sparkles, Users } from "lucide-react";
+import { ChevronLeft, Crown, Heart, Sparkles, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -64,10 +64,10 @@ function StarDivider() {
   );
 }
 
-/** Member list floating centred on the cover's right edge, collapsed behind a
- *  small arrow tab. Couples get a romantic pair layout; groups a crew list.
- *  Clicking a member opens their profile. The panel has no close button —
- *  the arrow inside its body pulls it back in. */
+/** Bookmark-style member drawer, flush to the cover's right edge: a slim vertical
+ *  MEMBERS tab physically attached to the left edge of the Inner Circle panel.
+ *  One connected piece slides in/out — the tab is both the opener and the
+ *  retract control. Clicking a member opens their profile. */
 export default function CoverMemberList() {
   const { activeCapsule, user } = useAuth();
   const isGroup = activeCapsule?.type === "group";
@@ -110,6 +110,23 @@ export default function CoverMemberList() {
     />
   );
 
+  const bookmark = (
+    <button
+      type="button"
+      className="otc-cm-bookmark"
+      onClick={() => setExpanded((value) => !value)}
+      aria-expanded={expanded}
+      aria-label={expanded ? "Collapse members list" : "Show members list"}
+      title={expanded ? "Collapse members list" : "Show members list"}
+    >
+      <span className="otc-cm-bookmark-label">Members</span>
+      <ChevronLeft
+        className={`otc-cm-bookmark-arrow${expanded ? " is-open" : ""}`}
+        aria-hidden="true"
+      />
+    </button>
+  );
+
   const header = (
     <div className="otc-cm-head">
       <span className="otc-cm-head-icon-wrap" aria-hidden="true">
@@ -123,96 +140,88 @@ export default function CoverMemberList() {
     const [first, second] = sorted;
     return (
       <>
-        <div className="otc-cover-members-wrap">
-          {expanded && (
-            <motion.aside
-              className="otc-cover-members"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              aria-label="Capsule members"
-            >
-              <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
-              <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
-              {header}
-              <StarDivider />
-              <div className="otc-cm-pair">
+        <motion.div
+          className="otc-cm-drawer"
+          initial={false}
+          animate={expanded ? "open" : "closed"}
+          variants={{
+            open: { x: 0 },
+            closed: { x: "calc(100% - 3.4rem)" },
+          }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {bookmark}
+          <aside className="otc-cover-members" aria-label="Capsule members">
+            <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
+            <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
+            {header}
+            <StarDivider />
+            <div className="otc-cm-pair">
+              <button
+                type="button"
+                className="otc-cm-pair-btn"
+                onClick={() => setSelectedMemberId(first.user_id)}
+                aria-label={`View ${nameOf(first)}'s profile`}
+              >
+                <MemberAvatar name={nameOf(first)} url={first.profile?.avatar_url} className="otc-cm-avatar-lg" />
+              </button>
+              {second ? (
                 <button
                   type="button"
-                  className="otc-cm-pair-btn"
-                  onClick={() => setSelectedMemberId(first.user_id)}
-                  aria-label={`View ${nameOf(first)}'s profile`}
+                  className="otc-cm-pair-btn otc-cm-pair-second"
+                  onClick={() => setSelectedMemberId(second.user_id)}
+                  aria-label={`View ${nameOf(second)}'s profile`}
                 >
-                  <MemberAvatar name={nameOf(first)} url={first.profile?.avatar_url} className="otc-cm-avatar-lg" />
+                  <MemberAvatar name={nameOf(second)} url={second.profile?.avatar_url} className="otc-cm-avatar-lg" />
                 </button>
-                {second ? (
-                  <button
-                    type="button"
-                    className="otc-cm-pair-btn otc-cm-pair-second"
-                    onClick={() => setSelectedMemberId(second.user_id)}
-                    aria-label={`View ${nameOf(second)}'s profile`}
-                  >
-                    <MemberAvatar name={nameOf(second)} url={second.profile?.avatar_url} className="otc-cm-avatar-lg" />
-                  </button>
-                ) : (
-                  <span className="otc-cm-avatar otc-cm-avatar-lg otc-cm-avatar-waiting otc-cm-pair-second" aria-hidden="true">
-                    <Heart className="h-4 w-4" />
-                  </span>
-                )}
-                <span className="otc-cm-heart-badge" aria-hidden="true">
-                  <Heart className="h-3 w-3" fill="currentColor" />
+              ) : (
+                <span className="otc-cm-avatar otc-cm-avatar-lg otc-cm-avatar-waiting otc-cm-pair-second" aria-hidden="true">
+                  <Heart className="h-4 w-4" />
                 </span>
-              </div>
-              <p className="otc-cm-couple-title">Just the two of us</p>
-              <ul className="otc-cm-list">
-                {sorted.map((member) => {
-                  const joined = joinedLabel(member.joined_at);
-                  return (
-                    <li key={member.id}>
-                      <button
-                        type="button"
-                        className="otc-cm-row otc-cm-row-btn"
-                        onClick={() => setSelectedMemberId(member.user_id)}
-                        aria-label={`View ${nameOf(member)}'s profile`}
-                      >
-                        <span className="otc-cm-texts">
-                          <span className="otc-cm-name">
-                            {nameOf(member)}
-                            {user?.id === member.user_id ? " (You)" : ""}
-                          </span>
-                          <span className="otc-cm-sub">
-                            {joined ? `Joined ${joined}` : "Together in this capsule"}
-                            <Heart className="otc-cm-sub-heart" fill="currentColor" aria-hidden="true" />
-                          </span>
+              )}
+              <span className="otc-cm-heart-badge" aria-hidden="true">
+                <Heart className="h-3 w-3" fill="currentColor" />
+              </span>
+            </div>
+            <p className="otc-cm-couple-title">Just the two of us</p>
+            <ul className="otc-cm-list">
+              {sorted.map((member) => {
+                const joined = joinedLabel(member.joined_at);
+                return (
+                  <li key={member.id}>
+                    <button
+                      type="button"
+                      className="otc-cm-row otc-cm-row-btn"
+                      onClick={() => setSelectedMemberId(member.user_id)}
+                      aria-label={`View ${nameOf(member)}'s profile`}
+                    >
+                      <span className="otc-cm-texts">
+                        <span className="otc-cm-name">
+                          {nameOf(member)}
+                          {user?.id === member.user_id ? " (You)" : ""}
                         </span>
-                      </button>
-                    </li>
-                  );
-                })}
-                {!second && (
-                  <li className="otc-cm-row">
-                    <div className="otc-cm-texts">
-                      <span className="otc-cm-name otc-cm-waiting">Waiting for your partner</span>
-                      <span className="otc-cm-sub">Invite them to join this capsule</span>
-                    </div>
+                        <span className="otc-cm-sub">
+                          {joined ? `Joined ${joined}` : "Together in this capsule"}
+                          <Heart className="otc-cm-sub-heart" fill="currentColor" aria-hidden="true" />
+                        </span>
+                      </span>
+                    </button>
                   </li>
-                )}
-              </ul>
-              <StarDivider />
-              <p className="otc-cm-tagline">Two hearts, one little world</p>
-            </motion.aside>
-          )}
-          <button
-            type="button"
-            className="otc-cm-toggle"
-            onClick={() => setExpanded((value) => !value)}
-            aria-expanded={expanded}
-            aria-label={expanded ? "Collapse members list" : "Show members list"}
-            title={expanded ? "Collapse members list" : "Show members list"}
-          >
-            {expanded ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
-          </button>
-        </div>
+                );
+              })}
+              {!second && (
+                <li className="otc-cm-row">
+                  <div className="otc-cm-texts">
+                    <span className="otc-cm-name otc-cm-waiting">Waiting for your partner</span>
+                    <span className="otc-cm-sub">Invite them to join this capsule</span>
+                  </div>
+                </li>
+              )}
+            </ul>
+            <StarDivider />
+            <p className="otc-cm-tagline">Two hearts, one little world</p>
+          </aside>
+        </motion.div>
         {profileDialog}
       </>
     );
@@ -220,64 +229,56 @@ export default function CoverMemberList() {
 
   return (
     <>
-      <div className="otc-cover-members-wrap">
-        {expanded && (
-          <motion.aside
-            className="otc-cover-members"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Capsule members"
-          >
-            <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
-            <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
-            {header}
-            <StarDivider />
-            <ul className="otc-cm-list otc-cm-list-scroll">
-              {sorted.map((member) => (
-                <li key={member.id}>
-                  <button
-                    type="button"
-                    className="otc-cm-row otc-cm-row-btn"
-                    onClick={() => setSelectedMemberId(member.user_id)}
-                    aria-label={`View ${nameOf(member)}'s profile`}
-                  >
-                    <MemberAvatar name={nameOf(member)} url={member.profile?.avatar_url} />
-                    <span className="otc-cm-texts">
-                      <span className="otc-cm-name">
-                        {nameOf(member)}
-                        {user?.id === member.user_id ? " (You)" : ""}
-                      </span>
-                      <span className="otc-cm-sub">
-                        {member.role === "owner" ? "Our capsule" : "Crew member"}
-                      </span>
+      <motion.div
+        className="otc-cm-drawer"
+        initial={false}
+        animate={expanded ? "open" : "closed"}
+        variants={{
+          open: { x: 0 },
+          closed: { x: "calc(100% - 3.4rem)" },
+        }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {bookmark}
+        <aside className="otc-cover-members" aria-label="Capsule members">
+          <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
+          <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
+          {header}
+          <StarDivider />
+          <ul className="otc-cm-list otc-cm-list-scroll">
+            {sorted.map((member) => (
+              <li key={member.id}>
+                <button
+                  type="button"
+                  className="otc-cm-row otc-cm-row-btn"
+                  onClick={() => setSelectedMemberId(member.user_id)}
+                  aria-label={`View ${nameOf(member)}'s profile`}
+                >
+                  <MemberAvatar name={nameOf(member)} url={member.profile?.avatar_url} />
+                  <span className="otc-cm-texts">
+                    <span className="otc-cm-name">
+                      {nameOf(member)}
+                      {user?.id === member.user_id ? " (You)" : ""}
                     </span>
-                    <span className={`otc-cm-role otc-cm-role-${member.role}`}>
-                      {member.role === "owner" && <Crown className="h-3 w-3" aria-hidden="true" />}
-                      {roleLabel(member.role)}
+                    <span className="otc-cm-sub">
+                      {member.role === "owner" ? "Our capsule" : "Crew member"}
                     </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <StarDivider />
-            <p className="otc-cm-tagline">
-              A little world shared together
-              <Sparkles className="otc-cm-tagline-icon" aria-hidden="true" />
-            </p>
-          </motion.aside>
-        )}
-        <button
-          type="button"
-          className="otc-cm-toggle"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          aria-label={expanded ? "Collapse members list" : "Show members list"}
-          title={expanded ? "Collapse members list" : "Show members list"}
-        >
-          {expanded ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
-        </button>
-      </div>
+                  </span>
+                  <span className={`otc-cm-role otc-cm-role-${member.role}`}>
+                    {member.role === "owner" && <Crown className="h-3 w-3" aria-hidden="true" />}
+                    {roleLabel(member.role)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <StarDivider />
+          <p className="otc-cm-tagline">
+            A little world shared together
+            <Sparkles className="otc-cm-tagline-icon" aria-hidden="true" />
+          </p>
+        </aside>
+      </motion.div>
       {profileDialog}
     </>
   );

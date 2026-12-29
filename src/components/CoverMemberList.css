@@ -1,35 +1,66 @@
-/* Member list floating centred on the cover's right edge, collapsed behind an
-   arrow tab. Dark glass panel with a soft gold trim, like the reference. */
-.otc-cover-members-wrap {
+/* Bookmark drawer: one connected piece flush to the cover's right edge.
+   The slim MEMBERS tab sits on the panel's left edge; the whole unit slides. */
+.otc-cm-drawer {
   position: absolute;
   top: 50%;
-  right: clamp(0.75rem, 2vw, 1.5rem);
+  right: 0;
   transform: translateY(-50%);
   z-index: 20;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: stretch;
+  will-change: transform;
 }
 
-.otc-cm-toggle {
+.otc-cm-bookmark {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 3.4rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent);
-  background: linear-gradient(170deg, rgba(34, 15, 46, 0.66), rgba(22, 10, 36, 0.52));
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 3.4rem;
+  padding: 1.15rem 0 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  border-right: 0;
+  border-radius: 1.1rem 0 0 1.1rem;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent), transparent 62%),
+    linear-gradient(170deg, rgba(34, 15, 46, 0.88), rgba(22, 10, 36, 0.78));
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  box-shadow: 0 12px 30px -12px rgba(6, 2, 16, 0.8);
-  color: var(--otc-text, #fbeedd);
+  box-shadow:
+    -10px 18px 34px -16px rgba(6, 2, 16, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--capsule-highlight-color, #ffd2a1);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.25s ease;
 }
 
-.otc-cm-toggle:hover {
-  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 22%, rgba(22, 10, 36, 0.6));
+.otc-cm-bookmark:hover {
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 28%, transparent), transparent 62%),
+    linear-gradient(170deg, rgba(44, 19, 58, 0.92), rgba(28, 13, 44, 0.82));
+}
+
+.otc-cm-bookmark-label {
+  writing-mode: vertical-rl;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.otc-cm-bookmark-arrow {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otc-cm-bookmark-arrow.is-open {
+  transform: rotate(180deg);
 }
 
 .otc-cm-row-btn {
@@ -60,16 +91,19 @@
 .otc-cover-members {
   position: relative;
   overflow: hidden;
-  width: min(19rem, 82vw);
-  padding: 1.15rem 1.25rem 1rem;
-  border-radius: 1.4rem;
-  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
-  background: linear-gradient(170deg, rgba(26, 10, 38, 0.82), rgba(18, 8, 30, 0.74));
+  flex: none;
+  width: min(23rem, 84vw);
+  padding: 1.35rem 1.5rem 1.2rem;
+  border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 1.4rem 0 0 1.4rem;
+  background: linear-gradient(170deg, rgba(26, 10, 38, 0.88), rgba(18, 8, 30, 0.8));
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   box-shadow:
-    0 0 0 1px rgba(255, 210, 161, 0.12),
-    0 24px 60px -24px rgba(6, 2, 16, 0.9),
+    -18px 24px 60px -24px rgba(6, 2, 16, 0.9),
     0 0 28px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 14%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: var(--otc-text, #fbeedd);
@@ -90,12 +124,16 @@
 
 .otc-cm-flourish-tl {
   top: -1.2rem;
-  left: -1.2rem;
+  left: -0.4rem;
+  border-top-left-radius: 1.4rem;
 }
 
 .otc-cm-flourish-br {
-  bottom: -1.2rem;
-  right: -1.2rem;
+  bottom: -0.9rem;
+  right: 0.2rem;
+  opacity: 0.35;
+  background:
+    radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 22%, transparent), transparent 62%);
 }
 
 /* Header: crew icon, title, count chip, pull-in arrow (no close cross). */
@@ -367,7 +405,7 @@
 }
 
 @media (max-width: 1100px) {
-  .otc-cover-members-wrap {
+  .otc-cm-drawer {
     display: none;
   }
 }
