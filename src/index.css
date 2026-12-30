@@ -455,16 +455,14 @@
    is the toggle itself; the panel slides out from it, flush to the right
    edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
-  /* Mirrors the MEMBERS drawer exactly: panel first (DOM order), tab last
-     (rightmost, flush to the viewport edge when open). The WHOLE unit
-     translates as one connected piece: closed it sits shifted right by the
-     panel width, leaving only the tab in the edge lane with the panel tucked
-     behind it; open it slides left with the tab travelling alongside the
-     panel, ending with the tab flush to the viewport edge. Because the panel
-     opens to the LEFT of the tab, it can never cover the MEMBERS bookmark
-     stacked directly above it.
-     The offset is a rem amount (the panel width), not a % of the drawer —
-     % here resolved against the wrong box and pushed the tab off-screen. */
+  /* Mirrors the MEMBERS drawer: panel first (DOM order), tab last
+     (rightmost, flush to the viewport edge). The drawer itself never
+     translates — with right:0 the shrink-to-fit unit already ends flush at
+     the edge, so any rightward shift would push the tab off-screen. The
+     slide lives entirely on the panel wrap (tucked behind the opaque tab
+     when closed, flush against it when open), so the seam never separates
+     and the tab stays put in its lane. Because the panel opens to the LEFT
+     of the tab, it can never cover the MEMBERS bookmark stacked above it. */
   position: fixed;
   right: 0;
   bottom: 1.25rem;
@@ -474,13 +472,6 @@
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transform: translateX(calc(min(16rem, 78vw) - 3.4rem));
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.otc-fab-drawer.is-open {
-  transform: translateX(0);
 }
 
 /* Hit-testing: when closed, the whole drawer — wrapper included — must not
@@ -534,9 +525,16 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  /* No transform of its own: the drawer-level slide moves tab + panel
-     together as one connected piece (same as MEMBERS), and the drawer's
-     overflow clip + the opaque tab hide the panel when closed. */
+  /* Closed: tucked right by its own width, fully behind the opaque tab (and
+     clipped by the drawer). Open: flush against the tab — the seam never
+     separates while the panel slides out from behind the bookmark. */
+  transform: translateX(100%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.otc-fab-drawer.is-open .otc-fab-panel-wrap {
+  transform: translateX(0);
 }
 
 .otc-fab-panel {

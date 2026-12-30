@@ -18,7 +18,10 @@
   right: 0;
   /* Rem offset (= panel width - tab width), not % of self: % of the drawer
      box pushed the tab past the edge. This lands the tab flush in the lane. */
-  transform: translateX(calc(min(27rem, 88vw) - 3.4rem));
+  /* No closed-state offset: with right:0 the shrink-to-fit unit already ends
+     flush at the viewport edge, so the tab sits in the lane and the panel is
+     tucked behind it. Any rightward shift here pushes the tab off-screen. */
+  transform: translateX(0);
   z-index: 20;
   display: flex;
   align-items: flex-end;
