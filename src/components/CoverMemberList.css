@@ -3,25 +3,22 @@
    button). The panel is always fully inside the viewport: its height is
    capped to the visible area under the navbar, and only the member list
    scrolls internally. */
+/* Bookmark drawer: one connected piece anchored flush to the right edge.
+   The whole vertical MEMBERS tab is the toggle (no arrow icon, no second
+   button). Panel first (DOM order), tab last (rightmost). Closed: shifted
+   right by (panel width - tab width) so only the tab shows in the edge lane;
+   open: the WHOLE unit slides left as one piece, tab travelling with the
+   panel, ending flush against its right edge. Bottom-anchored directly on
+   top of the Customize bookmark, so the two tabs always touch edge-to-edge
+   at any zoom. The panel (bottom-anchored just above Customize) opens to
+   the LEFT of its tab, so it can never cover the Customize bookmark below. */
 .otc-cm-drawer {
-  /* One connected unit (panel → tab, DOM order), anchored to the viewport's
-     right edge. Closed: shifted right by (unit width - tab width), leaving
-     only the tab in the edge lane. Open: the WHOLE unit slides left as one
-     piece — the tab travels with the panel, ending flush against its right
-     edge. The panel (bottom-anchored just above the Customize tab) opens to
-     the LEFT of its tab, so it can never cover the Customize bookmark below.
-     Bottom-anchored on top of that tab (bottom: 1.25rem + 4.9rem tall), so
-     the two bookmarks always touch edge-to-edge at any zoom — no centre
-     calculations that drift when the viewport changes. */
   position: fixed;
   bottom: calc(1.25rem + 4.9rem);
   right: 0;
   /* Rem offset (= panel width - tab width), not % of self: % of the drawer
-     box pushed the tab past the edge. This lands the tab flush in the lane. */
-  /* No closed-state offset: with right:0 the shrink-to-fit unit already ends
-     flush at the viewport edge, so the tab sits in the lane and the panel is
-     tucked behind it. Any rightward shift here pushes the tab off-screen. */
-  transform: translateX(0);
+     box pushed the tab a full tab-width past the edge. */
+  transform: translateX(calc(min(27rem, 88vw) - 3.4rem));
   z-index: 20;
   display: flex;
   align-items: flex-end;
@@ -30,17 +27,14 @@
   overflow: hidden;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+  /* Hit-testing: the container never intercepts clicks — only its tab and
+     (when open) its panel do. Otherwise the container's box, which spans
+     panel + tab, silently swallows clicks meant for the Customize tab. */
+  pointer-events: none;
 }
 
 .otc-cm-drawer.is-open {
   transform: translateX(0);
-}
-
-/* Hit-testing: the drawer container never intercepts clicks — only its tab
-   and (when open) its panel do. Otherwise the container's box, which spans
-   panel + tab, silently swallows clicks meant for the Customize tab below. */
-.otc-cm-drawer {
-  pointer-events: none;
 }
 
 .otc-cm-bookmark,
@@ -65,8 +59,8 @@
   padding: 1.15rem 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-left: 0;
-  border-bottom: 0;
-  border-radius: 0 1.1rem 0 0;
+  border-top: 0;
+  border-radius: 0 0 1.1rem 0;
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent), transparent 62%),
     linear-gradient(170deg, rgba(34, 15, 46, 0.88), rgba(22, 10, 36, 0.78));
@@ -133,15 +127,20 @@
   display: flex;
   flex-direction: column;
   width: min(27rem, 88vw);
-  /* Always fits the viewport: grows upward from the Customize bookmark and
-     never taller than the zone below the navbar, however many members. */
-  max-height: min(60rem, max(12rem, calc(100svh - 13.5rem)));
+  /* Always fits the viewport: grows upward from just above the Customize
+     bookmark and never taller than the zone below the navbar (minus the
+     members tab itself), however many members there are. */
+  max-height: min(
+    60rem,
+    max(12rem, calc(100svh - 13.5rem - min(19rem, max(12rem, calc(100svh - 13.5rem)))))
+  );
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 0;
   border-left: 0;
   border-right: 0;
-  /* Square bottom corners: they sit flush on the Customize bookmark below. */
+  /* Rounded top-left (exposed corner); square bottom so it sits flush above
+     this drawer's own tab. */
   border-radius: 1.4rem 0 0 0;
   background: linear-gradient(170deg, rgba(26, 10, 38, 0.88), rgba(18, 8, 30, 0.8));
   -webkit-backdrop-filter: blur(18px);

@@ -456,13 +456,15 @@
    edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
   /* Mirrors the MEMBERS drawer: panel first (DOM order), tab last
-     (rightmost, flush to the viewport edge). The drawer itself never
-     translates — with right:0 the shrink-to-fit unit already ends flush at
-     the edge, so any rightward shift would push the tab off-screen. The
-     slide lives entirely on the panel wrap (tucked behind the opaque tab
-     when closed, flush against it when open), so the seam never separates
-     and the tab stays put in its lane. Because the panel opens to the LEFT
-     of the tab, it can never cover the MEMBERS bookmark stacked above it. */
+     (rightmost, flush to the viewport edge when open). ONE drawer-level
+     slide moves the whole unit: closed it sits shifted right by the panel
+     width, leaving only the tab in the edge lane with the panel tucked
+     behind it; open it slides left with the tab travelling alongside the
+     panel, ending with the tab flush to the viewport edge. Because the
+     panel opens to the LEFT of the tab and is height-capped so it can never
+     reach the MEMBERS bookmark stacked above it, the two can never overlap.
+     Hit-testing: the container never intercepts clicks — only its tab and
+     (when open) its panel do. */
   position: fixed;
   right: 0;
   bottom: 1.25rem;
@@ -472,13 +474,14 @@
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
+  pointer-events: none;
+  transform: translateX(min(16rem, 78vw));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-/* Hit-testing: the drawer container never intercepts clicks — only its tab
-   and (when open) its panel do. Otherwise the container's box, which spans
-   panel + tab, silently swallows clicks meant for the MEMBERS tab above it. */
-.otc-fab-drawer {
-  pointer-events: none;
+.otc-fab-drawer.is-open {
+  transform: translateX(0);
 }
 
 .otc-fab-bookmark,
@@ -487,6 +490,10 @@
 }
 
 .otc-fab-drawer:not(.is-open) .otc-fab-panel {
+  pointer-events: none;
+}
+
+.otc-fab-drawer:not(.is-open) .otc-fab-panel-wrap {
   pointer-events: none;
 }
 
@@ -530,16 +537,20 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  /* Closed: tucked right by its own width, fully behind the opaque tab (and
-     clipped by the drawer). Open: flush against the tab — the seam never
-     separates while the panel slides out from behind the bookmark. */
-  transform: translateX(100%);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  /* Closed: clipped to the tab's own height (4.9rem) so the taller panel can
+     never peek above the tab. Open: capped so the panel top stops exactly at
+     the MEMBERS tab's bottom edge (bottom offset 1.25rem + this tab 4.9rem +
+     the MEMBERS tab height), so the open panel can never cover MEMBERS. */
+  max-height: 4.9rem;
+  overflow: hidden;
+  transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .otc-fab-drawer.is-open .otc-fab-panel-wrap {
-  transform: translateX(0);
+  max-height: min(
+    26rem,
+    calc(100svh - 1.25rem - 4.9rem - min(19rem, max(12rem, calc(100svh - 13.5rem))))
+  );
 }
 
 .otc-fab-panel {
@@ -548,10 +559,13 @@
   gap: 0.25rem;
   width: min(16rem, 78vw);
   /* Height-capped so the open panel (bottom-anchored with its tab) can never
-     reach up over the MEMBERS bookmark stacked above it: the panel is clipped
-     to this height, which stops its top exactly at the tab's top edge
-     (bottom offset 1.25rem + tab height 4.9rem = 6.15rem from the bottom). */
-  max-height: min(26rem, calc(100svh - 6.15rem));
+     reach up over the MEMBERS bookmark stacked above it: its top stops at
+     the MEMBERS tab's bottom edge (bottom offset 1.25rem + this tab 4.9rem +
+     the MEMBERS tab height), exact at every zoom. */
+  max-height: min(
+    26rem,
+    calc(100svh - 1.25rem - 4.9rem - min(19rem, max(12rem, calc(100svh - 13.5rem))))
+  );
   overflow-y: auto;
   padding: 0.6rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent);
