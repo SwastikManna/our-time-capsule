@@ -455,16 +455,16 @@
    is the toggle itself; the panel slides out from it, flush to the right
    edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
-  /* Mirrors the MEMBERS drawer: panel first (DOM order), tab last (rightmost).
-     Anchored by its RIGHT edge: closed, the unit's right edge sits one tab
-     width in from the viewport edge, so the tab occupies the edge lane with
-     the panel tucked behind it (wrap translate + overflow clip). Open shifts
-     the whole unit left by the panel width — tab and panel travel together
-     as one connected piece, ending with the tab flush to the viewport edge.
+  /* Mirrors the MEMBERS drawer exactly: panel first (DOM order), tab last
+     (rightmost, flush to the viewport edge when open). The WHOLE unit
+     translates as one connected piece: closed it sits shifted right by
+     (unit width - tab width) so only the tab shows in the edge lane with the
+     panel tucked behind it; open it slides left with the tab travelling
+     alongside the panel, ending with the tab flush to the viewport edge.
      Because the panel opens to the LEFT of the tab, it can never cover the
      MEMBERS bookmark stacked directly above it. */
   position: fixed;
-  right: 3.4rem;
+  right: 0;
   bottom: 1.25rem;
   z-index: 50;
   display: flex;
@@ -473,12 +473,13 @@
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transition: right 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: right;
+  transform: translateX(calc(100% - 3.4rem));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .otc-fab-drawer.is-open {
-  right: 0;
+  transform: translateX(0);
 }
 
 /* Hit-testing: when closed, the whole drawer — wrapper included — must not
@@ -532,27 +533,9 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  /* Closed: tucked right by its own width, fully behind the tab (and clipped
-     by the drawer + this wrap's height cap), so no sliver can peek above the
-     (shorter) tab. Open: flush against the tab — the seam never separates
-     while the whole unit slides.
-     Height: bottom-aligned with the tab, and capped above at the tab's own
-     top edge, so the panel can NEVER extend into the MEMBERS lane above —
-     clicking MEMBERS while Customize is open always reaches it. */
-  transform: translateX(100%);
-  max-height: 4.9rem;
-  overflow: hidden;
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, max-height;
-}
-
-.otc-fab-drawer.is-open .otc-fab-panel-wrap {
-  transform: translateX(0);
-  /* Panel top stops exactly at the tab's top edge (bottom offset 1.25rem +
-     tab height 4.9rem = 6.15rem from the viewport bottom). */
-  max-height: min(26rem, calc(100svh - 6.15rem));
+  /* No transform of its own: the drawer-level slide moves tab + panel
+     together as one connected piece (same as MEMBERS), and the drawer's
+     overflow clip + the opaque tab hide the panel when closed. */
 }
 
 .otc-fab-panel {
