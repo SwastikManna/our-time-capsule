@@ -16,9 +16,9 @@
   position: fixed;
   bottom: calc(1.25rem + 4.9rem);
   right: 0;
-  /* Rem offset (= panel width), not % of self: % of the drawer box pushed the
-     tab a full tab-width past the edge. This lands the tab flush in the lane. */
-  transform: translateX(min(27rem, 88vw));
+  /* Rem offset (= panel width - tab width), not % of self: % of the drawer
+     box pushed the tab past the edge. This lands the tab flush in the lane. */
+  transform: translateX(calc(min(27rem, 88vw) - 3.4rem));
   z-index: 20;
   display: flex;
   align-items: flex-end;
