@@ -94,7 +94,12 @@
   position: relative;
   overflow: hidden;
   flex: none;
+  display: flex;
+  flex-direction: column;
   width: min(27rem, 88vw);
+  /* Always fits the viewport: the panel never grows taller than the screen
+     (minus breathing room), no matter how many members there are. */
+  max-height: calc(100svh - 8rem);
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
@@ -216,7 +221,9 @@
 }
 
 .otc-cm-list-scroll {
-  max-height: 15rem;
+  /* The list is the only scrolling part; header and tagline stay pinned. */
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
 }

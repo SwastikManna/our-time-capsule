@@ -184,7 +184,7 @@ export default function CoverMemberList() {
               </span>
             </div>
             <p className="otc-cm-couple-title">Just the two of us</p>
-            <ul className="otc-cm-list">
+            <ul className="otc-cm-list otc-cm-list-scroll">
               {sorted.map((member) => {
                 const joined = joinedLabel(member.joined_at);
                 return (
