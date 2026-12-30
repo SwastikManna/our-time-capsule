@@ -450,31 +450,35 @@
   --capsule-page-settings-image: none;
 }
 
-/* Customize bookmark drawer: one connected piece flush to the right edge,
-   stacked just above the MEMBERS bookmark (.otc-cm-drawer). The palette tab is
-   attached to the panel's left edge and slides with it, exactly like the
-   members drawer. Its background is set inline to the active mood's navbar
-   gradient, so it always matches the header. */
+/* Customize bookmark drawer: connected tab + panel in the bottom-right
+   corner, clear of the MEMBERS drawer (opening one closes the other). The tab
+   is the toggle itself; the panel slides out from it, flush to the right
+   edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
   position: fixed;
-  top: calc(50% - 6.2rem);
   right: 0;
+  bottom: 1.25rem;
   z-index: 50;
   display: flex;
-  align-items: stretch;
+  align-items: flex-end;
+  max-width: 100vw;
+  transform: translateX(calc(100% - 3.4rem));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+.otc-fab-drawer.is-open {
+  transform: translateX(0);
 }
 
 .otc-fab-bookmark {
   flex: none;
-  align-self: center;
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
   width: 3.4rem;
   height: 4.9rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
@@ -491,26 +495,20 @@
   filter: brightness(1.12);
 }
 
+.otc-fab-bookmark:focus-visible {
+  outline: 2px solid var(--capsule-highlight-color, #ffd2a1);
+  outline-offset: 2px;
+}
+
 .otc-fab-bookmark-icon {
   width: 1.5rem;
   height: 1.5rem;
 }
 
-.otc-fab-bookmark-arrow {
-  width: 1.05rem;
-  height: 1.05rem;
-  flex: none;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.otc-fab-bookmark-arrow.is-open {
-  transform: rotate(180deg);
-}
-
 .otc-fab-panel-wrap {
   flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .otc-fab-panel {
@@ -529,11 +527,21 @@
   box-shadow:
     -18px 24px 60px -24px rgba(6, 2, 16, 0.9),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent) transparent;
 }
 
 .otc-fab-panel::-webkit-scrollbar {
-  display: none;
+  width: 5px;
+}
+
+.otc-fab-panel::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent);
+}
+
+.otc-fab-panel::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Preset navbar colours: every mood owns a distinct navbar colour (also used

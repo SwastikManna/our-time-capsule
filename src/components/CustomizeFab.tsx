@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Bookmark, Check, ChevronLeft, Palette } from "lucide-react";
+import { Bookmark, Check, Palette } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood, type MoodTheme } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,17 +102,27 @@ function buildSavedThemePatch(theme: SavedThemeLike) {
   };
 }
 
-/** Vertical theme bookmark flush to the right edge, stacked just above the
- *  MEMBERS bookmark: hovering or clicking opens a small drop-up with the preset
- *  themes, your saved theme sets, and Your Own World, which leads to the
- *  Customize page. The inactive group (presets while a saved theme is active,
- *  saved themes while a preset is showing) is dimmed. */
+/** Theme bookmark in the bottom-right corner (clear of the MEMBERS drawer):
+ *  clicking opens a small drop-up with the preset themes, your saved theme sets,
+ *  and Your Own World, which leads to the Customize page. Opening it closes the
+ *  members drawer, and vice versa. The inactive group (presets while a saved
+ *  theme is active, saved themes while a preset is showing) is dimmed. */
 export default function CustomizeFab() {
   const { activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
   const { mood, setMood } = useMood();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+
+  const closeMembersDrawer = () => {
+    document.querySelector<HTMLButtonElement>('.otc-cm-bookmark[aria-expanded="true"]')?.click();
+  };
+  const toggleOpen = () => {
+    setOpen((value) => {
+      if (!value) closeMembersDrawer();
+      return !value;
+    });
+  };
 
   if (!activeCapsule || !isCapsuleAdmin) return null;
   if (isPreviewFrame()) return null;
@@ -176,34 +185,23 @@ export default function CustomizeFab() {
   } as const;
 
   return (
-    <motion.div
-      className="otc-fab-drawer"
-      initial={false}
-      animate={open ? "open" : "closed"}
-      variants={{
-        open: { x: 0 },
-        closed: { x: "calc(100% - 3.4rem)" },
-      }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <div className={`otc-fab-drawer${open ? " is-open" : ""}`}>
       <button
         type="button"
         aria-label="Customize"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls="otc-fab-panel"
         title="Customize"
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggleOpen}
         className="otc-fab-bookmark"
         style={{ background: fabBackground, color: fabForeground }}
       >
         <Palette className="otc-fab-bookmark-icon" aria-hidden="true" />
-        <ChevronLeft
-          className={`otc-fab-bookmark-arrow${open ? " is-open" : ""}`}
-          aria-hidden="true"
-        />
       </button>
       <div className="otc-fab-panel-wrap">
         <div
+          id="otc-fab-panel"
           className="otc-fab-panel"
           style={{
             background:
@@ -296,6 +294,6 @@ export default function CustomizeFab() {
             </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

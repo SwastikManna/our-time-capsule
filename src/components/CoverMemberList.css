@@ -1,27 +1,35 @@
-/* Bookmark drawer: one connected piece flush to the cover's right edge.
-   The slim MEMBERS tab sits on the panel's left edge; the whole unit slides. */
+/* Bookmark drawer: one connected piece anchored flush to the right edge.
+   The whole vertical MEMBERS tab is the toggle (no arrow icon, no second
+   button). The panel is always fully inside the viewport: its height is
+   capped to the visible area under the navbar, and only the member list
+   scrolls internally. */
 .otc-cm-drawer {
   position: absolute;
-  top: 50%;
+  top: calc(4.2rem + (100svh - 4.2rem) / 2);
   right: 0;
-  transform: translateY(-50%);
+  transform: translateY(-50%) translateX(calc(100% - 3.4rem));
   z-index: 20;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  max-width: 100vw;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+.otc-cm-drawer.is-open {
+  transform: translateY(-50%) translateX(0);
 }
 
 .otc-cm-bookmark {
   flex: none;
-  align-self: center;
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   width: 3.4rem;
-  height: min(19rem, 62vh);
+  height: min(19rem, calc(100svh - 8.4rem));
   padding: 1.15rem 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-right: 0;
@@ -36,13 +44,19 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
   color: var(--capsule-highlight-color, #ffd2a1);
   cursor: pointer;
-  transition: background 0.25s ease;
+  transition: filter 0.25s ease, background 0.25s ease;
 }
 
 .otc-cm-bookmark:hover {
+  filter: brightness(1.15);
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 28%, transparent), transparent 62%),
     linear-gradient(170deg, rgba(44, 19, 58, 0.92), rgba(28, 13, 44, 0.82));
+}
+
+.otc-cm-bookmark:focus-visible {
+  outline: 2px solid var(--capsule-highlight-color, #ffd2a1);
+  outline-offset: 2px;
 }
 
 .otc-cm-bookmark-label {
@@ -52,17 +66,6 @@
   letter-spacing: 0.34em;
   text-transform: uppercase;
   line-height: 1;
-}
-
-.otc-cm-bookmark-arrow {
-  width: 1.15rem;
-  height: 1.15rem;
-  flex: none;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.otc-cm-bookmark-arrow.is-open {
-  transform: rotate(180deg);
 }
 
 .otc-cm-row-btn {
@@ -97,9 +100,9 @@
   display: flex;
   flex-direction: column;
   width: min(27rem, 88vw);
-  /* Always fits the viewport: the panel never grows taller than the screen
+  /* Always fits the viewport: never taller than the area under the navbar
      (minus breathing room), no matter how many members there are. */
-  max-height: calc(100svh - 8rem);
+  max-height: calc(100svh - 8.4rem);
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
@@ -225,11 +228,21 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent) transparent;
 }
 
 .otc-cm-list-scroll::-webkit-scrollbar {
-  display: none;
+  width: 5px;
+}
+
+.otc-cm-list-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent);
+}
+
+.otc-cm-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .otc-cm-row {

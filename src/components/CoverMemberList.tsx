@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { ChevronLeft, Crown, Heart, Sparkles, Users } from "lucide-react";
+import { Crown, Heart, Sparkles, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -116,14 +115,11 @@ export default function CoverMemberList() {
       className="otc-cm-bookmark"
       onClick={() => setExpanded((value) => !value)}
       aria-expanded={expanded}
+      aria-controls="otc-members-panel"
       aria-label={expanded ? "Collapse members list" : "Show members list"}
       title={expanded ? "Collapse members list" : "Show members list"}
     >
       <span className="otc-cm-bookmark-label">Members</span>
-      <ChevronLeft
-        className={`otc-cm-bookmark-arrow${expanded ? " is-open" : ""}`}
-        aria-hidden="true"
-      />
     </button>
   );
 
@@ -140,18 +136,12 @@ export default function CoverMemberList() {
     const [first, second] = sorted;
     return (
       <>
-        <motion.div
-          className="otc-cm-drawer"
-          initial={false}
-          animate={expanded ? "open" : "closed"}
-          variants={{
-            open: { x: 0 },
-            closed: { x: "calc(100% - 3.4rem)" },
-          }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          className={`otc-cm-drawer${expanded ? " is-open" : ""}`}
+          aria-hidden={!expanded}
         >
           {bookmark}
-          <aside className="otc-cover-members" aria-label="Capsule members">
+          <aside className="otc-cover-members" id="otc-members-panel" aria-label="Capsule members">
             <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
             <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
             {header}
@@ -221,7 +211,7 @@ export default function CoverMemberList() {
             <StarDivider />
             <p className="otc-cm-tagline">Two hearts, one little world</p>
           </aside>
-        </motion.div>
+        </div>
         {profileDialog}
       </>
     );
@@ -229,15 +219,9 @@ export default function CoverMemberList() {
 
   return (
     <>
-      <motion.div
-        className="otc-cm-drawer"
-        initial={false}
-        animate={expanded ? "open" : "closed"}
-        variants={{
-          open: { x: 0 },
-          closed: { x: "calc(100% - 3.4rem)" },
-        }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      <div
+        className={`otc-cm-drawer${expanded ? " is-open" : ""}`}
+        aria-hidden={!expanded}
       >
         {bookmark}
         <aside className="otc-cover-members" aria-label="Capsule members">
@@ -278,7 +262,7 @@ export default function CoverMemberList() {
             <Sparkles className="otc-cm-tagline-icon" aria-hidden="true" />
           </p>
         </aside>
-      </motion.div>
+      </div>
       {profileDialog}
     </>
   );
