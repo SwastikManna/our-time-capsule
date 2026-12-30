@@ -534,9 +534,15 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  /* No transform of its own: the drawer-level slide moves tab + panel
-     together as one connected piece (same as MEMBERS), and the drawer's
-     overflow clip hides the panel when closed. */
+  /* Closed: clipped to the tab's own height (4.9rem) so the taller panel can
+     never peek above the tab. Open: full height, flush against the tab. */
+  max-height: 4.9rem;
+  overflow: hidden;
+  transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otc-fab-drawer.is-open .otc-fab-panel-wrap {
+  max-height: calc(100svh - 9rem);
 }
 
 .otc-fab-panel {
