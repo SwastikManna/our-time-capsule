@@ -466,11 +466,11 @@
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
   /* Closed: the whole unit (panel + tab) sits translated right by the panel's
-     width minus the tab width, so only the tab shows inside the viewport edge
-     and the panel is off-screen/behind it. Open: the unit slides left as one
-     connected piece — the tab travels with the panel and ends flush against
-     its right edge, exactly like MEMBERS. */
-  transform: translateX(calc(min(16rem, 78vw) - 3.4rem));
+     width, so only the tab shows inside the viewport edge (in row-reverse the
+     tab already starts at the edge untranslated, with the panel to its left).
+     Open: the unit slides left as one connected piece — the tab travels with
+     the panel and ends flush against its right edge, exactly like MEMBERS. */
+  transform: translateX(min(16rem, 78vw));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
