@@ -533,20 +533,9 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  /* Closed: additionally tucked right by its own width, fully behind the tab
-     (and clipped by the drawer). Open: flush against the tab — the seam
-     never separates while the whole unit slides. */
-  transform: translateX(100%);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.otc-fab-panel-wrap {
-  overflow: hidden;
-}
-
-.otc-fab-drawer.is-open .otc-fab-panel-wrap {
-  transform: translateX(0);
+  /* No transform of its own: the drawer-level slide (same as MEMBERS) moves
+     tab + panel together, and the drawer's overflow clip hides the panel
+     when closed. A second offset here would compound with the drawer's. */
 }
 
 .otc-fab-panel {
