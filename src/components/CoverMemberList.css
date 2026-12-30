@@ -23,6 +23,16 @@
   transform: translateY(-50%) translateX(0);
 }
 
+/* Hit-testing: when closed, the off-canvas panel must not intercept clicks
+   over the tab (or anywhere else). Only the bookmark tab stays clickable. */
+.otc-cm-drawer:not(.is-open) .otc-cover-members {
+  pointer-events: none;
+}
+
+.otc-cm-drawer:not(.is-open) .otc-cm-bookmark {
+  pointer-events: auto;
+}
+
 .otc-cm-bookmark {
   flex: none;
   position: relative;

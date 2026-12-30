@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Bookmark, Check, Palette } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -114,14 +114,19 @@ export default function CustomizeFab() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const closeMembersDrawer = () => {
-    document.querySelector<HTMLButtonElement>('.otc-cm-bookmark[aria-expanded="true"]')?.click();
-  };
+  // Opening this drawer closes the MEMBERS drawer (and vice versa, via the
+  // "otc-close-fab-drawer" event the members bookmark dispatches).
+  useEffect(() => {
+    const onClose = () => setOpen(false);
+    window.addEventListener("otc-close-fab-drawer", onClose);
+    return () => window.removeEventListener("otc-close-fab-drawer", onClose);
+  }, []);
+
   const toggleOpen = () => {
-    setOpen((value) => {
-      if (!value) closeMembersDrawer();
-      return !value;
-    });
+    if (!open) {
+      window.dispatchEvent(new CustomEvent("otc-close-members-drawer"));
+    }
+    setOpen(!open);
   };
 
   if (!activeCapsule || !isCapsuleAdmin) return null;

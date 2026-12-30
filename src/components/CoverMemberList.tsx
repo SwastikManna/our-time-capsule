@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Crown, Heart, Sparkles, Users } from "lucide-react";
@@ -73,6 +73,13 @@ export default function CoverMemberList() {
   const [expanded, setExpanded] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
+  // The Customize drawer asks us to close when it opens (and vice versa).
+  useEffect(() => {
+    const onClose = () => setExpanded(false);
+    window.addEventListener("otc-close-members-drawer", onClose);
+    return () => window.removeEventListener("otc-close-members-drawer", onClose);
+  }, []);
+
   const { data: members } = useQuery({
     queryKey: ["capsule-cover-members", activeCapsule?.id],
     enabled: !!activeCapsule?.id,
@@ -110,12 +117,11 @@ export default function CoverMemberList() {
   );
 
   // Opening this drawer closes the Customize drawer (and vice versa), so the
-  // two can never overlap each other.
+  // two can never overlap each other. Custom events keep this in sync without
+  // the fragile cross-clicking the previous version used.
   const toggleExpanded = () => {
     if (!expanded) {
-      document
-        .querySelector<HTMLButtonElement>('.otc-fab-bookmark[aria-expanded="true"]')
-        ?.click();
+      window.dispatchEvent(new CustomEvent("otc-close-fab-drawer"));
     }
     setExpanded(!expanded);
   };

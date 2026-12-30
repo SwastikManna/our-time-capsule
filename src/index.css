@@ -471,6 +471,17 @@
   transform: translateX(0);
 }
 
+/* Hit-testing: when closed, the off-canvas panel must not intercept clicks
+   over the MEMBERS tab (or anywhere else). Only the palette tab stays
+   clickable — the whole right-edge lane belongs to MEMBERS. */
+.otc-fab-drawer:not(.is-open) .otc-fab-panel-wrap {
+  pointer-events: none;
+}
+
+.otc-fab-drawer:not(.is-open) .otc-fab-bookmark {
+  pointer-events: auto;
+}
+
 .otc-fab-bookmark {
   flex: none;
   position: relative;
