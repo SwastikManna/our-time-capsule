@@ -457,25 +457,24 @@
 .otc-fab-drawer {
   /* Mirrors the MEMBERS drawer exactly: panel first (DOM order), tab last
      (rightmost, flush to the viewport edge when open). The WHOLE unit
-     translates as one connected piece: closed it sits shifted right by
-     (unit width - tab width) so only the tab shows in the edge lane with the
-     panel tucked behind it; open it slides left with the tab travelling
-     alongside the panel, ending with the tab flush to the viewport edge.
-     Because the panel opens to the LEFT of the tab, it can never cover the
-     MEMBERS bookmark stacked directly above it. */
+     translates as one connected piece: closed it sits shifted right by the
+     panel width, leaving only the tab in the edge lane with the panel tucked
+     behind it; open it slides left with the tab travelling alongside the
+     panel, ending with the tab flush to the viewport edge. Because the panel
+     opens to the LEFT of the tab, it can never cover the MEMBERS bookmark
+     stacked directly above it.
+     The offset is a rem amount (the panel width), not a % of the drawer —
+     % here resolved against the wrong box and pushed the tab off-screen. */
   position: fixed;
   right: 0;
   bottom: 1.25rem;
   z-index: 50;
   display: flex;
   align-items: flex-end;
-  /* No explicit width: shrink-to-fit makes the unit exactly panel + tab, so
-     the closed translateX(calc(100% - 3.4rem)) below lands the tab flush in
-     the edge lane (same mechanism as the MEMBERS drawer). */
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transform: translateX(calc(100% - 3.4rem));
+  transform: translateX(min(16rem, 78vw));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
