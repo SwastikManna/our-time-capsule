@@ -521,6 +521,10 @@
   flex: none;
   display: flex;
   align-items: flex-end;
+  /* Clip the panel to this wrapper: when closed it translates right, behind
+     the tab and past the viewport edge — without the clip, the part of the
+     (taller) panel above the short tab would peek into view. */
+  overflow: hidden;
   /* Closed: tucked fully behind the tab (and past the viewport edge).
      Open: flush against the tab's left edge — the seam never separates. */
   transform: translateX(100%);
