@@ -469,7 +469,9 @@
   z-index: 50;
   display: flex;
   align-items: flex-end;
-  width: calc(min(16rem, 78vw) + 3.4rem);
+  /* No explicit width: shrink-to-fit makes the unit exactly panel + tab, so
+     the closed translateX(calc(100% - 3.4rem)) below lands the tab flush in
+     the edge lane (same mechanism as the MEMBERS drawer). */
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
