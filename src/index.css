@@ -456,30 +456,31 @@
    edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
   /* Mirrors the MEMBERS drawer exactly: panel first (DOM order), tab last
-     (rightmost, flush to the viewport edge when open). Normal row flow —
-     NOT row-reverse — so the closed offset is plain: translate right by
-     (unit width - tab width), leaving only the tab in the edge lane with the
-     panel tucked behind it and clipped by the wrapper. Open: the whole unit
-     slides left as ONE connected piece — the tab travels with the panel and
-     ends flush against its right edge, seam never separating. Because the
-     panel opens to the LEFT of the tab, it can never cover the MEMBERS
-     bookmark stacked directly above it. */
+     (rightmost, flush to the viewport edge when open). Anchored by absolute
+     left offsets (rem-based, no % of self): closed, the unit's left edge sits
+     at (viewport - tab width) so only the tab shows in the edge lane with the
+     panel tucked behind it and clipped by the wrapper. Open shifts the unit
+     left by the panel width — tab and panel travel together as one connected
+     piece, ending flush against the panel's right edge. Because the panel
+     opens to the LEFT of the tab, it can never cover the MEMBERS bookmark
+     stacked directly above it. */
   position: fixed;
-  right: 0;
+  left: calc(100vw - 3.4rem);
   bottom: 1.25rem;
   z-index: 50;
   display: flex;
   align-items: flex-end;
+  width: calc(min(16rem, 78vw) + 3.4rem);
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transform: translateX(calc(100% - 3.4rem));
+  transform: translateX(calc(-100% + 3.4rem));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .otc-fab-drawer.is-open {
-  transform: translateX(0);
+  transform: translateX(-100%);
 }
 
 /* Hit-testing: when closed, the whole drawer — wrapper included — must not
