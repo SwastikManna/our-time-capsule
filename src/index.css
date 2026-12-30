@@ -455,13 +455,10 @@
    is the toggle itself; the panel slides out from it, flush to the right
    edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
-  /* Fixed-width unit (16rem panel + 3.4rem tab), anchored to the viewport's
-     right edge. In row-reverse the tab already sits flush at that edge with
-     the panel tucked to its left, so the closed offset is the panel's width
-     minus the tab's: the tab stays in the edge lane, the panel stays hidden
-     behind it (tucked by the wrap) and clipped by the wrapper. Open shifts
-     the whole unit left by exactly that amount — tab and panel move as one
-     connected piece, ending flush against the panel's right edge. */
+  /* Row-reverse anchors the tab flush to the viewport's right edge with the
+     panel to its left; the wrap's own +100% tuck (below) hides the panel
+     behind the tab when closed, so the drawer itself never translates and
+     the tab can never drift off-screen at any zoom. */
   position: fixed;
   right: 0;
   bottom: 1.25rem;
@@ -469,17 +466,9 @@
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-end;
-  width: calc(min(16rem, 78vw) + 3.4rem);
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transform: translateX(calc(100% - 3.4rem));
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.otc-fab-drawer.is-open {
-  transform: translateX(0);
 }
 
 /* Hit-testing: when closed, the whole drawer — wrapper included — must not
@@ -533,9 +522,16 @@
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  /* No transform of its own: the drawer-level slide (same as MEMBERS) moves
-     tab + panel together, and the drawer's overflow clip hides the panel
-     when closed. A second offset here would compound with the drawer's. */
+  /* Closed: tucked right by its own width, fully behind the tab (and clipped
+     by the drawer). Open: flush against the tab — tab and panel move as one
+     connected piece, exactly like the MEMBERS drawer. */
+  transform: translateX(100%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.otc-fab-drawer.is-open .otc-fab-panel-wrap {
+  transform: translateX(0);
 }
 
 .otc-fab-panel {
