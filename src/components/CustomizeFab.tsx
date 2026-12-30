@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bookmark, Check, Palette } from "lucide-react";
+import { motion } from "framer-motion";
+import { Bookmark, Check, ChevronLeft, Palette } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood, type MoodTheme } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
@@ -175,26 +176,45 @@ export default function CustomizeFab() {
   } as const;
 
   return (
-    <div
-      className="fixed right-0 top-1/2 z-50 -translate-y-[calc(50%+4.6rem)]"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+    <motion.div
+      className="otc-fab-drawer"
+      initial={false}
+      animate={open ? "open" : "closed"}
+      variants={{
+        open: { x: 0 },
+        closed: { x: "calc(100% - 3.4rem)" },
+      }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
     >
-      {open && (
-        <div className="absolute bottom-full right-3 pb-3">
-          <div
-            className="flex w-56 flex-col gap-1 overflow-y-auto rounded-2xl border p-2 shadow-elevated"
-            style={{
-              background:
-                "linear-gradient(180deg, color-mix(in srgb, var(--capsule-navbar-color) 24%, hsl(var(--card)) 76%), hsl(var(--card) / 0.98))",
-              borderColor: "color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent)",
-              color: "hsl(var(--card-foreground))",
-              backdropFilter: "blur(14px)",
-              maxHeight: "min(70vh, 34rem)",
-            }}
-            role="menu"
-            aria-label="Theme"
-          >
+      <button
+        type="button"
+        aria-label="Customize"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title="Customize"
+        onClick={() => setOpen((value) => !value)}
+        className="otc-fab-bookmark"
+        style={{ background: fabBackground, color: fabForeground }}
+      >
+        <Palette className="otc-fab-bookmark-icon" aria-hidden="true" />
+        <ChevronLeft
+          className={`otc-fab-bookmark-arrow${open ? " is-open" : ""}`}
+          aria-hidden="true"
+        />
+      </button>
+      <div className="otc-fab-panel-wrap">
+        <div
+          className="otc-fab-panel"
+          style={{
+            background:
+              "linear-gradient(160deg, color-mix(in srgb, var(--capsule-navbar-color) 46%, hsl(var(--card)) 54%), color-mix(in srgb, var(--capsule-navbar-color) 30%, hsl(var(--card)) 70%))",
+            borderColor: "color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent)",
+            color: "hsl(var(--card-foreground))",
+            backdropFilter: "blur(14px)",
+          }}
+          role="menu"
+          aria-label="Theme"
+        >
             <p className="px-2 pb-1 pt-1 text-xs font-semibold" style={headingStyle}>
               Theme
             </p>
@@ -274,21 +294,8 @@ export default function CustomizeFab() {
                 })
               )}
             </div>
-          </div>
         </div>
-      )}
-      <button
-        type="button"
-        aria-label="Customize"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title="Customize"
-        onClick={() => setOpen((value) => !value)}
-        className="otc-fab-bookmark"
-        style={{ background: fabBackground, color: fabForeground }}
-      >
-        <Palette className="otc-fab-bookmark-icon" aria-hidden="true" />
-      </button>
-    </div>
+      </div>
+    </motion.div>
   );
 }
