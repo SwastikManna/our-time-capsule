@@ -4,23 +4,24 @@
    capped to the visible area under the navbar, and only the member list
    scrolls internally. */
 .otc-cm-drawer {
-  position: absolute;
-  /* Centred in the zone between the navbar (4.2rem + gap) and the Customize
-     bookmark at the bottom-right (1.25rem from the bottom, 4.9rem tall, plus
-     a gap), so the MEMBERS tab can never reach or be blocked by it. */
-  top: calc(5rem + (100svh - 11.9rem) / 2);
+  /* Fixed to the viewport, bottom-anchored directly on top of the Customize
+     bookmark (bottom: 1.25rem + 4.9rem tall). The two tabs therefore always
+     touch edge-to-edge and can never overlap, at any zoom or screen size —
+     no centre calculations that drift when the viewport changes. */
+  position: fixed;
+  bottom: calc(1.25rem + 4.9rem);
   right: 0;
-  transform: translateY(-50%) translateX(calc(100% - 3.4rem));
+  transform: translateX(calc(100% - 3.4rem));
   z-index: 20;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   max-width: 100vw;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .otc-cm-drawer.is-open {
-  transform: translateY(-50%) translateX(0);
+  transform: translateX(0);
 }
 
 /* Hit-testing: when closed, the whole drawer — wrapper included — must not
@@ -43,11 +44,12 @@
   align-items: center;
   justify-content: center;
   width: 3.4rem;
-  height: min(19rem, max(12rem, calc(100svh - 11.9rem)));
+  height: min(19rem, max(12rem, calc(100svh - 13.5rem)));
   padding: 1.15rem 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-right: 0;
-  border-radius: 1.1rem 0 0 1.1rem;
+  border-bottom: 0;
+  border-radius: 1.1rem 1.1rem 0 0;
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent), transparent 62%),
     linear-gradient(170deg, rgba(34, 15, 46, 0.88), rgba(22, 10, 36, 0.78));
@@ -114,15 +116,16 @@
   display: flex;
   flex-direction: column;
   width: min(27rem, 88vw);
-  /* Always fits the viewport: never taller than the zone between the navbar
-     and the Customize bookmark, no matter how many members there are. */
-  max-height: min(60rem, max(12rem, calc(100svh - 11.9rem)));
+  /* Always fits the viewport: grows upward from the Customize bookmark and
+     never taller than the zone below the navbar, however many members. */
+  max-height: min(60rem, max(12rem, calc(100svh - 13.5rem)));
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  border-bottom: 0;
   border-left: 0;
   border-right: 0;
-  border-radius: 1.4rem 0 0 1.4rem;
+  /* Square bottom corners: they sit flush on the Customize bookmark below. */
+  border-radius: 1.4rem 0 0 0;
   background: linear-gradient(170deg, rgba(26, 10, 38, 0.88), rgba(18, 8, 30, 0.8));
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
