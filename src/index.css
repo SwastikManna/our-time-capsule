@@ -523,7 +523,9 @@
   border-bottom: 1px solid color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent);
   border-left: 0;
   border-right: 0;
-  border-radius: 1.1rem 0 0 1.1rem;
+  /* Only the top-left corner is rounded (exposed outer corner). The bottom-left
+     must stay square so the panel meets the bookmark tab flush at the seam. */
+  border-radius: 1.1rem 0 0 0;
   box-shadow:
     -18px 24px 60px -24px rgba(6, 2, 16, 0.9),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);

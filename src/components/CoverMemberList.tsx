@@ -109,11 +109,22 @@ export default function CoverMemberList() {
     />
   );
 
+  // Opening this drawer closes the Customize drawer (and vice versa), so the
+  // two can never overlap each other.
+  const toggleExpanded = () => {
+    if (!expanded) {
+      document
+        .querySelector<HTMLButtonElement>('.otc-fab-bookmark[aria-expanded="true"]')
+        ?.click();
+    }
+    setExpanded(!expanded);
+  };
+
   const bookmark = (
     <button
       type="button"
       className="otc-cm-bookmark"
-      onClick={() => setExpanded((value) => !value)}
+      onClick={toggleExpanded}
       aria-expanded={expanded}
       aria-controls="otc-members-panel"
       aria-label={expanded ? "Collapse members list" : "Show members list"}

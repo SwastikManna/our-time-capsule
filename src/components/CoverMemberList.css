@@ -5,7 +5,10 @@
    scrolls internally. */
 .otc-cm-drawer {
   position: absolute;
-  top: calc(4.2rem + (100svh - 4.2rem) / 2);
+  /* Centred in the zone between the navbar (4.2rem + gap) and the Customize
+     bookmark at the bottom-right (1.25rem from the bottom, 4.9rem tall, plus
+     a gap), so the MEMBERS tab can never reach or be blocked by it. */
+  top: calc(5rem + (100svh - 11.9rem) / 2);
   right: 0;
   transform: translateY(-50%) translateX(calc(100% - 3.4rem));
   z-index: 20;
@@ -29,7 +32,7 @@
   align-items: center;
   justify-content: center;
   width: 3.4rem;
-  height: min(19rem, calc(100svh - 8.4rem));
+  height: min(19rem, max(12rem, calc(100svh - 11.9rem)));
   padding: 1.15rem 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-right: 0;
@@ -100,9 +103,9 @@
   display: flex;
   flex-direction: column;
   width: min(27rem, 88vw);
-  /* Always fits the viewport: never taller than the area under the navbar
-     (minus breathing room), no matter how many members there are. */
-  max-height: calc(100svh - 8.4rem);
+  /* Always fits the viewport: never taller than the zone between the navbar
+     and the Customize bookmark, no matter how many members there are. */
+  max-height: min(60rem, max(12rem, calc(100svh - 11.9rem)));
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
