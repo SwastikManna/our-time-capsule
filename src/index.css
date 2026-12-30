@@ -455,30 +455,31 @@
    is the toggle itself; the panel slides out from it, flush to the right
    edge. Background is set inline to the active mood's navbar gradient. */
 .otc-fab-drawer {
-  /* Fixed-width unit (16rem panel + 3.4rem tab), anchored by its LEFT edge so
-     the closed translation is exact at every zoom: closed shifts the unit
-     right by (unit width - tab width), leaving only the tab in the edge lane
-     with the panel tucked behind it and clipped by the wrapper. Open shifts
-     it to 0 — the tab travels with the panel as one connected piece, ending
-     flush against the panel's right edge (and the viewport edge). */
+  /* Fixed-width unit (16rem panel + 3.4rem tab), anchored to the viewport's
+     right edge. In row-reverse the tab already sits flush at that edge with
+     the panel tucked to its left, so the closed offset is the panel's width
+     minus the tab's: the tab stays in the edge lane, the panel stays hidden
+     behind it (tucked by the wrap) and clipped by the wrapper. Open shifts
+     the whole unit left by exactly that amount — tab and panel move as one
+     connected piece, ending flush against the panel's right edge. */
   position: fixed;
-  left: 100vw;
-  width: calc(min(16rem, 78vw) + 3.4rem);
+  right: 0;
   bottom: 1.25rem;
   z-index: 50;
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-end;
+  width: calc(min(16rem, 78vw) + 3.4rem);
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transform: translateX(calc(-100% + 3.4rem));
+  transform: translateX(calc(100% - 3.4rem));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .otc-fab-drawer.is-open {
-  transform: translateX(-100%);
+  transform: translateX(0);
 }
 
 /* Hit-testing: when closed, the whole drawer — wrapper included — must not
