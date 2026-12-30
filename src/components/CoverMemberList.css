@@ -23,9 +23,10 @@
   transform: translateY(-50%) translateX(0);
 }
 
-/* Hit-testing: when closed, the off-canvas panel must not intercept clicks
-   over the tab (or anywhere else). Only the bookmark tab stays clickable. */
-.otc-cm-drawer:not(.is-open) .otc-cover-members {
+/* Hit-testing: when closed, the whole drawer — wrapper included — must not
+   intercept clicks anywhere, including over the Customize tab below it.
+   Only the bookmark tab itself stays clickable. */
+.otc-cm-drawer:not(.is-open) {
   pointer-events: none;
 }
 

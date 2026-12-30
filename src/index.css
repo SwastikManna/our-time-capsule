@@ -471,10 +471,10 @@
   transform: translateX(0);
 }
 
-/* Hit-testing: when closed, the off-canvas panel must not intercept clicks
-   over the MEMBERS tab (or anywhere else). Only the palette tab stays
-   clickable — the whole right-edge lane belongs to MEMBERS. */
-.otc-fab-drawer:not(.is-open) .otc-fab-panel-wrap {
+/* Hit-testing: when closed, the whole drawer — wrapper included — must not
+   intercept clicks over the MEMBERS tab (or anywhere else). Only the palette
+   tab itself stays clickable; the right-edge lane belongs to MEMBERS. */
+.otc-fab-drawer:not(.is-open) {
   pointer-events: none;
 }
 
