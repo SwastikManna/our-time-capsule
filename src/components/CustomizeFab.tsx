@@ -190,20 +190,7 @@ export default function CustomizeFab() {
   } as const;
 
   return (
-    <div className={`otc-fab-drawer${open ? " is-open" : ""}`}>
-      <button
-        type="button"
-        aria-label="Customize"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls="otc-fab-panel"
-        title="Customize"
-        onClick={toggleOpen}
-        className="otc-fab-bookmark"
-        style={{ background: fabBackground, color: fabForeground }}
-      >
-        <Palette className="otc-fab-bookmark-icon" aria-hidden="true" />
-      </button>
+    <div className={`otc-fab-drawer${open ? " is-open" : ""}`} aria-hidden={!open}>
       <div className="otc-fab-panel-wrap">
         <div
           id="otc-fab-panel"
@@ -299,6 +286,19 @@ export default function CustomizeFab() {
             </div>
         </div>
       </div>
+      <button
+        type="button"
+        aria-label="Customize"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls="otc-fab-panel"
+        title="Customize"
+        onClick={toggleOpen}
+        className="otc-fab-bookmark"
+        style={{ background: fabBackground, color: fabForeground }}
+      >
+        <Palette className="otc-fab-bookmark-icon" aria-hidden="true" />
+      </button>
     </div>
   );
 }
