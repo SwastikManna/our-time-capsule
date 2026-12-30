@@ -547,7 +547,7 @@
 
 .otc-fab-drawer.is-open .otc-fab-panel-wrap {
   transform: translateX(0);
-  max-height: min(26rem, calc(100svh - 12rem));
+  max-height: min(26rem, calc(100svh - 18.1rem));
 }
 
 .otc-fab-panel {
@@ -556,8 +556,10 @@
   gap: 0.25rem;
   width: min(16rem, 78vw);
   /* Height-capped so the open panel (bottom-anchored with its tab) can never
-     reach up over the MEMBERS bookmark stacked above it. */
-  max-height: min(26rem, calc(100svh - 12rem));
+     reach up over the MEMBERS bookmark stacked above it: the panel budget is
+     the viewport minus the navbar, the MEMBERS zone reserved on top of this
+     tab, and the tab itself. */
+  max-height: min(26rem, calc(100svh - 18.1rem));
   overflow-y: auto;
   padding: 0.6rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-navbar-color) 55%, transparent);
