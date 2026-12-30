@@ -117,7 +117,7 @@ export default function CoverMemberList() {
   );
 
   // Opening this drawer closes the Customize drawer (and vice versa), so the
-  // two can never overlap each other. Custom events keep this in sync without
+  // two can never be open at once. Custom events keep this in sync without
   // the fragile cross-clicking the previous version used.
   const toggleExpanded = () => {
     if (!expanded) {
@@ -157,7 +157,6 @@ export default function CoverMemberList() {
           className={`otc-cm-drawer${expanded ? " is-open" : ""}`}
           aria-hidden={!expanded}
         >
-          {bookmark}
           <aside className="otc-cover-members" id="otc-members-panel" aria-label="Capsule members">
             <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
             <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
@@ -228,6 +227,7 @@ export default function CoverMemberList() {
             <StarDivider />
             <p className="otc-cm-tagline">Two hearts, one little world</p>
           </aside>
+          {bookmark}
         </div>
         {profileDialog}
       </>
@@ -240,7 +240,6 @@ export default function CoverMemberList() {
         className={`otc-cm-drawer${expanded ? " is-open" : ""}`}
         aria-hidden={!expanded}
       >
-        {bookmark}
         <aside className="otc-cover-members" aria-label="Capsule members">
           <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
           <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
@@ -278,8 +277,9 @@ export default function CoverMemberList() {
             A little world shared together
             <Sparkles className="otc-cm-tagline-icon" aria-hidden="true" />
           </p>
-        </aside>
-      </div>
+          </aside>
+          {bookmark}
+        </div>
       {profileDialog}
     </>
   );

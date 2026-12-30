@@ -544,9 +544,9 @@
   gap: 0.25rem;
   width: min(16rem, 78vw);
   /* Height-capped so the open panel (bottom-anchored with its tab) can never
-     reach up over the MEMBERS bookmark stacked above it: the panel budget is
-     the viewport minus the navbar, the MEMBERS zone reserved on top of this
-     tab, and the tab itself — i.e. its top never passes the tab's top edge. */
+     reach up over the MEMBERS bookmark stacked above it: the panel is clipped
+     to this height, which stops its top exactly at the tab's top edge
+     (bottom offset 1.25rem + tab height 4.9rem = 6.15rem from the bottom). */
   max-height: min(26rem, calc(100svh - 6.15rem));
   overflow-y: auto;
   padding: 0.6rem;

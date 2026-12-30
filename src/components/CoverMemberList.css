@@ -4,10 +4,15 @@
    capped to the visible area under the navbar, and only the member list
    scrolls internally. */
 .otc-cm-drawer {
-  /* Fixed to the viewport, bottom-anchored directly on top of the Customize
-     bookmark (bottom: 1.25rem + 4.9rem tall). The two tabs therefore always
-     touch edge-to-edge and can never overlap, at any zoom or screen size —
-     no centre calculations that drift when the viewport changes. */
+  /* One connected unit (panel → tab, DOM order), anchored to the viewport's
+     right edge. Closed: shifted right by (unit width - tab width), leaving
+     only the tab in the edge lane. Open: the WHOLE unit slides left as one
+     piece — the tab travels with the panel, ending flush against its right
+     edge. The panel (bottom-anchored just above the Customize tab) opens to
+     the LEFT of its tab, so it can never cover the Customize bookmark below.
+     Bottom-anchored on top of that tab (bottom: 1.25rem + 4.9rem tall), so
+     the two bookmarks always touch edge-to-edge at any zoom — no centre
+     calculations that drift when the viewport changes. */
   position: fixed;
   bottom: calc(1.25rem + 4.9rem);
   right: 0;
@@ -49,9 +54,9 @@
   height: min(19rem, max(12rem, calc(100svh - 13.5rem)));
   padding: 1.15rem 0 0.95rem;
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
-  border-right: 0;
+  border-left: 0;
   border-bottom: 0;
-  border-radius: 1.1rem 1.1rem 0 0;
+  border-radius: 0 1.1rem 0 0;
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent), transparent 62%),
     linear-gradient(170deg, rgba(34, 15, 46, 0.88), rgba(22, 10, 36, 0.78));
