@@ -474,15 +474,20 @@
   overflow: hidden;
 }
 
-/* Hit-testing: when closed, the whole drawer — wrapper included — must not
-   intercept clicks over the MEMBERS tab (or anywhere else). Only the palette
-   tab itself stays clickable; the right-edge lane belongs to MEMBERS. */
-.otc-fab-drawer:not(.is-open) {
+/* Hit-testing: the drawer container never intercepts clicks — only its tab
+   and (when open) its panel do. Otherwise the container's box, which spans
+   panel + tab, silently swallows clicks meant for the MEMBERS tab above it. */
+.otc-fab-drawer {
   pointer-events: none;
 }
 
-.otc-fab-drawer:not(.is-open) .otc-fab-bookmark {
+.otc-fab-bookmark,
+.otc-fab-panel {
   pointer-events: auto;
+}
+
+.otc-fab-drawer:not(.is-open) .otc-fab-panel {
+  pointer-events: none;
 }
 
 .otc-fab-bookmark {

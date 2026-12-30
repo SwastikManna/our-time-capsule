@@ -36,15 +36,20 @@
   transform: translateX(0);
 }
 
-/* Hit-testing: when closed, the whole drawer — wrapper included — must not
-   intercept clicks anywhere, including over the Customize tab below it.
-   Only the bookmark tab itself stays clickable. */
-.otc-cm-drawer:not(.is-open) {
+/* Hit-testing: the drawer container never intercepts clicks — only its tab
+   and (when open) its panel do. Otherwise the container's box, which spans
+   panel + tab, silently swallows clicks meant for the Customize tab below. */
+.otc-cm-drawer {
   pointer-events: none;
 }
 
-.otc-cm-drawer:not(.is-open) .otc-cm-bookmark {
+.otc-cm-bookmark,
+.otc-cover-members {
   pointer-events: auto;
+}
+
+.otc-cm-drawer:not(.is-open) .otc-cover-members {
+  pointer-events: none;
 }
 
 .otc-cm-bookmark {
