@@ -10,6 +10,10 @@
    closed, flush against it when open) — translating this container right
    would push the tab itself off-screen. */
 .otc-cm-drawer {
+  /* Single source of truth for the bookmark height. The open panel is capped
+     to the SAME height (not taller), bottom-aligned, so it never leaks above
+     the MEMBERS tab: panel top == tab top, always. */
+  --otc-cm-tab-height: min(19rem, max(12rem, calc(100svh - 13.5rem)));
   position: fixed;
   bottom: calc(1.25rem + 4.9rem);
   right: 0;
@@ -32,27 +36,25 @@
   display: flex;
   align-items: flex-end;
   /* Closed: tucked right by its own width, fully behind the tab, clipped to
-     the tab's own height, and hidden once the slide finishes. Because the
-     panel lives strictly LEFT of the edge lane, it can never cover the
-     Customize bookmark below. */
+     the tab's exact height, and hidden once the slide finishes. Open: same
+     height, so the panel top never passes the tab top (no leak above it).
+     Because the panel lives strictly LEFT of the edge lane, it can never
+     cover the Customize bookmark below. */
   transform: translateX(100%);
-  max-height: min(19rem, max(12rem, calc(100svh - 13.5rem)));
+  max-height: var(--otc-cm-tab-height);
   overflow: hidden;
   visibility: hidden;
   transition:
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s 0.55s;
-  will-change: transform, max-height;
+  will-change: transform;
 }
 
 .otc-cm-drawer.is-open .otc-cm-panel-wrap {
   transform: translateX(0);
-  max-height: min(60rem, max(10rem, calc(100svh - 11.5rem)));
   visibility: visible;
   transition:
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s 0s;
 }
 
@@ -74,30 +76,34 @@
   align-items: center;
   justify-content: center;
   width: 3.4rem;
-  height: min(19rem, max(12rem, calc(100svh - 13.5rem)));
+  height: var(--otc-cm-tab-height);
   padding: 1.15rem 0 0.95rem;
+  /* Right side (viewport edge) is flat and stays connected to the side; the
+     left edge is rounded while closed and squares off (fuses with the panel)
+     once the drawer opens — see the .is-open rule below. Theme background is
+     applied inline from moodChrome, matching the Customize bookmark. */
   border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
-  border-left: 0;
-  border-top: 0;
-  border-radius: 0 0 1.1rem 0;
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent), transparent 62%),
-    linear-gradient(170deg, rgba(34, 15, 46, 0.88), rgba(22, 10, 36, 0.78));
+  border-right: 0;
+  border-radius: 1.1rem 0 0 1.1rem;
+  background: var(--capsule-navbar-color, #b52a6e);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow:
     -10px 18px 34px -16px rgba(6, 2, 16, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  color: var(--capsule-highlight-color, #ffd2a1);
+  color: var(--capsule-navbar-text-color, #ffffff);
   cursor: pointer;
-  transition: filter 0.25s ease, background 0.25s ease;
+  transition: filter 0.25s ease, border-radius 0.2s ease;
+}
+
+.otc-cm-drawer.is-open .otc-cm-bookmark {
+  /* Fused with the open panel: no rounding or border line at the seam. */
+  border-radius: 0;
+  border-left-color: transparent;
 }
 
 .otc-cm-bookmark:hover {
   filter: brightness(1.15);
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 28%, transparent), transparent 62%),
-    linear-gradient(170deg, rgba(44, 19, 58, 0.92), rgba(28, 13, 44, 0.82));
 }
 
 .otc-cm-bookmark:focus-visible {
@@ -146,19 +152,28 @@
   display: flex;
   flex-direction: column;
   width: min(27rem, 88vw);
-  /* Always fits the viewport: bottom-anchored 6.15rem above the viewport
-     bottom (on top of the Customize tab), capped so its top stays below the
-     navbar, however many members there are. Matches the wrap's open cap. */
-  max-height: min(60rem, max(10rem, calc(100svh - 11.5rem)));
+  /* Exactly the MEMBERS bookmark's height (same custom property), so the open
+     panel and its tab form one connected shape with aligned top and bottom
+     edges — the panel never leaks above the bookmark. Overflow scrolls
+     inside the member list only. */
+  height: var(--otc-cm-tab-height);
+  max-height: var(--otc-cm-tab-height);
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 0;
   border-left: 0;
   border-right: 0;
   /* Exposed outer (left) corners rounded; right corners square so the panel
-     meets its tab flush at the seam, bottoms aligned. */
+     meets its tab flush at the seam. */
   border-radius: 1.4rem 0 0 1.4rem;
-  background: linear-gradient(170deg, rgba(26, 10, 38, 0.88), rgba(18, 8, 30, 0.8));
+  /* Follows the active theme: translucent mix of the navbar colour over a
+     deep shadow, so Crimson reads crimson, Azure blue, and so on. */
+  background:
+    linear-gradient(
+      170deg,
+      color-mix(in srgb, color-mix(in srgb, var(--capsule-navbar-color, #b52a6e) 58%, #150a22 42%) 92%, transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--capsule-navbar-color, #b52a6e) 38%, #12081e 62%) 88%, transparent)
+    );
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   box-shadow:
@@ -167,6 +182,16 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: var(--otc-text, #fbeedd);
   font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, "Times New Roman", serif);
+}
+
+/* Fixed-height panel: header, dividers, pair block and footer stay put; only
+   the member list scrolls when there are more members than fit. */
+.otc-cm-head,
+.otc-cm-divider,
+.otc-cm-pair,
+.otc-cm-couple-title,
+.otc-cm-tagline {
+  flex: none;
 }
 
 /* Soft gold corner flourishes, echoing the reference panel. */
@@ -359,7 +384,11 @@
 }
 
 .otc-cm-fallback {
-  background: linear-gradient(135deg, #ffd2a1, #e69a45);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 62%, #ffffff),
+    var(--capsule-highlight-color, #ffd2a1)
+  );
   color: #2a1530;
   font-size: 0.85rem;
   font-weight: 700;
@@ -438,20 +467,24 @@
 }
 
 .otc-cm-role-owner {
-  background: linear-gradient(135deg, #ffe3a3, #e5a83b);
-  color: #3a2403;
-  box-shadow: 0 0 14px rgba(255, 200, 110, 0.35);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 62%, #ffffff),
+    var(--capsule-highlight-color, #ffd2a1)
+  );
+  color: #2a1530;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 35%, transparent);
 }
 
 .otc-cm-role-admin {
-  border: 1px solid rgba(167, 139, 250, 0.5);
-  background: rgba(167, 139, 250, 0.25);
-  color: #ddd6fe;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 22%, transparent);
+  color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 40%, #ffffff);
 }
 
 .otc-cm-role-member {
-  background: rgba(167, 139, 250, 0.22);
-  color: #ddd6fe;
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 18%, transparent);
+  color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 35%, #ffffff);
 }
 
 /* Footer tagline beneath the bottom star divider. */

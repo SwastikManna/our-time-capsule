@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMood, type MoodTheme } from "@/hooks/useMood";
 import { supabase } from "@/integrations/supabase/client";
 import { isPreviewFrame } from "@/lib/themePreview";
+import { moodChrome } from "@/lib/moodChrome";
 import { toast } from "sonner";
 
 const PRESET_THEMES: Array<{ id: MoodTheme; label: string; color: string }> = [
@@ -133,29 +134,10 @@ export default function CustomizeFab() {
   if (isPreviewFrame()) return null;
   if (pathname.endsWith("/customize")) return null;
 
-  // FAB hue always follows the active mood directly (preset gradients match the
-  // navbar gradients in CapsuleHeader.css), so it can never drift out of sync
-  // with the CSS variables. Custom keeps using the capsule's own colours.
-  const fabBackground =
-    mood === "custom"
-      ? "var(--capsule-navbar-color)"
-      : mood === "twilight-reverie"
-        ? "linear-gradient(135deg, hsl(258 42% 30%), hsl(275 40% 22%))"
-        : mood === "azure-skies"
-          ? "linear-gradient(135deg, hsl(207 68% 38%), hsl(217 72% 32%))"
-          : mood === "golden-memories"
-            ? "linear-gradient(135deg, hsl(42 72% 42%), hsl(28 78% 32%))"
-            : mood === "night-nostalgia"
-              ? "linear-gradient(135deg, hsl(252 42% 20%), hsl(222 48% 13%))"
-              : mood === "crimson-velvet"
-                ? "linear-gradient(135deg, hsl(352 52% 27%), hsl(342 50% 19%))"
-                : "linear-gradient(135deg, hsl(332 62% 44%), hsl(318 60% 36%))";
-  const fabForeground =
-    mood === "custom"
-      ? "var(--capsule-navbar-text-color, #ffffff)"
-      : mood === "golden-memories"
-        ? "#fff7e8"
-        : "#ffffff";
+  // FAB hue always follows the active mood directly (shared with the MEMBERS
+  // bookmark via moodChrome), so it can never drift out of sync with the CSS
+  // variables. Custom keeps using the capsule's own colours.
+  const { tabBackground: fabBackground, tabForeground: fabForeground } = moodChrome(mood);
 
   const savedThemes = readSavedThemes(activeCapsule.custom_themes);
   const activeSavedThemeName =

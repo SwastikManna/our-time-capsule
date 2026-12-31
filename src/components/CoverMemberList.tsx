@@ -5,6 +5,8 @@ import { Crown, Heart, Sparkles, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useMood } from "@/hooks/useMood";
+import { moodChrome } from "@/lib/moodChrome";
 import { supabase } from "@/integrations/supabase/client";
 import "./CoverMemberList.css";
 
@@ -69,6 +71,8 @@ function StarDivider() {
  *  retract control. Clicking a member opens their profile. */
 export default function CoverMemberList() {
   const { activeCapsule, user } = useAuth();
+  const { mood } = useMood();
+  const { tabBackground, tabForeground } = moodChrome(mood);
   const isGroup = activeCapsule?.type === "group";
   const [expanded, setExpanded] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
@@ -135,6 +139,7 @@ export default function CoverMemberList() {
       aria-controls="otc-members-panel"
       aria-label={expanded ? "Collapse members list" : "Show members list"}
       title={expanded ? "Collapse members list" : "Show members list"}
+      style={{ background: tabBackground, color: tabForeground }}
     >
       <span className="otc-cm-bookmark-label">Members</span>
     </button>
