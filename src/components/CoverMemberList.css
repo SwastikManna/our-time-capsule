@@ -1,40 +1,59 @@
 /* Bookmark drawer: one connected piece anchored flush to the right edge.
    The whole vertical MEMBERS tab is the toggle (no arrow icon, no second
-   button). The panel is always fully inside the viewport: its height is
-   capped to the visible area under the navbar, and only the member list
-   scrolls internally. */
-/* Bookmark drawer: one connected piece anchored flush to the right edge.
-   The whole vertical MEMBERS tab is the toggle (no arrow icon, no second
-   button). Panel first (DOM order), tab last (rightmost). Closed: shifted
-   right by (panel width - tab width) so only the tab shows in the edge lane;
-   open: the WHOLE unit slides left as one piece, tab travelling with the
-   panel, ending flush against its right edge. Bottom-anchored directly on
-   top of the Customize bookmark, so the two tabs always touch edge-to-edge
-   at any zoom. The panel (bottom-anchored just above Customize) opens to
-   the LEFT of its tab, so it can never cover the Customize bookmark below. */
+   button). Panel first (DOM order), tab last (rightmost, pinned in the edge
+   lane); the panel slides out from behind the tab to the LEFT. Bottom-
+   anchored directly on top of the Customize bookmark, so the two tabs
+   always touch edge-to-edge at any zoom. */
+/* The drawer never translates: with right:0 the shrink-to-fit unit already
+   ends flush at the viewport edge, so the tab stays pinned in the edge lane.
+   The slide lives on the panel wrap below (tucked behind the opaque tab when
+   closed, flush against it when open) — translating this container right
+   would push the tab itself off-screen. */
 .otc-cm-drawer {
   position: fixed;
   bottom: calc(1.25rem + 4.9rem);
   right: 0;
-  /* Rem offset (= panel width - tab width), not % of self: % of the drawer
-     box pushed the tab a full tab-width past the edge. */
-  transform: translateX(calc(min(27rem, 88vw) - 3.4rem));
   z-index: 20;
   display: flex;
   align-items: flex-end;
   max-width: 100vw;
   /* Clip the tucked-away panel when closed so no sliver can show. */
   overflow: hidden;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
   /* Hit-testing: the container never intercepts clicks — only its tab and
      (when open) its panel do. Otherwise the container's box, which spans
      panel + tab, silently swallows clicks meant for the Customize tab. */
   pointer-events: none;
 }
 
-.otc-cm-drawer.is-open {
+.otc-cm-panel-wrap {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  /* Closed: tucked right by its own width, fully behind the tab, clipped to
+     the tab's own height, and hidden once the slide finishes. Because the
+     panel lives strictly LEFT of the edge lane, it can never cover the
+     Customize bookmark below. */
+  transform: translateX(100%);
+  max-height: min(19rem, max(12rem, calc(100svh - 13.5rem)));
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.55s;
+  will-change: transform, max-height;
+}
+
+.otc-cm-drawer.is-open .otc-cm-panel-wrap {
   transform: translateX(0);
+  max-height: min(60rem, max(10rem, calc(100svh - 11.5rem)));
+  visibility: visible;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0s;
 }
 
 .otc-cm-bookmark,
@@ -127,21 +146,18 @@
   display: flex;
   flex-direction: column;
   width: min(27rem, 88vw);
-  /* Always fits the viewport: grows upward from just above the Customize
-     bookmark and never taller than the zone below the navbar (minus the
-     members tab itself), however many members there are. */
-  max-height: min(
-    60rem,
-    max(12rem, calc(100svh - 13.5rem - min(19rem, max(12rem, calc(100svh - 13.5rem)))))
-  );
+  /* Always fits the viewport: bottom-anchored 6.15rem above the viewport
+     bottom (on top of the Customize tab), capped so its top stays below the
+     navbar, however many members there are. Matches the wrap's open cap. */
+  max-height: min(60rem, max(10rem, calc(100svh - 11.5rem)));
   padding: 1.55rem 1.7rem 1.35rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 0;
   border-left: 0;
   border-right: 0;
-  /* Rounded top-left (exposed corner); square bottom so it sits flush above
-     this drawer's own tab. */
-  border-radius: 1.4rem 0 0 0;
+  /* Exposed outer (left) corners rounded; right corners square so the panel
+     meets its tab flush at the seam, bottoms aligned. */
+  border-radius: 1.4rem 0 0 1.4rem;
   background: linear-gradient(170deg, rgba(26, 10, 38, 0.88), rgba(18, 8, 30, 0.8));
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
