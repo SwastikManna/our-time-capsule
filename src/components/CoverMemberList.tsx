@@ -163,7 +163,7 @@ export default function CoverMemberList() {
           aria-hidden={!expanded}
         >
           <div className="otc-cm-panel-wrap">
-          <aside className="otc-cover-members" id="otc-members-panel" aria-label="Capsule members">
+          <aside className="otc-cover-members is-couple" id="otc-members-panel" aria-label="Capsule members">
             <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
             <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
             {header}
@@ -248,7 +248,7 @@ export default function CoverMemberList() {
         aria-hidden={!expanded}
       >
         <div className="otc-cm-panel-wrap">
-        <aside className="otc-cover-members" aria-label="Capsule members">
+        <aside className="otc-cover-members is-group" aria-label="Capsule members">
           <div className="otc-cm-flourish otc-cm-flourish-tl" aria-hidden="true" />
           <div className="otc-cm-flourish otc-cm-flourish-br" aria-hidden="true" />
           {header}
