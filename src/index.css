@@ -602,6 +602,77 @@
   background: transparent;
 }
 
+/* Compact theme panel contents: smaller type and tighter rows so all six
+   presets, Your Own World and Saved Themes fit without any scrolling. */
+.otc-fab-panel {
+  gap: 0.15rem;
+  padding: 0.5rem 0.55rem;
+}
+
+.otc-fab-heading {
+  margin: 0;
+  padding: 0.12rem 0.45rem 0.08rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.otc-fab-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.otc-fab-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.28rem 0.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.otc-fab-item:hover {
+  background: hsl(var(--muted) / 0.55);
+}
+
+.otc-fab-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+}
+
+.otc-fab-item-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.otc-fab-check {
+  margin-left: auto;
+}
+
+.otc-fab-divider {
+  height: 1px;
+  margin: 0.15rem 0.25rem;
+  background: hsl(var(--border) / 0.7);
+}
+
+.otc-fab-empty {
+  margin: 0;
+  padding: 0.08rem 0.5rem 0.12rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
 /* Preset navbar colours: every mood owns a distinct navbar colour (also used
    by the theme dropdown and the Customize button), with readable text on it.
    The :root default is Rose Glow (soft-love has no theme class). */

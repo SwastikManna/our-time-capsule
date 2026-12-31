@@ -123,6 +123,14 @@ export default function CustomizeFab() {
     return () => window.removeEventListener("otc-close-fab-drawer", onClose);
   }, []);
 
+  // While the theme panel is open, the MEMBERS bookmark squares off into a
+  // plain rectangle (CSS keys off this root class).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("otc-fab-open", open);
+    return () => root.classList.remove("otc-fab-open");
+  }, [open]);
+
   const toggleOpen = () => {
     if (!open) {
       window.dispatchEvent(new CustomEvent("otc-close-members-drawer"));
@@ -187,11 +195,11 @@ export default function CustomizeFab() {
           role="menu"
           aria-label="Theme"
         >
-            <p className="px-2 pb-1 pt-1 text-xs font-semibold" style={headingStyle}>
+            <p className="otc-fab-heading" style={headingStyle}>
               Theme
             </p>
             <div
-              className="flex flex-col gap-1"
+              className="otc-fab-group"
               style={{ opacity: savedActive ? 0.45 : 1, transition: "opacity 0.25s ease" }}
             >
               {PRESET_THEMES.map((theme) => {
@@ -201,7 +209,7 @@ export default function CustomizeFab() {
                     key={theme.id}
                     type="button"
                     role="menuitem"
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                    className="otc-fab-item"
                     style={{ ...itemStyle(active), fontWeight: active ? 600 : undefined }}
                     onClick={() => {
                       setMood(theme.id);
@@ -209,41 +217,41 @@ export default function CustomizeFab() {
                     }}
                   >
                     <span
-                      className="h-3 w-3 flex-none rounded-full border border-white/40"
+                      className="otc-fab-dot flex-none rounded-full border border-white/40"
                       style={{ background: theme.color }}
                       aria-hidden="true"
                     />
-                    <span className="flex-1">{theme.label}</span>
-                    {active && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
+                    <span className="min-w-0 flex-1 truncate">{theme.label}</span>
+                    {active && <Check className="otc-fab-item-icon otc-fab-check flex-none" aria-hidden="true" />}
                   </button>
                 );
               })}
             </div>
-            <div className="my-1 h-px bg-border/70" aria-hidden="true" />
+            <div className="otc-fab-divider" aria-hidden="true" />
             <button
               type="button"
               role="menuitem"
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+              className="otc-fab-item"
               style={{ ...itemStyle(mood === "custom"), fontWeight: mood === "custom" ? 600 : undefined }}
               onClick={() => {
                 setOpen(false);
                 navigate(`/capsule/${activeCapsule.id}/customize`);
               }}
             >
-              <Palette className="h-4 w-4 flex-none" aria-hidden="true" />
-              <span className="flex-1">Your Own World</span>
-              {mood === "custom" && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
+              <Palette className="otc-fab-item-icon flex-none" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">Your Own World</span>
+              {mood === "custom" && <Check className="otc-fab-item-icon otc-fab-check flex-none" aria-hidden="true" />}
             </button>
-            <div className="my-1 h-px bg-border/70" aria-hidden="true" />
+            <div className="otc-fab-divider" aria-hidden="true" />
             <div
-              className="flex flex-col gap-1"
+              className="otc-fab-group"
               style={{ opacity: savedActive ? 1 : 0.45, transition: "opacity 0.25s ease" }}
             >
-              <p className="px-2 pb-1 pt-1 text-xs font-semibold" style={headingStyle}>
+              <p className="otc-fab-heading" style={headingStyle}>
                 Saved Themes
               </p>
               {savedThemes.length === 0 ? (
-                <p className="px-3 py-1 text-xs" style={headingStyle}>
+                <p className="otc-fab-empty" style={headingStyle}>
                   No saved themes yet
                 </p>
               ) : (
@@ -254,13 +262,13 @@ export default function CustomizeFab() {
                       key={theme.name}
                       type="button"
                       role="menuitem"
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                      className="otc-fab-item"
                       style={{ ...itemStyle(active), fontWeight: active ? 600 : undefined }}
                       onClick={() => void applySavedTheme(theme)}
                     >
-                      <Bookmark className="h-4 w-4 flex-none" aria-hidden="true" />
+                      <Bookmark className="otc-fab-item-icon flex-none" aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{theme.name}</span>
-                      {active && <Check className="h-4 w-4 flex-none" aria-hidden="true" />}
+                      {active && <Check className="otc-fab-item-icon otc-fab-check flex-none" aria-hidden="true" />}
                     </button>
                   );
                 })

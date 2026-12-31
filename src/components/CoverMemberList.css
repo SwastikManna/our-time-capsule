@@ -102,6 +102,12 @@
   border-left-color: transparent;
 }
 
+/* While the theme panel is open, the closed MEMBERS bookmark turns into a
+   plain rectangle too (CustomizeFab toggles the root class). */
+html.otc-fab-open .otc-cm-bookmark {
+  border-radius: 0;
+}
+
 .otc-cm-bookmark:hover {
   filter: brightness(1.15);
 }
@@ -151,14 +157,15 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  width: min(27rem, 88vw);
+  width: min(21rem, 86vw);
   /* Exactly the MEMBERS bookmark's height (same custom property), so the open
      panel and its tab form one connected shape with aligned top and bottom
-     edges — the panel never leaks above the bookmark. Overflow scrolls
-     inside the member list only. */
+     edges — the panel never leaks above the bookmark. Compact internals let
+     the list fit without scrolling; overflow still scrolls inside the list
+     only when a capsule has many more members than fit. */
   height: var(--otc-cm-tab-height);
   max-height: var(--otc-cm-tab-height);
-  padding: 1.55rem 1.7rem 1.35rem;
+  padding: 0.95rem 1.15rem 0.8rem;
   border-top: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   border-bottom: 0;
   border-left: 0;
@@ -225,7 +232,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.55rem;
+  gap: 0.3rem 0.45rem;
   position: relative;
   z-index: 1;
 }
@@ -238,8 +245,8 @@
 }
 
 .otc-cm-head-icon {
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.05rem;
+  height: 1.05rem;
   color: var(--capsule-highlight-color, #ffd2a1);
 }
 
@@ -250,7 +257,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.45rem;
+  font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.15;
   order: 2;
@@ -261,8 +268,8 @@
 .otc-cm-divider {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0.65rem 0.2rem 0.15rem;
+  gap: 0.5rem;
+  margin: 0.35rem 0.15rem 0.05rem;
   position: relative;
   z-index: 1;
 }
@@ -282,17 +289,17 @@
 
 .otc-cm-divider-star {
   color: var(--capsule-highlight-color, #ffd2a1);
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   line-height: 1;
 }
 
 .otc-cm-list {
   list-style: none;
-  margin: 0.55rem 0 0;
+  margin: 0.35rem 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.3rem;
   position: relative;
   z-index: 1;
 }
@@ -382,7 +389,7 @@
 .otc-cm-row {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -397,16 +404,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.08rem;
+  font-size: 0.96rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .otc-cm-sub {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.85rem;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  line-height: 1.2;
   font-style: italic;
   opacity: 0.78;
   white-space: nowrap;
@@ -420,8 +428,8 @@
 }
 
 .otc-cm-avatar {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.15rem;
+  height: 2.15rem;
   flex: none;
   border: 1.5px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 55%, transparent);
   box-shadow: 0 0 0 2px rgba(10, 5, 20, 0.35), 0 6px 16px rgba(6, 2, 16, 0.45);
