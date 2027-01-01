@@ -195,23 +195,32 @@ export type Database = {
       }
       event_images: {
         Row: {
+          caption: string | null
           created_at: string
+          emotion: string | null
           event_id: string
           id: string
+          sort_order: number
           storage_path: string
           url: string
         }
         Insert: {
+          caption?: string | null
           created_at?: string
+          emotion?: string | null
           event_id: string
           id?: string
+          sort_order?: number
           storage_path: string
           url: string
         }
         Update: {
+          caption?: string | null
           created_at?: string
+          emotion?: string | null
           event_id?: string
           id?: string
+          sort_order?: number
           storage_path?: string
           url?: string
         }

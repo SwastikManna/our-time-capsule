@@ -7,6 +7,7 @@ import type { Event } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
 import { useCustomPageImage } from "@/hooks/useCustomPageImage";
+import EmotionChip from "@/components/EmotionChip";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import { GROUP_PRESET_THEME_BACKGROUNDS, PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
 import "./Slideshow.css";
@@ -40,7 +41,21 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
 
   // Flatten all images across events for slideshow
   const allSlides = events.flatMap((e) =>
-    (e.images?.length ? e.images : [{ id: e.id, url: "", event_id: e.id }]).map((img) => ({
+    (e.images?.length
+      ? e.images
+      : [
+          {
+            id: e.id,
+            url: "",
+            event_id: e.id,
+            storage_path: "",
+            created_at: e.created_at,
+            caption: null,
+            emotion: null,
+            sort_order: 0,
+          },
+        ]
+    ).map((img) => ({
       ...img,
       event: e,
     }))
@@ -131,10 +146,6 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
 
       {/* Top bar */}
       <div className="otc-slide-top">
-        <span className="otc-slide-brand">
-          <Heart aria-hidden="true" />
-          <span className="otc-slide-brand-name">{activeCapsule?.name ?? "Our Memories"}</span>
-        </span>
         <div className="otc-slide-tools">
           {allSlides.length > 1 && (
             <button
@@ -210,16 +221,28 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
 
             {/* Story */}
             <div className="otc-slide-copy">
-              {eventDate && (
-                <p className="otc-slide-date">
-                  <Sparkles aria-hidden="true" />
-                  <span>{format(eventDate, "EEEE, MMMM d, yyyy")}</span>
-                </p>
-              )}
+              <div className="otc-slide-meta">
+                {eventDate && (
+                  <p className="otc-slide-date">
+                    <Sparkles aria-hidden="true" />
+                    <span>{format(eventDate, "EEEE, MMMM d, yyyy")}</span>
+                  </p>
+                )}
+                <EmotionChip emotion={currentSlide?.emotion} size="sm" />
+              </div>
               <h2 className="otc-slide-title">{currentSlide?.event.title}</h2>
               <span className="otc-slide-rule" aria-hidden="true" />
-              {currentSlide?.event.description && (
-                <p className="otc-slide-desc">{currentSlide.event.description}</p>
+              {currentSlide?.caption ? (
+                <>
+                  <p className="otc-slide-caption">{currentSlide.caption}</p>
+                  {currentSlide.event.description && (
+                    <p className="otc-slide-desc">{currentSlide.event.description}</p>
+                  )}
+                </>
+              ) : (
+                currentSlide?.event.description && (
+                  <p className="otc-slide-desc">{currentSlide.event.description}</p>
+                )
               )}
               {currentSlide?.event.tags && currentSlide.event.tags.length > 0 && (
                 <div className="otc-slide-tags">

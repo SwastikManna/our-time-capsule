@@ -42,7 +42,7 @@
     );
 }
 
-/* Top bar: capsule name on the left, play/pause and close on the right. */
+/* Top bar: play/pause and close in the top-right corner. */
 .otc-slide-top {
   position: absolute;
   top: clamp(0.85rem, 2.2vh, 1.4rem);
@@ -51,43 +51,13 @@
   z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
   pointer-events: none;
 }
 
 .otc-slide-top > * {
   pointer-events: auto;
-}
-
-.otc-slide-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-  padding: 0.4rem 1rem 0.4rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--otc-slide-edge);
-  background: color-mix(in srgb, var(--otc-slide-navbar) 40%, rgba(12, 6, 24, 0.55));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: var(--otc-slide-text);
-  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
-  font-style: italic;
-  font-size: clamp(1rem, 1.5vw, 1.18rem);
-  white-space: nowrap;
-}
-
-.otc-slide-brand svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  flex: none;
-  color: var(--otc-slide-accent);
-}
-
-.otc-slide-brand-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .otc-slide-tools {
@@ -291,6 +261,13 @@
   display: none;
 }
 
+.otc-slide-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
 .otc-slide-date {
   display: inline-flex;
   align-items: center;
@@ -330,14 +307,31 @@
   background: linear-gradient(90deg, var(--otc-slide-accent), transparent);
 }
 
+.otc-slide-caption {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--otc-slide-text);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: clamp(1.18rem, 1.8vw, 1.55rem);
+  line-height: 1.4;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .otc-slide-desc {
   margin: 0;
   max-width: 34rem;
-  color: color-mix(in srgb, var(--otc-slide-text) 84%, transparent);
-  font-size: clamp(0.98rem, 1.25vw, 1.14rem);
-  line-height: 1.72;
+  color: color-mix(in srgb, var(--otc-slide-text) 78%, transparent);
+  font-size: clamp(0.9rem, 1.15vw, 1.02rem);
+  line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.otc-slide-caption + .otc-slide-desc {
+  margin-top: 0.75rem;
 }
 
 .otc-slide-tags {

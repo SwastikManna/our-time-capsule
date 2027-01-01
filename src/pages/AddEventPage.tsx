@@ -1,8 +1,8 @@
 import { useGoBack } from "@/hooks/useGoBack";
 import { useCreateEvent } from "@/hooks/useEvents";
-import EventForm from "@/components/EventForm";
 import { toast } from "sonner";
 import MemoryFormShell from "@/components/MemoryFormShell";
+import MemoryJourney from "@/components/MemoryJourney";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AddEventPage() {
@@ -12,23 +12,23 @@ export default function AddEventPage() {
 
   return (
     <MemoryFormShell title="New Memory" subtitle="Capture a moment, keep it forever.">
-        <EventForm
-          isLoading={createEvent.isPending}
-          draftStorageKey="time-capsule-new-memory-draft"
-          onSubmit={({ title, description, event_date, tags, files }) => {
-            createEvent.mutate(
-              { event: { title, description, event_date, tags }, files },
-              {
-                onSuccess: () => {
-                  localStorage.removeItem("time-capsule-new-memory-draft");
-                  toast.success("Memory saved ♡");
-                  goBack();
-                },
-                onError: (err) => toast.error(err.message),
-              }
-            );
-          }}
-        />
+      <MemoryJourney
+        isLoading={createEvent.isPending}
+        draftStorageKey="time-capsule-new-memory-draft"
+        onSubmit={({ title, description, event_date, tags, newImages }) => {
+          createEvent.mutate(
+            { event: { title, description, event_date, tags }, files: newImages },
+            {
+              onSuccess: () => {
+                localStorage.removeItem("time-capsule-new-memory-draft");
+                toast.success("Memory saved ♡");
+                goBack();
+              },
+              onError: (err) => toast.error(err.message),
+            }
+          );
+        }}
+      />
     </MemoryFormShell>
   );
 }

@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { ArrowUp, Heart, Plus, Sparkles } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
+import EmotionChip from "@/components/EmotionChip";
 import "./MemoryTiles.css";
 
 const GAP = 12;
@@ -157,7 +158,8 @@ export default function MemoryTiles({
           {rows.map((row, rowIndex) => (
             <div key={rowIndex} className="otc-tiles-row" style={{ height: row[0].height }}>
               {row.map(({ event, width, height }, index) => {
-                const photo = event.images?.[0]?.url;
+                const cover = event.images?.[0];
+                const photo = cover?.url;
                 const extra = (event.images?.length ?? 0) - 1;
                 return (
                   <motion.button
@@ -176,6 +178,9 @@ export default function MemoryTiles({
                       <span className="otc-tile-blank" aria-hidden="true">
                         <Heart strokeWidth={1.3} />
                       </span>
+                    )}
+                    {cover?.emotion && (
+                      <EmotionChip emotion={cover.emotion} size="sm" className="otc-tile-emotion" />
                     )}
                     {extra > 0 && <span className="otc-tile-more">+{extra}</span>}
                     <span className="otc-tile-caption">

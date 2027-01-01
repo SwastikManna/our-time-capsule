@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteEvent, type Event } from "@/hooks/useEvents";
+import EmotionChip from "@/components/EmotionChip";
 
 interface EventDetailModalProps {
   event: Event;
@@ -21,6 +22,7 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
   const [confirmDelete, setConfirmDelete] = useState(false);
   const images = event.images ?? [];
   const safeImageIndex = Math.min(imageIndex, Math.max(images.length - 1, 0));
+  const activeImage = images[safeImageIndex];
 
   useEffect(() => {
     setImageIndex(0);
@@ -133,6 +135,25 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
 
         {/* Content */}
         <div className="p-6 sm:p-8 space-y-4">
+          <AnimatePresence mode="wait" initial={false}>
+            {(activeImage?.caption || activeImage?.emotion) && (
+              <motion.div
+                key={`${event.id}-${safeImageIndex}-${activeImage?.id ?? "photo"}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.22 }}
+                className="rounded-2xl border border-border/50 bg-secondary/30 p-3.5 space-y-2"
+              >
+                <EmotionChip emotion={activeImage?.emotion} size="sm" />
+                {activeImage?.caption && (
+                  <p className="text-sm italic leading-relaxed text-foreground/85 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                    {activeImage.caption}
+                  </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Calendar className="w-4 h-4" />
             <span className="font-script text-base">

@@ -271,6 +271,16 @@
   color: var(--otc-text);
 }
 
+.otc-tile-emotion {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  background: rgba(12, 5, 24, 0.62) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
 .otc-tile-more {
   position: absolute;
   top: 0.5rem;

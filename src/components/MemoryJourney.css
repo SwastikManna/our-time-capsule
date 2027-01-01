@@ -1,0 +1,1228 @@
+/* A four-chapter walk through making a memory: Moment → Frames → Story → Seal. */
+.otc-journey {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  width: 100%;
+  color: var(--otc-text);
+}
+
+.otc-journey-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem clamp(1rem, 2.2vw, 1.8rem) 0.85rem;
+  border-radius: 1.8rem;
+  border: 1.5px solid color-mix(in srgb, var(--otc-accent) 42%, transparent);
+  background: var(--otc-glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 0 40px color-mix(in srgb, var(--otc-accent) 16%, transparent),
+    0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Progress ribbon */
+.otc-j-ribbon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.1rem 0;
+}
+
+.otc-j-ribbon-line {
+  flex: 0 1 3.2rem;
+  height: 1.5px;
+  min-width: 1.2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--otc-text) 22%, transparent);
+  transition: background 0.3s ease;
+}
+
+.otc-j-ribbon-line.is-filled {
+  background: var(--otc-accent);
+}
+
+.otc-j-ribbon-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  padding: 0.28rem 0.65rem 0.28rem 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--otc-text) 62%, transparent);
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.otc-j-ribbon-step:hover {
+  color: var(--otc-text);
+  background: color-mix(in srgb, var(--otc-accent) 10%, transparent);
+}
+
+.otc-j-ribbon-step.is-current {
+  color: var(--otc-text);
+  background: color-mix(in srgb, var(--otc-accent) 16%, transparent);
+}
+
+.otc-j-ribbon-step.is-done {
+  color: color-mix(in srgb, var(--otc-accent) 86%, var(--otc-text));
+}
+
+.otc-j-ribbon-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 42%, transparent);
+  background: rgba(24, 11, 38, 0.4);
+  color: var(--otc-accent);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.otc-j-ribbon-dot svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.otc-j-ribbon-step.is-current .otc-j-ribbon-dot {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--otc-accent) 75%, white), var(--otc-accent));
+  border-color: transparent;
+  color: #2a1530;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--otc-accent) 55%, transparent);
+}
+
+.otc-j-ribbon-step.is-done .otc-j-ribbon-dot {
+  background: color-mix(in srgb, var(--otc-accent) 20%, rgba(24, 11, 38, 0.4));
+  color: var(--otc-accent);
+}
+
+.otc-j-note {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--otc-accent) 8%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--otc-text) 88%, transparent);
+}
+
+/* Stage */
+.otc-j-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+
+.otc-j-step-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  height: 100%;
+}
+
+.otc-j-step {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0.15rem 0.15rem 0.35rem;
+}
+
+.otc-j-step::-webkit-scrollbar {
+  display: none;
+}
+
+.otc-j-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  align-self: center;
+  color: var(--otc-accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.otc-j-kicker svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.otc-j-heading {
+  margin: 0;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(1.4rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--otc-text);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.otc-j-sub {
+  margin: 0.28rem 0 0;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--otc-text) 76%, transparent);
+}
+
+.otc-j-step-head {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.55rem;
+}
+
+/* Chapter 1: The Moment */
+.otc-j-moment {
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.otc-j-moment .otc-j-heading {
+  max-width: 30rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+}
+
+.otc-j-title-wrap {
+  position: relative;
+  width: min(34rem, 100%);
+  margin-top: 0.35rem;
+}
+
+.otc-j-title-input {
+  width: 100%;
+  padding: 0.7rem 4.2rem 0.7rem 1.3rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--otc-accent) 45%, transparent);
+  background: rgba(34, 16, 50, 0.42);
+  color: var(--otc-text);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otc-j-title-input::placeholder {
+  color: color-mix(in srgb, var(--otc-text) 45%, transparent);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.otc-j-title-input:focus {
+  border-color: var(--otc-accent);
+  background: rgba(40, 20, 58, 0.6);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--otc-accent) 20%, transparent);
+}
+
+.otc-j-title-wrap.has-error .otc-j-title-input {
+  border-color: #ff9a9a;
+  box-shadow: 0 0 0 3px rgba(255, 130, 130, 0.18);
+}
+
+.otc-j-count {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  color: color-mix(in srgb, var(--otc-text) 55%, transparent);
+  pointer-events: none;
+}
+
+.otc-j-inline-error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #ffb3b3;
+}
+
+.otc-j-date-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.otc-j-date-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: color-mix(in srgb, var(--otc-text) 82%, transparent);
+}
+
+.otc-j-date-label svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--otc-accent);
+}
+
+.otc-j-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.otc-j-date-input {
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 42%, transparent);
+  background: rgba(34, 16, 50, 0.42);
+  color: var(--otc-text);
+  font-size: 0.9rem;
+  color-scheme: dark;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.otc-j-date-input:focus {
+  border-color: var(--otc-accent);
+  background: rgba(40, 20, 58, 0.6);
+}
+
+.otc-j-date-input.has-error {
+  border-color: #ff9a9a;
+}
+
+.otc-j-date-chips {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.otc-j-date-chips button {
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 34%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--otc-text) 86%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.otc-j-date-chips button:hover {
+  background: color-mix(in srgb, var(--otc-accent) 14%, transparent);
+}
+
+.otc-j-date-chips button.is-on {
+  background: color-mix(in srgb, var(--otc-accent) 24%, transparent);
+  border-color: var(--otc-accent);
+  color: var(--otc-accent);
+}
+
+/* Chapter 2: The Frames */
+.otc-j-frames {
+  gap: 0.1rem;
+}
+
+.otc-j-frames.is-dragging {
+  outline: 2px dashed color-mix(in srgb, var(--otc-accent) 60%, transparent);
+  outline-offset: -2px;
+  border-radius: 1rem;
+}
+
+.otc-j-add-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--otc-accent);
+  background: color-mix(in srgb, var(--otc-accent) 18%, transparent);
+  color: var(--otc-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.otc-j-add-btn:hover {
+  background: color-mix(in srgb, var(--otc-accent) 30%, transparent);
+  transform: translateY(-1px);
+}
+
+.otc-j-add-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--otc-accent);
+}
+
+.otc-j-drop {
+  flex: 1;
+  min-height: 8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 1.4rem 1rem;
+  border-radius: 1.2rem;
+  border: 1.5px dashed color-mix(in srgb, var(--otc-accent) 45%, transparent);
+  background: rgba(40, 20, 55, 0.22);
+  color: var(--otc-text);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.otc-j-drop:hover,
+.otc-j-drop.is-over {
+  background: color-mix(in srgb, var(--otc-accent) 12%, transparent);
+  border-color: var(--otc-accent);
+}
+
+.otc-j-drop svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--otc-accent);
+}
+
+.otc-j-drop small {
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--otc-text) 62%, transparent);
+}
+
+.otc-j-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: 0.75rem;
+  align-content: start;
+  padding-bottom: 0.25rem;
+}
+
+.otc-j-photo-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--capsule-page-add-surface-tint, rgba(26, 12, 44, 0.58)) 40%, rgba(18, 8, 30, 0.55));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otc-j-photo-card.has-error {
+  border-color: rgba(255, 140, 140, 0.75);
+  box-shadow: 0 0 0 2px rgba(255, 130, 130, 0.14);
+}
+
+.otc-j-photo-frame {
+  position: relative;
+  height: clamp(7.5rem, 19vh, 11rem);
+  overflow: hidden;
+  background: rgba(10, 5, 20, 0.45);
+}
+
+.otc-j-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.otc-j-photo-card:hover .otc-j-photo-frame img {
+  transform: scale(1.03);
+}
+
+.otc-j-cover-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(12, 5, 24, 0.72);
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 55%, transparent);
+  color: var(--otc-accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.otc-j-cover-badge svg {
+  width: 0.68rem;
+  height: 0.68rem;
+}
+
+.otc-j-photo-tools {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: inline-flex;
+  gap: 0.24rem;
+}
+
+.otc-j-photo-tools button {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 5, 24, 0.66);
+  color: var(--otc-text);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.otc-j-photo-tools button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--otc-accent) 32%, rgba(12, 5, 24, 0.75));
+  color: var(--otc-accent);
+}
+
+.otc-j-photo-tools button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.otc-j-photo-tools button.otc-j-remove:hover {
+  background: rgba(190, 50, 66, 0.8);
+  color: #fff;
+}
+
+.otc-j-photo-tools svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.otc-j-photo-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem 0.65rem 0.65rem;
+}
+
+.otc-j-caption-wrap {
+  position: relative;
+}
+
+.otc-j-caption-input {
+  width: 100%;
+  padding: 0.48rem 2.7rem 0.48rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 32%, transparent);
+  background: rgba(12, 5, 24, 0.4);
+  color: var(--otc-text);
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otc-j-caption-input::placeholder {
+  color: color-mix(in srgb, var(--otc-text) 46%, transparent);
+}
+
+.otc-j-caption-input:focus {
+  border-color: var(--otc-accent);
+  background: rgba(12, 5, 24, 0.6);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--otc-accent) 18%, transparent);
+}
+
+.otc-j-caption-wrap.has-error .otc-j-caption-input {
+  border-color: #ff9a9a;
+}
+
+.otc-j-mini-count {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  color: color-mix(in srgb, var(--otc-text) 50%, transparent);
+  pointer-events: none;
+}
+
+.otc-j-emotions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.otc-j-emotions.has-error {
+  padding: 0.22rem;
+  margin: -0.22rem;
+  border-radius: 0.7rem;
+  box-shadow: 0 0 0 1px rgba(255, 140, 140, 0.65);
+}
+
+.otc-j-emo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  padding: 0.22rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 26%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--otc-text) 76%, transparent);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.otc-j-emo:hover {
+  border-color: color-mix(in srgb, var(--otc-accent) 65%, transparent);
+  color: var(--otc-text);
+  background: color-mix(in srgb, var(--otc-accent) 10%, transparent);
+}
+
+.otc-j-emo.is-on {
+  border-color: var(--otc-accent);
+  background: color-mix(in srgb, var(--otc-accent) 24%, transparent);
+  color: var(--otc-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--otc-accent) 25%, transparent);
+}
+
+.otc-j-emo svg {
+  width: 0.72rem;
+  height: 0.72rem;
+  flex: none;
+}
+
+.otc-j-card-error {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #ffb3b3;
+}
+
+.otc-j-add-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 8rem;
+  border-radius: 1.2rem;
+  border: 1.5px dashed color-mix(in srgb, var(--otc-accent) 38%, transparent);
+  background: rgba(34, 16, 50, 0.2);
+  color: color-mix(in srgb, var(--otc-text) 80%, transparent);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.otc-j-add-card:hover {
+  border-color: var(--otc-accent);
+  background: color-mix(in srgb, var(--otc-accent) 10%, transparent);
+  color: var(--otc-text);
+}
+
+.otc-j-add-card svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--otc-accent);
+}
+
+/* Chapter 3: The Story */
+.otc-j-story {
+  gap: 0.55rem;
+}
+
+.otc-j-story-text {
+  flex: 1;
+  min-height: 5.5rem;
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 36%, transparent);
+  background: rgba(34, 16, 50, 0.36);
+  color: var(--otc-text);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.08rem;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otc-j-story-text::placeholder {
+  color: color-mix(in srgb, var(--otc-text) 46%, transparent);
+  font-style: italic;
+}
+
+.otc-j-story-text:focus {
+  border-color: var(--otc-accent);
+  background: rgba(40, 20, 58, 0.55);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--otc-accent) 18%, transparent);
+}
+
+.otc-j-tags-block {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.otc-j-tags-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--otc-text);
+}
+
+.otc-j-tags-label svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--otc-accent);
+}
+
+.otc-j-tag-add {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.otc-j-tag-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 36%, transparent);
+  background: rgba(34, 16, 50, 0.36);
+  color: var(--otc-text);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.otc-j-tag-input::placeholder {
+  color: color-mix(in srgb, var(--otc-text) 45%, transparent);
+}
+
+.otc-j-tag-input:focus {
+  border-color: var(--otc-accent);
+  background: rgba(40, 20, 58, 0.55);
+}
+
+.otc-j-tag-add button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 50%, transparent);
+  background: transparent;
+  color: var(--otc-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.otc-j-tag-add button:hover {
+  background: color-mix(in srgb, var(--otc-accent) 16%, transparent);
+}
+
+.otc-j-tag-add svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.otc-j-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.otc-j-tags button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--otc-accent) 10%, transparent);
+  color: var(--otc-accent);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.otc-j-tags button:hover {
+  border-color: #ff9a9a;
+  background: rgba(255, 130, 130, 0.12);
+}
+
+.otc-j-tags svg {
+  width: 0.72rem;
+  height: 0.72rem;
+}
+
+/* Chapter 4: Seal It */
+.otc-j-seal {
+  gap: 0.2rem;
+}
+
+.otc-j-preview {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  gap: clamp(0.8rem, 2vw, 1.5rem);
+  align-items: stretch;
+}
+
+.otc-j-preview-photo {
+  position: relative;
+  min-height: 7.5rem;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 32%, transparent);
+  background: rgba(10, 5, 20, 0.45);
+}
+
+.otc-j-preview-blur {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.5) saturate(1.2);
+}
+
+.otc-j-preview-main {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.5));
+}
+
+.otc-j-preview-blank {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 7.5rem;
+  color: color-mix(in srgb, var(--otc-accent) 55%, transparent);
+}
+
+.otc-j-preview-blank svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.otc-j-preview-count {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.65rem;
+  z-index: 2;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 32%, transparent);
+  background: rgba(10, 5, 20, 0.6);
+  font-size: 0.72rem;
+  color: var(--otc-text);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.otc-j-preview-copy {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-right: 0.2rem;
+}
+
+.otc-j-preview-copy::-webkit-scrollbar {
+  display: none;
+}
+
+.otc-j-preview-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--otc-accent);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 0.98rem;
+}
+
+.otc-j-preview-date svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.otc-j-preview-copy h3 {
+  margin: 0;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--otc-text);
+  overflow-wrap: anywhere;
+}
+
+.otc-j-preview-desc {
+  margin: 0;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--otc-text) 88%, transparent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.otc-j-preview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.otc-j-preview-tags span {
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 36%, transparent);
+  color: var(--otc-accent);
+  font-size: 0.72rem;
+}
+
+.otc-j-preview-photos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--otc-accent) 22%, transparent);
+}
+
+.otc-j-preview-photos li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.65rem;
+  background: rgba(12, 5, 24, 0.28);
+}
+
+.otc-j-preview-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--otc-accent) 22%, transparent);
+  color: var(--otc-accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.otc-j-preview-cap {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--otc-text) 86%, transparent);
+}
+
+/* Footer */
+.otc-j-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--otc-accent) 22%, transparent);
+}
+
+.otc-j-footer-left,
+.otc-j-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.otc-j-footer-hint,
+.otc-j-footer-progress {
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--otc-text) 55%, transparent);
+}
+
+.otc-j-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-accent) 32%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--otc-text) 86%, transparent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.otc-j-back:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--otc-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--otc-accent) 65%, transparent);
+  color: var(--otc-text);
+}
+
+.otc-j-back:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.otc-j-back svg,
+.otc-j-next svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+.otc-j-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.55rem 1.35rem 0.55rem 1.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--otc-accent) 55%, white), var(--otc-accent));
+  color: #2a1530;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--otc-accent) 38%, transparent),
+    0 8px 20px rgba(0, 0, 0, 0.32);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.otc-j-next:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.otc-j-next:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+
+.otc-j-seal-btn {
+  padding: 0.58rem 1.5rem;
+  gap: 0.5rem;
+}
+
+.otc-j-ribbon-step:focus-visible,
+.otc-j-back:focus-visible,
+.otc-j-next:focus-visible,
+.otc-j-add-btn:focus-visible,
+.otc-j-drop:focus-visible,
+.otc-j-add-card:focus-visible,
+.otc-j-emo:focus-visible,
+.otc-j-photo-tools button:focus-visible,
+.otc-j-date-chips button:focus-visible,
+.otc-j-tag-add button:focus-visible,
+.otc-j-tags button:focus-visible {
+  outline: 2px solid var(--otc-accent);
+  outline-offset: 2px;
+}
+
+/* Short desktop windows */
+@media (max-height: 660px) and (min-width: 861px) {
+  .otc-journey-card {
+    gap: 0.35rem;
+    padding: 0.65rem clamp(0.9rem, 2vw, 1.5rem) 0.6rem;
+  }
+
+  .otc-j-frames .otc-j-sub,
+  .otc-j-story .otc-j-sub,
+  .otc-j-seal .otc-j-sub {
+    display: none;
+  }
+
+  .otc-j-photo-frame {
+    height: clamp(6.6rem, 17vh, 9.2rem);
+  }
+
+  .otc-j-footer {
+    padding-top: 0.4rem;
+  }
+}
+
+/* Phones and narrow windows */
+@media (max-width: 860px) {
+  .otc-mf-inner {
+    overflow-y: auto;
+    padding-bottom: 0.75rem;
+  }
+
+  .otc-mf-inner > div:last-child {
+    flex: 1 0 auto;
+  }
+
+  .otc-journey {
+    flex: 1 0 auto;
+  }
+
+  .otc-journey-card {
+    flex: 1 0 auto;
+    min-height: 0;
+    padding: 0.75rem 0.75rem 0.7rem;
+    border-radius: 1.4rem;
+  }
+
+  .otc-j-ribbon {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .otc-j-ribbon::-webkit-scrollbar {
+    display: none;
+  }
+
+  .otc-j-ribbon-line {
+    flex: 0 0 1.1rem;
+    min-width: 1.1rem;
+  }
+
+  .otc-j-ribbon-step {
+    padding-right: 0.4rem;
+  }
+
+  .otc-j-ribbon-label {
+    display: none;
+  }
+
+  .otc-j-ribbon-step.is-current .otc-j-ribbon-label {
+    display: inline;
+  }
+
+  .otc-j-step {
+    overflow: visible;
+    padding: 0.1rem 0.05rem 0.25rem;
+  }
+
+  .otc-j-moment {
+    min-height: 15rem;
+  }
+
+  .otc-j-step-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .otc-j-photos {
+    grid-template-columns: 1fr;
+  }
+
+  .otc-j-photo-frame {
+    height: 11rem;
+  }
+
+  .otc-j-preview {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .otc-j-preview-photo {
+    height: 11rem;
+  }
+
+  .otc-j-preview-copy {
+    overflow: visible;
+  }
+
+  .otc-j-footer {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .otc-j-footer-progress {
+    margin-left: auto;
+  }
+
+  .otc-j-next {
+    padding: 0.5rem 1.05rem 0.5rem 1.15rem;
+    font-size: 1.02rem;
+  }
+
+  .otc-j-footer-hint {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otc-j-ribbon-dot,
+  .otc-j-emo,
+  .otc-j-next,
+  .otc-j-add-btn,
+  .otc-j-photo-frame img {
+    transition: none;
+  }
+}

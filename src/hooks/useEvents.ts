@@ -6,10 +6,33 @@ import { useAuth } from "@/hooks/useAuth";
 
 export type Event = Tables<"events"> & { images: Tables<"event_images">[] };
 
+export type UploadImageInput = {
+  file: File;
+  caption: string;
+  emotion: string;
+  sortOrder: number;
+};
+
+export type ExistingImageUpdate = {
+  id: string;
+  caption: string;
+  emotion: string;
+  sortOrder: number;
+};
+
 // Memory photos live in a private bucket and are shown through signed URLs that expire.
 const PHOTO_BUCKET = "memory-photos";
 const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24;
 const EVENTS_STALE_TIME_MS = 1000 * 60 * 30;
+
+/** Keeps each memory's photos in the order its members chose. */
+function sortImages(images: Tables<"event_images">[] | null | undefined) {
+  return [...(images ?? [])].sort(
+    (a, b) =>
+      (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
+      new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  );
+}
 
 async function attachSignedUrls(events: Event[]): Promise<Event[]> {
   const paths = events.flatMap((event) => event.images.map((image) => image.storage_path));
@@ -75,7 +98,11 @@ export function useEvents() {
         .eq("capsule_id", activeCapsule!.id)
         .order("event_date", { ascending: true });
       if (error) throw error;
-      return attachSignedUrls(events as Event[]);
+      const ordered = (events as Event[]).map((event) => ({
+        ...event,
+        images: sortImages(event.images),
+      }));
+      return attachSignedUrls(ordered);
     },
   });
 }
@@ -96,7 +123,8 @@ export function useEvent(id: string | undefined) {
         .eq("id", id!)
         .single();
       if (error) throw error;
-      const [event] = await attachSignedUrls([data as Event]);
+      const raw = data as Event;
+      const [event] = await attachSignedUrls([{ ...raw, images: sortImages(raw.images) }]);
       return event;
     },
   });
@@ -112,7 +140,7 @@ export function useCreateEvent() {
       files,
     }: {
       event: Omit<TablesInsert<"events">, "capsule_id">;
-      files: File[];
+      files: UploadImageInput[];
     }) => {
       if (!activeCapsule?.id) {
         throw new Error("Choose a capsule before creating memories");
@@ -149,11 +177,13 @@ export function useUpdateEvent() {
       id,
       event,
       newFiles,
+      existingImages,
       removedImageIds,
     }: {
       id: string;
       event: Partial<TablesInsert<"events">>;
-      newFiles?: File[];
+      newFiles?: UploadImageInput[];
+      existingImages?: ExistingImageUpdate[];
       removedImageIds?: string[];
     }) => {
       if (!activeCapsule?.id) {
@@ -184,6 +214,21 @@ export function useUpdateEvent() {
           } catch {
             /* orphaned files are harmless; the photo records are gone */
           }
+        }
+      }
+
+      if (existingImages?.length) {
+        for (const image of existingImages) {
+          const { error: imageError } = await supabase
+            .from("event_images")
+            .update({
+              caption: image.caption,
+              emotion: image.emotion,
+              sort_order: image.sortOrder,
+            })
+            .eq("id", image.id)
+            .eq("event_id", id);
+          if (imageError) throw imageError;
         }
       }
 
@@ -231,10 +276,11 @@ export function useDeleteEvent() {
   });
 }
 
-async function uploadImages(eventId: string, files: File[]) {
+async function uploadImages(eventId: string, files: UploadImageInput[]) {
   const uploaded: string[] = [];
   try {
-    for (const file of files) {
+    for (const photo of files) {
+      const { file } = photo;
       const ext = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
       const { error: uploadError } = await supabase.storage
@@ -247,6 +293,9 @@ async function uploadImages(eventId: string, files: File[]) {
         event_id: eventId,
         storage_path: path,
         url: "",
+        caption: photo.caption,
+        emotion: photo.emotion,
+        sort_order: photo.sortOrder,
       });
       if (insertError) {
         await supabase.storage.from(PHOTO_BUCKET).remove([path]);

@@ -2,10 +2,10 @@ import { Link, useParams } from "react-router-dom";
 import { useGoBack } from "@/hooks/useGoBack";
 import { useEvent, useUpdateEvent } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
-import EventForm from "@/components/EventForm";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import MemoryFormShell from "@/components/MemoryFormShell";
+import MemoryJourney from "@/components/MemoryJourney";
 
 export default function EditEventPage() {
   const { id } = useParams<{ id: string }>();
@@ -42,27 +42,28 @@ export default function EditEventPage() {
 
   return (
     <MemoryFormShell title="Edit Memory" subtitle="Refine this precious moment.">
-        <EventForm
-          initialData={event}
-          isLoading={updateEvent.isPending}
-          onSubmit={({ title, description, event_date, tags, files, removedImageIds }) => {
-            updateEvent.mutate(
-              {
-                id: event.id,
-                event: { title, description, event_date, tags },
-                newFiles: files,
-                removedImageIds,
+      <MemoryJourney
+        initialData={event}
+        isLoading={updateEvent.isPending}
+        onSubmit={({ title, description, event_date, tags, newImages, existingImages, removedImageIds }) => {
+          updateEvent.mutate(
+            {
+              id: event.id,
+              event: { title, description, event_date, tags },
+              newFiles: newImages,
+              existingImages,
+              removedImageIds,
+            },
+            {
+              onSuccess: () => {
+                toast.success("Memory updated ♡");
+                goBack();
               },
-              {
-                onSuccess: () => {
-                  toast.success("Memory updated ♡");
-                  goBack();
-                },
-                onError: (err) => toast.error(err.message),
-              }
-            );
-          }}
-        />
+              onError: (err) => toast.error(err.message),
+            }
+          );
+        }}
+      />
     </MemoryFormShell>
   );
 }

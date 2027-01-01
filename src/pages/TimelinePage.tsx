@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import Slideshow from "@/components/Slideshow";
+import EmotionChip from "@/components/EmotionChip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -158,7 +159,8 @@ export default function TimelinePage() {
   }
 
   const photos = activeEvent?.images ?? [];
-  const coverImage = photos[imageIndex]?.url ?? photos[0]?.url;
+  const activePhoto = photos[imageIndex] ?? photos[0];
+  const coverImage = activePhoto?.url;
   const fill = sortedEvents.length > 1 ? (activeIndex / (sortedEvents.length - 1)) * 100 : 100;
 
   return (
@@ -260,6 +262,23 @@ export default function TimelinePage() {
                   <i aria-hidden="true" />
                 </p>
                 <h2 className="otc-tl-title">{activeEvent.title}</h2>
+                <AnimatePresence mode="wait" initial={false}>
+                  {(activePhoto?.caption || activePhoto?.emotion) && (
+                    <motion.div
+                      key={`${activeEvent.id}-${imageIndex}-${activePhoto?.id ?? "cover"}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.24 }}
+                      className="otc-tl-photo-story"
+                    >
+                      <EmotionChip emotion={activePhoto?.emotion} size="sm" />
+                      {activePhoto?.caption && (
+                        <p className="otc-tl-photo-caption">{activePhoto.caption}</p>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 <div className="otc-tl-body">
                   {activeEvent.description && <p className="otc-tl-desc">{activeEvent.description}</p>}
                   {activeEvent.tags && activeEvent.tags.length > 0 && (

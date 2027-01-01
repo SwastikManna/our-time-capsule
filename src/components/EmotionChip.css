@@ -1,0 +1,35 @@
+.otc-emotion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  max-width: 100%;
+  padding: 0.24rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 52%, transparent);
+  background: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 13%, rgba(14, 8, 26, 0.42));
+  color: var(--capsule-highlight-color, #ffd2a1);
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.otc-emotion-chip svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
+.otc-emotion-chip.is-sm {
+  padding: 0.16rem 0.56rem;
+  font-size: 0.64rem;
+  gap: 0.28rem;
+}
+
+.otc-emotion-chip.is-sm svg {
+  width: 0.72rem;
+  height: 0.72rem;
+}
