@@ -244,10 +244,10 @@ export default function MyProfilePage() {
   };
 
   return (
-    <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
-      <div className="container mx-auto max-w-6xl space-y-6">
+    <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-4 page-theme-bg">
+      <div className="container mx-auto max-w-6xl space-y-4">
         <section className="grid lg:grid-cols-[0.95fr_1.05fr] gap-4">
-          <article className="account-card rounded-3xl p-6">
+          <article className="account-card rounded-3xl p-5">
             <div className="flex flex-col items-center text-center">
               <button
                 type="button"
@@ -255,7 +255,7 @@ export default function MyProfilePage() {
                 className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label="Expand profile avatar"
               >
-                <Avatar className="h-36 w-36 border border-rose-200/30">
+                <Avatar className="h-28 w-28 border border-rose-200/30">
                   <AvatarImage src={avatarUrl || ""} alt={displayName || "Profile"} />
                   <AvatarFallback className="text-3xl">
                     {(displayName || profile?.email || "U").slice(0, 1).toUpperCase()}
@@ -280,7 +280,7 @@ export default function MyProfilePage() {
               )}
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="account-soft-card rounded-xl p-3 text-center">
                 <UsersRound className="w-4 h-4 mx-auto text-primary mb-1" />
                 <p className="text-xs account-muted">Friends</p>
@@ -293,7 +293,7 @@ export default function MyProfilePage() {
               </div>
             </div>
 
-            <div className="mt-5 space-y-3">
+            <div className="mt-3 space-y-2">
               <div className="account-soft-card rounded-xl p-3">
                 <p className="text-xs uppercase tracking-[0.16em] account-muted">Partner</p>
                 {network.partnerProfile ? (
@@ -330,8 +330,8 @@ export default function MyProfilePage() {
             </div>
           </article>
 
-          <article className="account-card rounded-3xl p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
+          <article className="account-card rounded-3xl p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
               {!isEditing ? (
                 <Button
                   className="account-outline-btn rounded-full shadow-[0_0_0_1px_hsl(var(--primary)/0.25),0_0_18px_hsl(var(--primary)/0.22)]"
@@ -353,7 +353,7 @@ export default function MyProfilePage() {
                 </>
               )}
             </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-2 gap-3">
               <ProfileField label="Full Name" value={fullName || "Not set"} editing={isEditing}>
                 <Input className="account-edit-input" value={fullName} onChange={(e) => setFullName(e.target.value)} />
               </ProfileField>
@@ -382,13 +382,13 @@ export default function MyProfilePage() {
               </ProfileField>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <ProfileField label="About Me" value={bio || "No bio added yet"} editing={isEditing}>
-                <Textarea className="account-edit-input" value={bio} onChange={(e) => setBio(e.target.value)} rows={4} />
+                <Textarea className="account-edit-input" value={bio} onChange={(e) => setBio(e.target.value)} rows={2} />
               </ProfileField>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-3">
               <Button className="account-outline-btn rounded-full" onClick={() => setSignOutOpen(true)}>
                 <LogOut className="w-4 h-4 mr-1" />
                 Sign Out
@@ -406,7 +406,7 @@ export default function MyProfilePage() {
             </div>
 
             {isEditing && (
-              <div className="mt-6 text-xs account-muted">
+              <div className="mt-3 text-xs account-muted">
                 Review your changes, then use <span className="font-semibold">Save Profile</span> above.
               </div>
             )}

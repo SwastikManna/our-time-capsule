@@ -115,9 +115,8 @@ export default function EventForm({ initialData, onSubmit, isLoading, draftStora
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (draftStorageKey && !initialData) {
-      localStorage.removeItem(draftStorageKey);
-    }
+    // The saved draft is cleared by the parent only after the save succeeds,
+    // so a failed request doesn't throw away what the person typed.
     onSubmit({
       title: title.slice(0, MAX_TITLE_LENGTH),
       description,

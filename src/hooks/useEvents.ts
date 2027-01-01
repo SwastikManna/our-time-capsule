@@ -111,7 +111,7 @@ export function useCreateEvent() {
       event,
       files,
     }: {
-      event: TablesInsert<"events">;
+      event: Omit<TablesInsert<"events">, "capsule_id">;
       files: File[];
     }) => {
       if (!activeCapsule?.id) {
@@ -191,20 +191,27 @@ export function useDeleteEvent() {
         throw new Error("Choose a capsule before deleting memories");
       }
 
-      // Delete images from storage first
+      // Collect storage paths, delete the database row first, then clean up files.
+      // If the row delete is blocked we must not have already destroyed the photos.
       const { data: imgs } = await supabase
         .from("event_images")
         .select("storage_path")
         .eq("event_id", id);
-      if (imgs?.length) {
-        await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
-      }
       const { error } = await supabase
         .from("events")
         .delete()
         .eq("id", id)
         .eq("capsule_id", activeCapsule.id);
       if (error) throw error;
+
+      if (imgs?.length) {
+        // Best-effort cleanup: the memory is already gone, so a storage hiccup shouldn't surface as a failed delete.
+        try {
+          await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
+        } catch {
+          /* orphaned files are harmless; the memory itself is deleted */
+        }
+      }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["events"] }),
   });

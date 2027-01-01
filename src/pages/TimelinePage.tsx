@@ -13,6 +13,16 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import Slideshow from "@/components/Slideshow";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import "./TimelinePage.css";
 
@@ -51,6 +61,7 @@ export default function TimelinePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
   const [showSlideshow, setShowSlideshow] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const sortedEvents = events ?? [];
@@ -97,15 +108,16 @@ export default function TimelinePage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [activeIndex, goTo, showSlideshow]);
 
-  const handleDelete = (id: string) => {
-    if (confirm("Delete this memory?")) {
-      deleteEvent.mutate(id, {
-        onSuccess: () => {
-          toast.success("Memory deleted");
-          if (activeIndex >= sortedEvents.length - 1) setActiveIndex(Math.max(0, activeIndex - 1));
-        },
-      });
-    }
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    deleteEvent.mutate(deleteTarget.id, {
+      onSuccess: () => {
+        setDeleteTarget(null);
+        toast.success("Memory deleted");
+        if (activeIndex >= sortedEvents.length - 1) setActiveIndex(Math.max(0, activeIndex - 1));
+      },
+      onError: (err) => toast.error(err instanceof Error ? err.message : "Could not delete memory"),
+    });
   };
 
   // "View All Memories" opens the capsule's home with every memory laid out as tiles.
@@ -268,7 +280,7 @@ export default function TimelinePage() {
                   <button
                     type="button"
                     className="otc-tl-pill otc-tl-pill-wide otc-tl-pill-danger"
-                    onClick={() => handleDelete(activeEvent.id)}
+                    onClick={() => setDeleteTarget({ id: activeEvent.id, title: activeEvent.title })}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
                   </button>
@@ -336,6 +348,38 @@ export default function TimelinePage() {
           <Slideshow events={sortedEvents} startIndex={activeIndex} onClose={() => setShowSlideshow(false)} />
         )}
       </AnimatePresence>
+
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleteEvent.isPending) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Trash2 className="h-5 w-5 text-red-300" aria-hidden="true" />
+              Delete this memory?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              “{deleteTarget?.title}” and all of its photos will be removed for everyone in this capsule. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteEvent.isPending}>Keep memory</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 text-white hover:bg-red-600/90"
+              disabled={deleteEvent.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                confirmDelete();
+              }}
+            >
+              {deleteEvent.isPending ? "Deleting..." : "Delete memory"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </TimelineShell>
   );
 }

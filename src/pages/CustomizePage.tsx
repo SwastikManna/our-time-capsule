@@ -219,11 +219,18 @@ function readThemeSets(value: unknown): SavedThemeSet[] {
 }
 
 export default function CustomizePage() {
-  const { user, activeCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
+  const { activeCapsule } = useAuth();
+  // Keep the early return outside the component that owns all the hooks, so
+  // the hook order never changes when the active capsule loads or changes.
+  if (!activeCapsule) return null;
+  return <CustomizePageContent key={activeCapsule.id} />;
+}
+
+function CustomizePageContent() {
+  const { user, activeCapsule: currentCapsule, isCapsuleAdmin, refreshCapsules } = useAuth();
+  const activeCapsule = currentCapsule!;
   const { mood, setMood } = useMood();
   const navigate = useNavigate();
-
-  if (!activeCapsule) return null;
 
   const lastPrebuiltMoodRaw =
     typeof window !== "undefined" ? localStorage.getItem("timecapsule-last-prebuilt-mood") : null;

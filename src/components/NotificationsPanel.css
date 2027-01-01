@@ -1,0 +1,28 @@
+/* Full-page notifications panel: fills the card's height and scrolls inside its own pane. */
+.otc-notif-page {
+  height: 100%;
+  min-height: 0;
+}
+
+.otc-notif-page [role="tablist"] {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.otc-notif-feed {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.otc-notif-digest {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+  border-color: hsl(var(--primary) / 0.35);
+}
+
+@media (max-width: 760px) {
+  .otc-notif-feed {
+    grid-template-columns: 1fr;
+  }
+}

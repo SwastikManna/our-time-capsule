@@ -20,6 +20,7 @@ export default function AddEventPage() {
               { event: { title, description, event_date, tags }, files },
               {
                 onSuccess: () => {
+                  localStorage.removeItem("time-capsule-new-memory-draft");
                   toast.success("Memory saved ♡");
                   goBack();
                 },
