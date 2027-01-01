@@ -8,6 +8,8 @@
   box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.75);
   padding-top: calc(0.9em + env(safe-area-inset-top));
   padding-bottom: 0.9em;
+  /* The capsule chip, bell and profile sit closer to the right edge. */
+  padding-right: clamp(12px, 1.4vw, 24px);
 }
 
 .otc-cap-actions {

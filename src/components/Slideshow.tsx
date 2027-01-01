@@ -1,9 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { X, ChevronLeft, ChevronRight, Play, Pause, Heart, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import type { Event } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
+import { useMood } from "@/hooks/useMood";
+import { useCustomPageImage } from "@/hooks/useCustomPageImage";
+import groupHeroBg from "@/assets/group-hero.jpg";
+import { GROUP_PRESET_THEME_BACKGROUNDS, PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
+import "./Slideshow.css";
 
 interface SlideshowProps {
   events: Event[];
@@ -12,9 +18,25 @@ interface SlideshowProps {
 }
 
 export default function Slideshow({ events, startIndex = 0, onClose }: SlideshowProps) {
+  const { activeCapsule } = useAuth();
+  const { mood } = useMood();
+  const { pathname } = useLocation();
+  const onTimeline = pathname.includes("/timeline");
+  const homeImage = useCustomPageImage("home");
+  const timelineImage = useCustomPageImage("timeline");
   const [autoPlay, setAutoPlay] = useState(true);
   const [direction, setDirection] = useState(1);
   const touchStart = useRef<number | null>(null);
+
+  const isGroup = activeCapsule?.type === "group";
+  const background =
+    (onTimeline ? timelineImage ?? homeImage : homeImage ?? timelineImage) ??
+    (mood !== "custom"
+      ? isGroup
+        ? GROUP_PRESET_THEME_BACKGROUNDS[mood]
+        : PRESET_THEME_BACKGROUNDS[mood]
+      : undefined) ??
+    (isGroup ? groupHeroBg : "/capsule-hero.jpg");
 
   // Flatten all images across events for slideshow
   const allSlides = events.flatMap((e) =>
@@ -29,27 +51,29 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
     for (let i = 0; i < startIndex; i++) {
       idx += events[i]?.images?.length || 1;
     }
-    return idx;
+    return Math.min(idx, Math.max(allSlides.length - 1, 0));
   });
 
   const currentSlide = allSlides[slideIndex];
 
   const goNext = useCallback(() => {
+    if (allSlides.length === 0) return;
     setDirection(1);
     setSlideIndex((prev) => (prev + 1) % allSlides.length);
   }, [allSlides.length]);
 
   const goPrev = useCallback(() => {
+    if (allSlides.length === 0) return;
     setDirection(-1);
     setSlideIndex((prev) => (prev - 1 + allSlides.length) % allSlides.length);
   }, [allSlides.length]);
 
   // Auto-play — 8 seconds per slide
   useEffect(() => {
-    if (!autoPlay) return;
+    if (!autoPlay || allSlides.length < 2) return;
     const timer = setInterval(goNext, 8000);
     return () => clearInterval(timer);
-  }, [autoPlay, goNext]);
+  }, [autoPlay, goNext, allSlides.length]);
 
   // Keyboard nav
   useEffect(() => {
@@ -82,140 +106,168 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
   };
 
   const slideVariants = {
-    enter: (dir: number) => ({ x: dir > 0 ? 300 : -300, opacity: 0, scale: 0.95 }),
-    center: { x: 0, opacity: 1, scale: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? -300 : 300, opacity: 0, scale: 0.95 }),
+    enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 46 : -46, scale: 0.985 }),
+    center: { opacity: 1, x: 0, scale: 1 },
+    exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -34 : 34, scale: 0.985 }),
   };
+
+  const eventDate = currentSlide ? new Date(currentSlide.event.event_date) : null;
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] flex items-center justify-center"
+      transition={{ duration: 0.3 }}
+      className="otc-slide"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Memory slideshow"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/95 backdrop-blur-xl" onClick={onClose} />
+      <img src={background} alt="" className="otc-slide-bg" aria-hidden="true" />
+      <div className="otc-slide-veil" aria-hidden="true" />
 
-      {/* Controls */}
-      <div className="absolute top-6 right-6 z-10 flex gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setAutoPlay((p) => !p)}
-          aria-label={autoPlay ? "Pause slideshow" : "Play slideshow"}
-          className="text-primary-foreground hover:bg-primary-foreground/10 h-10 w-10"
-        >
-          {autoPlay ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onClose}
-          aria-label="Close slideshow"
-          className="text-primary-foreground hover:bg-primary-foreground/10 h-10 w-10"
-        >
-          <X className="w-5 h-5" />
-        </Button>
+      {/* Top bar */}
+      <div className="otc-slide-top">
+        <span className="otc-slide-brand">
+          <Heart aria-hidden="true" />
+          <span className="otc-slide-brand-name">{activeCapsule?.name ?? "Our Memories"}</span>
+        </span>
+        <div className="otc-slide-tools">
+          {allSlides.length > 1 && (
+            <button
+              type="button"
+              className="otc-slide-tool"
+              onClick={() => setAutoPlay((p) => !p)}
+              aria-label={autoPlay ? "Pause slideshow" : "Play slideshow"}
+              title={autoPlay ? "Pause (Space)" : "Play (Space)"}
+            >
+              {autoPlay ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+            </button>
+          )}
+          <button
+            type="button"
+            className="otc-slide-tool"
+            onClick={onClose}
+            aria-label="Close slideshow"
+            title="Close (Esc)"
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
-      {/* Nav arrows */}
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={goPrev}
-        aria-label="Previous slide"
-        className="absolute left-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-14 w-14"
-      >
-        <ChevronLeft className="w-8 h-8" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={goNext}
-        aria-label="Next slide"
-        className="absolute right-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-14 w-14"
-      >
-        <ChevronRight className="w-8 h-8" />
-      </Button>
+      {/* Stage */}
+      <div className="otc-slide-stage">
+        {allSlides.length > 1 && (
+          <button
+            type="button"
+            className="otc-slide-nav otc-slide-nav-prev"
+            onClick={goPrev}
+            aria-label="Previous slide"
+          >
+            <ChevronLeft aria-hidden="true" />
+          </button>
+        )}
 
-      {/* Main content — side-by-side layout */}
-      <div className="relative z-10 w-full max-w-6xl mx-6 h-[80vh] flex flex-col">
         <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
+          <motion.article
             key={slideIndex}
             custom={direction}
             variants={slideVariants}
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full h-full flex flex-col lg:flex-row items-center gap-6 lg:gap-10 bg-black/50 backdrop-blur-md rounded-3xl p-6 lg:p-10 border border-white/10 shadow-2xl"
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="otc-slide-card"
           >
-            {/* Image — left side */}
-            <div className="flex-1 lg:flex-[1.2] h-full flex items-center justify-center min-h-0">
+            {/* Photo */}
+            <div className="otc-slide-photo">
               {currentSlide?.url ? (
-                <img
-                  src={currentSlide.url}
-                  alt={currentSlide.event.title}
-                  className="max-h-full max-w-full object-contain rounded-2xl shadow-glow-lg"
-                />
+                <>
+                  <img src={currentSlide.url} alt="" className="otc-slide-photo-blur" aria-hidden="true" />
+                  <img
+                    src={currentSlide.url}
+                    alt={currentSlide.event.title}
+                    className="otc-slide-photo-main"
+                    draggable={false}
+                  />
+                </>
               ) : (
-                <div className="h-[50vh] w-full max-w-lg romantic-gradient rounded-2xl flex items-center justify-center">
-                  <span className="font-script text-5xl text-primary-foreground">♡</span>
+                <div className="otc-slide-photo-blank">
+                  <Heart strokeWidth={1.2} aria-hidden="true" />
                 </div>
+              )}
+              {allSlides.length > 0 && (
+                <span className="otc-slide-photo-count">
+                  {String(slideIndex + 1).padStart(2, "0")} <i>/</i>{" "}
+                  {String(allSlides.length).padStart(2, "0")}
+                </span>
               )}
             </div>
 
-            {/* Text — right side */}
-            <div className="flex-1 flex flex-col justify-center lg:pr-8 text-center lg:text-left max-h-full overflow-y-auto">
-              <p className="font-script text-warm-gold text-lg lg:text-xl mb-2">
-                {format(new Date(currentSlide?.event.event_date), "EEEE, MMMM d, yyyy")}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-primary-foreground leading-tight mb-4"
-                style={{ textShadow: "0 2px 16px rgba(0,0,0,0.3)" }}
-              >
-                {currentSlide?.event.title}
-              </h2>
-              <div className="h-0.5 w-16 bg-warm-gold/50 rounded-full mb-5 mx-auto lg:mx-0" />
-              {currentSlide?.event.description && (
-                <p className="text-primary-foreground/75 font-body text-base lg:text-lg leading-relaxed mb-6">
-                  {currentSlide.event.description}
+            {/* Story */}
+            <div className="otc-slide-copy">
+              {eventDate && (
+                <p className="otc-slide-date">
+                  <Sparkles aria-hidden="true" />
+                  <span>{format(eventDate, "EEEE, MMMM d, yyyy")}</span>
                 </p>
               )}
+              <h2 className="otc-slide-title">{currentSlide?.event.title}</h2>
+              <span className="otc-slide-rule" aria-hidden="true" />
+              {currentSlide?.event.description && (
+                <p className="otc-slide-desc">{currentSlide.event.description}</p>
+              )}
               {currentSlide?.event.tags && currentSlide.event.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+                <div className="otc-slide-tags">
                   {currentSlide.event.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs px-3 py-1 rounded-full bg-warm-gold/20 text-warm-gold border border-warm-gold/30 font-body"
-                    >
-                      {tag}
-                    </span>
+                    <span key={tag}>{tag}</span>
                   ))}
                 </div>
               )}
+              {allSlides.length > 1 && (
+                <p className="otc-slide-foot">
+                  <Heart aria-hidden="true" />
+                  <span>Use ← → to browse · Space to pause</span>
+                </p>
+              )}
             </div>
-          </motion.div>
+          </motion.article>
         </AnimatePresence>
 
-        {/* Progress dots */}
-        <div className="flex gap-1.5 justify-center mt-auto pt-4">
-          {allSlides.map((_, i) => (
+        {allSlides.length > 1 && (
+          <button
+            type="button"
+            className="otc-slide-nav otc-slide-nav-next"
+            onClick={goNext}
+            aria-label="Next slide"
+          >
+            <ChevronRight aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* Dots */}
+      {allSlides.length > 1 && (
+        <div className="otc-slide-dots" aria-label="Slides">
+          {allSlides.map((slide, i) => (
             <button
-              key={i}
+              key={slide.id || i}
               type="button"
               aria-label={`Go to slide ${i + 1}`}
-              onClick={() => { setDirection(i > slideIndex ? 1 : -1); setSlideIndex(i); }}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === slideIndex ? "w-6 bg-warm-gold" : "w-1.5 bg-primary-foreground/30"
-              }`}
+              aria-current={i === slideIndex ? "true" : undefined}
+              className={`otc-slide-dot${i === slideIndex ? " is-active" : ""}`}
+              onClick={() => {
+                setDirection(i > slideIndex ? 1 : -1);
+                setSlideIndex(i);
+              }}
             />
           ))}
         </div>
-      </div>
+      )}
     </motion.div>
   );
 }
