@@ -105,6 +105,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
           variant="ghost"
           size="icon"
           onClick={() => setAutoPlay((p) => !p)}
+          aria-label={autoPlay ? "Pause slideshow" : "Play slideshow"}
           className="text-primary-foreground hover:bg-primary-foreground/10 h-10 w-10"
         >
           {autoPlay ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
@@ -113,6 +114,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
           variant="ghost"
           size="icon"
           onClick={onClose}
+          aria-label="Close slideshow"
           className="text-primary-foreground hover:bg-primary-foreground/10 h-10 w-10"
         >
           <X className="w-5 h-5" />
@@ -124,6 +126,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
         variant="ghost"
         size="icon"
         onClick={goPrev}
+        aria-label="Previous slide"
         className="absolute left-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-14 w-14"
       >
         <ChevronLeft className="w-8 h-8" />
@@ -132,6 +135,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
         variant="ghost"
         size="icon"
         onClick={goNext}
+        aria-label="Next slide"
         className="absolute right-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 h-14 w-14"
       >
         <ChevronRight className="w-8 h-8" />
@@ -202,6 +206,8 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
           {allSlides.map((_, i) => (
             <button
               key={i}
+              type="button"
+              aria-label={`Go to slide ${i + 1}`}
               onClick={() => { setDirection(i > slideIndex ? 1 : -1); setSlideIndex(i); }}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 i === slideIndex ? "w-6 bg-warm-gold" : "w-1.5 bg-primary-foreground/30"

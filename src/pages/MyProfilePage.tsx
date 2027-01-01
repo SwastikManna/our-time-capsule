@@ -23,7 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import PublicProfileDialog from "@/components/profile/PublicProfileDialog";
 import AvatarLightbox from "@/components/profile/AvatarLightbox";
 import AvatarCropUploadDialog from "@/components/profile/AvatarCropUploadDialog";
-import { removeAccountFiles } from "@/lib/storageCleanup";
+import { collectAccountFiles, removeStoredFiles } from "@/lib/storageCleanup";
 
 type MemberRow = {
   capsule_id: string;
@@ -225,10 +225,12 @@ export default function MyProfilePage() {
     }
     setDeleting(true);
     try {
-      // Remove the files first: once the account is gone there is no way to find them.
-      if (user) await removeAccountFiles(user.id);
+      // Collect file paths first (they can't be queried after the account is gone), delete the
+      // account, then remove files so a failed delete never wipes data that still exists.
+      const files = user ? await collectAccountFiles(user.id) : null;
       const { error } = await supabase.rpc("delete_current_user_account");
       if (error) throw error;
+      if (files) await removeStoredFiles(files);
       toast.success("Account deleted permanently");
       await signOut();
       navigate("/auth");

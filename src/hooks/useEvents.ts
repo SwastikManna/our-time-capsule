@@ -126,7 +126,13 @@ export function useCreateEvent() {
       if (error) throw error;
 
       if (files.length > 0) {
-        await uploadImages(data.id, files);
+        try {
+          await uploadImages(data.id, files);
+        } catch (uploadError) {
+          // Don't leave behind a photo-less memory when its photos couldn't be saved.
+          await supabase.from("events").delete().eq("id", data.id).eq("capsule_id", activeCapsule.id);
+          throw uploadError;
+        }
       }
       return data;
     },
@@ -162,15 +168,23 @@ export function useUpdateEvent() {
       if (error) throw error;
 
       if (removedImageIds?.length) {
-        // Get storage paths before deleting records
+        // Get storage paths, delete the records first, then remove files best-effort.
         const { data: imgs } = await supabase
           .from("event_images")
           .select("storage_path")
           .in("id", removedImageIds);
+        const { error: removeError } = await supabase
+          .from("event_images")
+          .delete()
+          .in("id", removedImageIds);
+        if (removeError) throw removeError;
         if (imgs?.length) {
-          await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
+          try {
+            await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
+          } catch {
+            /* orphaned files are harmless; the photo records are gone */
+          }
         }
-        await supabase.from("event_images").delete().in("id", removedImageIds);
       }
 
       if (newFiles?.length) {
@@ -218,23 +232,38 @@ export function useDeleteEvent() {
 }
 
 async function uploadImages(eventId: string, files: File[]) {
-  for (const file of files) {
-    const ext = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from(PHOTO_BUCKET)
-      .upload(path, file, { contentType: file.type || undefined });
-    if (uploadError) throw uploadError;
+  const uploaded: string[] = [];
+  try {
+    for (const file of files) {
+      const ext = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(path, file, { contentType: file.type || undefined });
+      if (uploadError) throw uploadError;
 
-    // The bucket is private, so no durable URL is stored: it is signed at read time.
-    const { error: insertError } = await supabase.from("event_images").insert({
-      event_id: eventId,
-      storage_path: path,
-      url: "",
-    });
-    if (insertError) {
-      await supabase.storage.from(PHOTO_BUCKET).remove([path]);
-      throw insertError;
+      // The bucket is private, so no durable URL is stored: it is signed at read time.
+      const { error: insertError } = await supabase.from("event_images").insert({
+        event_id: eventId,
+        storage_path: path,
+        url: "",
+      });
+      if (insertError) {
+        await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+        throw insertError;
+      }
+      uploaded.push(path);
     }
+  } catch (error) {
+    // Roll back files uploaded earlier in this batch so a failed upload doesn't leave partial photos.
+    if (uploaded.length) {
+      try {
+        await supabase.from("event_images").delete().in("storage_path", uploaded);
+        await supabase.storage.from(PHOTO_BUCKET).remove(uploaded);
+      } catch {
+        /* best effort */
+      }
+    }
+    throw error;
   }
 }

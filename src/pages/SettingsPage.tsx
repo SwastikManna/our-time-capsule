@@ -34,7 +34,7 @@ import {
   PRESET_THEME_BACKGROUNDS,
 } from "@/lib/presetThemeBackgrounds";
 import { supabase } from "@/integrations/supabase/client";
-import { removeCapsuleFiles } from "@/lib/storageCleanup";
+import { collectCapsuleFiles, removeStoredFiles } from "@/lib/storageCleanup";
 import { cn } from "@/lib/utils";
 import groupHeroBg from "@/assets/group-hero.jpg";
 
@@ -187,11 +187,14 @@ export default function SettingsPage() {
     mutationFn: async () => {
       if (!activeCapsule?.id) throw new Error("No active capsule found");
 
-      // Remove the files first: once the capsule rows are gone there is no way to find them.
-      await removeCapsuleFiles(activeCapsule.id);
+      // Collect file paths first (they can't be queried after the rows are gone), delete the rows,
+      // then remove the files so a failed delete never wipes files from a capsule that still exists.
+      const files = await collectCapsuleFiles(activeCapsule.id);
 
       const { error } = await supabase.from("capsules").delete().eq("id", activeCapsule.id);
       if (error) throw error;
+
+      await removeStoredFiles(files);
     },
     onSuccess: async () => {
       toast.success("Capsule deleted");
