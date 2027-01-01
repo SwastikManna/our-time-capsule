@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Calendar, Tag } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Calendar, Tag, Pencil, Trash2, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import type { Event } from "@/hooks/useEvents";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { useDeleteEvent, type Event } from "@/hooks/useEvents";
 
 interface EventDetailModalProps {
   event: Event;
@@ -12,8 +15,37 @@ interface EventDetailModalProps {
 }
 
 export default function EventDetailModal({ event, onClose }: EventDetailModalProps) {
+  const { activeCapsule } = useAuth();
+  const deleteEvent = useDeleteEvent();
   const [imageIndex, setImageIndex] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const images = event.images ?? [];
+  const safeImageIndex = Math.min(imageIndex, Math.max(images.length - 1, 0));
+
+  useEffect(() => {
+    setImageIndex(0);
+    setConfirmDelete(false);
+  }, [event.id]);
+
+  useEffect(() => {
+    const onKey = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key !== "Escape") return;
+      if (confirmDelete) setConfirmDelete(false);
+      else onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmDelete, onClose]);
+
+  const onDelete = () => {
+    deleteEvent.mutate(event.id, {
+      onSuccess: () => {
+        toast.success("Memory deleted");
+        onClose();
+      },
+      onError: (err) => toast.error(err instanceof Error ? err.message : "Could not delete memory"),
+    });
+  };
 
   return (
     <motion.div
@@ -38,6 +70,7 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
           variant="ghost"
           size="icon"
           onClick={onClose}
+          aria-label="Close memory"
           className="absolute top-3 right-3 z-20 rounded-full bg-card/80 backdrop-blur"
         >
           <X className="w-4 h-4" />
@@ -48,8 +81,8 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
           <div className="relative aspect-[16/10] overflow-hidden rounded-t-3xl">
             <AnimatePresence mode="wait">
               <motion.img
-                key={imageIndex}
-                src={images[imageIndex].url}
+                key={safeImageIndex}
+                src={images[safeImageIndex].url}
                 alt={event.title}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -65,6 +98,7 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
                   variant="ghost"
                   size="icon"
                   onClick={() => setImageIndex((i) => (i - 1 + images.length) % images.length)}
+                  aria-label="Previous photo"
                   className="absolute left-2 top-1/2 -translate-y-1/2 bg-card/60 backdrop-blur rounded-full"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -73,6 +107,7 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
                   variant="ghost"
                   size="icon"
                   onClick={() => setImageIndex((i) => (i + 1) % images.length)}
+                  aria-label="Next photo"
                   className="absolute right-2 top-1/2 -translate-y-1/2 bg-card/60 backdrop-blur rounded-full"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -82,9 +117,11 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
                   {images.map((_, i) => (
                     <button
                       key={i}
+                      type="button"
+                      aria-label={`Photo ${i + 1}`}
                       onClick={() => setImageIndex(i)}
                       className={`h-1.5 rounded-full transition-all ${
-                        i === imageIndex ? "w-5 bg-primary-foreground" : "w-1.5 bg-primary-foreground/50"
+                        i === safeImageIndex ? "w-5 bg-primary-foreground" : "w-1.5 bg-primary-foreground/50"
                       }`}
                     />
                   ))}
@@ -121,6 +158,61 @@ export default function EventDetailModal({ event, onClose }: EventDetailModalPro
                   {tag}
                 </Badge>
               ))}
+            </div>
+          )}
+
+          {activeCapsule && (
+            <div className="border-t border-border/40 pt-4">
+              {confirmDelete ? (
+                <div className="rounded-2xl border border-red-400/35 bg-red-500/10 p-3 space-y-3">
+                  <p className="text-sm font-medium text-red-200">
+                    Delete “{event.title}” and its photos for everyone? This cannot be undone.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="bg-red-600 text-white hover:bg-red-600/90"
+                      onClick={onDelete}
+                      disabled={deleteEvent.isPending}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {deleteEvent.isPending ? "Deleting..." : "Delete memory"}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={deleteEvent.isPending}
+                    >
+                      Keep memory
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild size="sm" variant="secondary">
+                    <Link to={`/capsule/${activeCapsule.id}/edit/${event.id}`}>
+                      <Pencil className="w-4 h-4" /> Edit memory
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link to={`/capsule/${activeCapsule.id}/timeline`}>
+                      <Clock className="w-4 h-4" /> Open timeline
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="ml-auto text-red-300 hover:bg-red-500/15 hover:text-red-200"
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    <Trash2 className="w-4 h-4" /> Delete
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>

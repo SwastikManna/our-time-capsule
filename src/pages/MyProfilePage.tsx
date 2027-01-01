@@ -244,7 +244,7 @@ export default function MyProfilePage() {
   };
 
   return (
-    <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-4 page-theme-bg">
+    <div className="app-account-shell min-h-[calc(100vh-4rem)] px-4 py-2 page-theme-bg">
       <div className="container mx-auto max-w-6xl space-y-4">
         <section className="grid lg:grid-cols-[0.95fr_1.05fr] gap-4">
           <article className="account-card rounded-3xl p-5">
@@ -255,7 +255,7 @@ export default function MyProfilePage() {
                 className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label="Expand profile avatar"
               >
-                <Avatar className="h-28 w-28 border border-rose-200/30">
+                <Avatar className={`${isEditing ? "h-20 w-20" : "h-28 w-28"} border border-rose-200/30`}>
                   <AvatarImage src={avatarUrl || ""} alt={displayName || "Profile"} />
                   <AvatarFallback className="text-3xl">
                     {(displayName || profile?.email || "U").slice(0, 1).toUpperCase()}
@@ -263,7 +263,7 @@ export default function MyProfilePage() {
                 </Avatar>
               </button>
               {isEditing && user && (
-                <div className="mt-4 w-full max-w-xs space-y-2">
+                <div className="mt-2 w-full max-w-xs space-y-1.5">
                   <AvatarCropUploadDialog
                     userId={user.id}
                     onStatusChange={setAvatarUploadStatus}
@@ -280,7 +280,7 @@ export default function MyProfilePage() {
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid grid-cols-2 gap-3">
               <div className="account-soft-card rounded-xl p-3 text-center">
                 <UsersRound className="w-4 h-4 mx-auto text-primary mb-1" />
                 <p className="text-xs account-muted">Friends</p>
@@ -293,7 +293,7 @@ export default function MyProfilePage() {
               </div>
             </div>
 
-            <div className="mt-3 space-y-2">
+            <div className="mt-2 space-y-1.5">
               <div className="account-soft-card rounded-xl p-3">
                 <p className="text-xs uppercase tracking-[0.16em] account-muted">Partner</p>
                 {network.partnerProfile ? (
@@ -384,7 +384,12 @@ export default function MyProfilePage() {
 
             <div className="mt-3">
               <ProfileField label="About Me" value={bio || "No bio added yet"} editing={isEditing}>
-                <Textarea className="account-edit-input" value={bio} onChange={(e) => setBio(e.target.value)} rows={2} />
+                <Textarea
+                  className="account-edit-input min-h-[60px]"
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  rows={2}
+                />
               </ProfileField>
             </div>
 
@@ -405,11 +410,6 @@ export default function MyProfilePage() {
               </Button>
             </div>
 
-            {isEditing && (
-              <div className="mt-3 text-xs account-muted">
-                Review your changes, then use <span className="font-semibold">Save Profile</span> above.
-              </div>
-            )}
           </article>
         </section>
 

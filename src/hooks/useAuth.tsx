@@ -290,7 +290,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role: "owner",
         });
 
-        if (membershipError) throw membershipError;
+        if (membershipError) {
+          // Don't leave behind a capsule the creator can't see or manage.
+          await supabase.from("capsules").delete().eq("id", capsule.id);
+          throw membershipError;
+        }
 
         await loadCapsuleState(session.user);
         return capsule as Capsule;

@@ -28,27 +28,40 @@ export default function JoinCapsulePage() {
   };
 
   return (
-    <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
+    <div className="app-account-shell min-h-[calc(100vh-4rem)] px-4 py-10 page-theme-bg">
       <div className="container mx-auto max-w-xl">
-        <section className="account-card rounded-3xl p-8 space-y-8">
+        <form
+          className="account-card rounded-3xl p-8 space-y-8"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!loading && inviteCode.trim()) void onJoin();
+          }}
+        >
           <div className="space-y-2 text-center">
             <h1 className="font-display text-4xl">Join Capsule</h1>
             <p className="account-muted">Enter an invite code to join a private memory space.</p>
           </div>
           <div className="space-y-2">
-            <Label>Invite Code</Label>
+            <Label htmlFor="invite-code">Invite Code</Label>
             <Input
+              id="invite-code"
               value={inviteCode}
-              onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+              onChange={(e) => setInviteCode(e.target.value.toUpperCase().replace(/\s+/g, ""))}
               placeholder="AB12CD34"
+              maxLength={8}
+              autoComplete="off"
               className="text-center tracking-[0.3em]"
             />
           </div>
-          <Button className="account-primary-btn h-12 w-full rounded-full text-base" onClick={() => void onJoin()} disabled={loading}>
+          <Button
+            type="submit"
+            className="account-primary-btn h-12 w-full rounded-full text-base"
+            disabled={loading || !inviteCode.trim()}
+          >
             <ArrowRight className="w-4 h-4 mr-2" />
             {loading ? "Joining..." : "Join and Enter"}
           </Button>
-        </section>
+        </form>
       </div>
     </div>
   );

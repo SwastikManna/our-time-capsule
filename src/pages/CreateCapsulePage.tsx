@@ -34,16 +34,28 @@ export default function CreateCapsulePage() {
   ];
 
   return (
-    <div className="app-account-shell min-h-[calc(100vh-3.5rem)] px-4 py-10 page-theme-bg">
+    <div className="app-account-shell min-h-[calc(100vh-4rem)] px-4 py-10 page-theme-bg">
       <div className="container mx-auto max-w-xl">
-        <section className="account-card rounded-3xl p-8 space-y-8">
+        <form
+          className="account-card rounded-3xl p-8 space-y-8"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!loading) void onCreate();
+          }}
+        >
           <div className="space-y-2 text-center">
             <h1 className="font-display text-4xl">Create Capsule</h1>
             <p className="account-muted">Start a private memory space for your people.</p>
           </div>
           <div className="space-y-2">
-            <Label>Capsule Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Our Memory Space" />
+            <Label htmlFor="capsule-name">Capsule Name</Label>
+            <Input
+              id="capsule-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={40}
+              placeholder="Our Memory Space"
+            />
           </div>
           <div className="space-y-2">
             <Label>Capsule Type</Label>
@@ -70,11 +82,11 @@ export default function CreateCapsulePage() {
               })}
             </div>
           </div>
-          <Button className="account-primary-btn h-12 w-full rounded-full text-base" onClick={() => void onCreate()} disabled={loading}>
+          <Button type="submit" className="account-primary-btn h-12 w-full rounded-full text-base" disabled={loading}>
             <Sparkles className="w-4 h-4 mr-2" />
             {loading ? "Creating..." : "Create and Enter"}
           </Button>
-        </section>
+        </form>
       </div>
     </div>
   );
