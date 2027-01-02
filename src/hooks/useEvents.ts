@@ -485,34 +485,58 @@ export function useNudgeMembers() {
 
 export function useDeleteEvent() {
   const qc = useQueryClient();
-  const { activeCapsule } = useAuth();
+  const { activeCapsule, user } = useAuth();
 
   return useMutation({
     mutationFn: async (id: string) => {
       if (!activeCapsule?.id) {
         throw new Error("Choose a capsule before deleting memories");
       }
+      if (!user) throw new Error("Sign in to delete memories");
 
       // Collect storage paths, delete the database row first, then clean up files.
       // If the row delete is blocked we must not have already destroyed the photos.
-      const { data: imgs } = await supabase
+      const { data: imgs, error: imagesError } = await supabase
         .from("event_images")
         .select("storage_path")
         .eq("event_id", id);
+      if (imagesError) throw imagesError;
+
+      const paths = (imgs ?? []).map((image) => image.storage_path);
+
+      // The storage policy needs this marker once the event row is gone to let a manager
+      // finish removing the folder's photo files after the event has been deleted.
+      if (paths.length) {
+        const { error: markerError } = await supabase
+          .from("memory_photo_cleanup")
+          .upsert(
+            { event_id: id, capsule_id: activeCapsule.id, requested_by: user.id },
+            { onConflict: "event_id" }
+          );
+        if (markerError) throw markerError;
+      }
+
       const { error } = await supabase
         .from("events")
         .delete()
         .eq("id", id)
         .eq("capsule_id", activeCapsule.id);
-      if (error) throw error;
+      if (error) {
+        if (paths.length) {
+          await supabase.from("memory_photo_cleanup").delete().eq("event_id", id);
+        }
+        throw error;
+      }
 
-      if (imgs?.length) {
+      if (paths.length) {
         // Best-effort cleanup: the memory is already gone, so a storage hiccup shouldn't surface as a failed delete.
         try {
-          await supabase.storage.from(PHOTO_BUCKET).remove(imgs.map((i) => i.storage_path));
-        } catch {
-          /* orphaned files are harmless; the memory itself is deleted */
+          const { error: removeError } = await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+          if (removeError) console.error("Could not remove memory photos", removeError);
+        } catch (cleanupError) {
+          console.error("Could not remove memory photos", cleanupError);
         }
+        await supabase.from("memory_photo_cleanup").delete().eq("event_id", id);
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["events"] }),

@@ -289,6 +289,49 @@ export type Database = {
           },
         ]
       }
+      memory_photo_cleanup: {
+        Row: {
+          capsule_id: string
+          created_at: string
+          event_id: string
+          requested_by: string
+        }
+        Insert: {
+          capsule_id: string
+          created_at?: string
+          event_id: string
+          requested_by: string
+        }
+        Update: {
+          capsule_id?: string
+          created_at?: string
+          event_id?: string
+          requested_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_photo_cleanup_capsule_id_fkey"
+            columns: ["capsule_id"]
+            isOneToOne: false
+            referencedRelation: "capsules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "memory_photo_cleanup_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "memory_photo_cleanup_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_id: string | null
