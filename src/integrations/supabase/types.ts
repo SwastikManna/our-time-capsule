@@ -317,13 +317,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "memory_photo_cleanup_event_id_fkey"
-            columns: ["event_id"]
-            isOneToOne: false
-            referencedRelation: "events"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "memory_photo_cleanup_requested_by_fkey"
             columns: ["requested_by"]
             isOneToOne: false
