@@ -4,7 +4,11 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { ArrowUp, Heart, Plus, Sparkles } from "lucide-react";
 import type { Event } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
+import { useCapsuleMembers } from "@/hooks/useCapsuleMembers";
+import { buildVoices } from "@/lib/voices";
 import EmotionChip from "@/components/EmotionChip";
+import MemberAvatar from "@/components/MemberAvatar";
 import "./MemoryTiles.css";
 
 const GAP = 12;
@@ -91,6 +95,8 @@ export default function MemoryTiles({
   onOpen: (event: Event) => void;
   onExit: () => void;
 }) {
+  const { user } = useAuth();
+  const { data: members } = useCapsuleMembers();
   const ratios = usePhotoRatios(events);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [gridWidth, setGridWidth] = useState(0);
@@ -161,6 +167,8 @@ export default function MemoryTiles({
                 const cover = event.images?.[0];
                 const photo = cover?.url;
                 const extra = (event.images?.length ?? 0) - 1;
+                const voices = buildVoices(event, members, user?.id);
+                const waiting = voices.filter((voice) => voice.isPending).length;
                 return (
                   <motion.button
                     key={event.id}
@@ -183,6 +191,27 @@ export default function MemoryTiles({
                       <EmotionChip emotion={cover.emotion} size="sm" className="otc-tile-emotion" />
                     )}
                     {extra > 0 && <span className="otc-tile-more">+{extra}</span>}
+                    {voices.length > 1 && (
+                      <span
+                        className="otc-tile-voices"
+                        title={voices
+                          .map((voice) => `${voice.name}${voice.isPending ? " (waiting)" : ""}`)
+                          .join(" · ")}
+                      >
+                        <span className="otc-tile-avatars">
+                          {voices.slice(0, 4).map((voice) => (
+                            <MemberAvatar
+                              key={voice.userId}
+                              person={voice.profile}
+                              name={voice.name}
+                              size="xs"
+                              pending={voice.isPending}
+                            />
+                          ))}
+                        </span>
+                        {waiting > 0 && <span className="otc-tile-waiting">{waiting} waiting</span>}
+                      </span>
+                    )}
                     <span className="otc-tile-caption">
                       <span className="otc-tile-date">{format(new Date(event.event_date), "MMM d, yyyy")}</span>
                       <span className="otc-tile-name">{event.title}</span>

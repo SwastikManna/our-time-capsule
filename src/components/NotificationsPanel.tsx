@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Bell, CalendarRange, Clock3, PenSquare, UserPlus2 } from "lucide-react";
+import { Bell, BellRing, CalendarRange, Clock3, PenSquare, UserPlus2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import {
   NOTIFICATION_PREFS_KEY,
@@ -9,25 +9,50 @@ import {
   useActivityFeed,
   type NotificationPrefs,
 } from "@/hooks/useActivityFeed";
+import { useNotificationsFeed, type AppNotification } from "@/hooks/useNotifications";
+import { personName } from "@/lib/people";
+import MemberAvatar from "@/components/MemberAvatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import "./NotificationsPanel.css";
 
-/** Recent activity and notification preferences. Shown in the bell's popup. */
+function pingMessage(item: AppNotification) {
+  const actor = personName(item.actor, "Someone");
+  const memory = item.event?.title ? `“${item.event.title}”` : "a memory";
+  if (item.type === "memory_created") return `${actor} started a new memory ${memory}`;
+  if (item.type === "perspective_added") return `${actor} added their side to ${memory}`;
+  if (item.type === "nudge") return `${actor} nudged you to add your side to ${memory}`;
+  return `${actor} sent a ping about ${memory}`;
+}
+
+/** Recent pings, activity and notification preferences. Shown in the bell's popup and the notifications page. */
 export default function NotificationsPanel({ compact = false }: { compact?: boolean }) {
   const { user } = useAuth();
   const [prefs, setPrefs] = useState<NotificationPrefs>(readNotificationPrefs);
   const { data: feedItems, isLoading, isError, refetch } = useActivityFeed();
+  const {
+    notifications,
+    unreadCount,
+    markAllRead,
+    isLoading: pingsLoading,
+    isError: pingsError,
+  } = useNotificationsFeed();
+  const markPingsRead = markAllRead.mutate;
 
   useEffect(() => {
     localStorage.setItem(NOTIFICATION_PREFS_KEY, JSON.stringify(prefs));
   }, [prefs]);
 
-  // Looking at the panel counts as seeing everything, so the bell's blue dot goes away.
+  // Looking at the panel counts as seeing everything, so the bell's dot goes away.
   useEffect(() => {
     if (user) markActivitySeen(user.id);
   }, [user, feedItems]);
+
+  // Opening the panel counts as reading the pings.
+  useEffect(() => {
+    if (unreadCount > 0) markPingsRead();
+  }, [unreadCount, markPingsRead]);
 
   const weeklyDigest = useMemo(() => {
     const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -50,6 +75,81 @@ export default function NotificationsPanel({ compact = false }: { compact?: bool
             </TabsList>
 
             <TabsContent value="feed" className={feedScrollClass}>
+              <section className="otc-pings mb-3" aria-label="Pings">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-2 text-sm font-semibold">
+                    <BellRing className="w-4 h-4 text-primary" aria-hidden="true" />
+                    Pings
+                    {notifications.length > 0 && (
+                      <span className="account-muted text-xs font-normal">
+                        {unreadCount > 0 ? `${unreadCount} new` : `${notifications.length}`}
+                      </span>
+                    )}
+                  </p>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs text-primary underline"
+                      onClick={() => markPingsRead()}
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+
+                {pingsLoading && (
+                  <p className="mt-2 text-xs account-muted">Loading pings…</p>
+                )}
+                {pingsError && !pingsLoading && (
+                  <p className="mt-2 text-xs account-muted">Couldn&apos;t load your pings.</p>
+                )}
+                {!pingsLoading && !pingsError && notifications.length === 0 && (
+                  <p className="account-soft-card rounded-xl p-3 mt-2 text-xs account-muted">
+                    No pings yet. When someone starts a memory or adds their side, it will show up here.
+                  </p>
+                )}
+                {notifications.length > 0 && (
+                  <div className="mt-2 space-y-2">
+                    {notifications.map((item) => (
+                      <article
+                        key={item.id}
+                        className={`account-soft-card rounded-xl p-3 ${
+                          item.read_at ? "" : "otc-ping-unread"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <MemberAvatar
+                            person={item.actor}
+                            name={personName(item.actor, "Someone")}
+                            size="sm"
+                            className="mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium leading-snug [overflow-wrap:anywhere]">
+                              {pingMessage(item)}
+                            </p>
+                            <p className="mt-0.5 text-xs account-muted">
+                              {item.capsule?.name ?? "Capsule"} ·{" "}
+                              {new Date(item.created_at).toLocaleString()}
+                            </p>
+                          </div>
+                          <Link
+                            className="flex-none text-xs text-primary"
+                            to={
+                              item.event_id
+                                ? `/capsule/${item.capsule_id}/timeline?memory=${item.event_id}`
+                                : `/capsule/${item.capsule_id}/home`
+                            }
+                          >
+                            Open
+                          </Link>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+
               {prefs.weeklyDigest && (
                 <article className="otc-notif-digest account-soft-card rounded-xl p-3 mb-2">
                   <p className="flex items-center gap-2 text-sm font-semibold">

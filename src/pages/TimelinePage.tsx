@@ -1,19 +1,34 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, Edit2, Heart, Play, Trash2 } from "lucide-react";
-import { useEvents, useDeleteEvent } from "@/hooks/useEvents";
+import {
+  ArrowRight,
+  BellRing,
+  ChevronLeft,
+  ChevronRight,
+  Edit2,
+  Heart,
+  PenLine,
+  Play,
+  Trash2,
+} from "lucide-react";
+import { useEvents, useDeleteEvent, useNudgeMembers } from "@/hooks/useEvents";
+import { useCapsuleMembers } from "@/hooks/useCapsuleMembers";
 import { useAuth } from "@/hooks/useAuth";
 import { useMood } from "@/hooks/useMood";
+import { canManageMemory } from "@/lib/memoryPermissions";
+import { buildVoices, findOwnVoice, type Voice } from "@/lib/voices";
 import {
   GROUP_PRESET_THEME_BACKGROUNDS,
   PRESET_THEME_BACKGROUNDS,
 } from "@/lib/presetThemeBackgrounds";
 import { format } from "date-fns";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import Slideshow from "@/components/Slideshow";
 import EmotionChip from "@/components/EmotionChip";
+import MemberAvatar from "@/components/MemberAvatar";
+import PerspectiveComposer from "@/components/PerspectiveComposer";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -56,17 +71,33 @@ function TimelineShell({ background, children }: { background: string; children:
 
 export default function TimelinePage() {
   const { data: events, isLoading } = useEvents();
-  const { activeCapsule } = useAuth();
+  const { activeCapsule, user, isCapsuleAdmin } = useAuth();
+  const { data: members } = useCapsuleMembers();
   const { mood } = useMood();
   const deleteEvent = useDeleteEvent();
+  const nudgeMembers = useNudgeMembers();
+  const [searchParams] = useSearchParams();
+  const memoryParam = searchParams.get("memory");
   const [activeIndex, setActiveIndex] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
+  const [voiceUserId, setVoiceUserId] = useState<string | null>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [showSlideshow, setShowSlideshow] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
+  const appliedMemoryRef = useRef<string | null>(null);
 
   const sortedEvents = events ?? [];
   const activeEvent = sortedEvents[activeIndex] ?? null;
+  const voices = useMemo(
+    () => (activeEvent ? buildVoices(activeEvent, members, user?.id) : []),
+    [activeEvent, members, user?.id]
+  );
+  const ownVoice = findOwnVoice(voices, user?.id);
+  const ownPerspective = ownVoice?.perspective ?? null;
+  const selectedVoice = voices.find((voice) => voice.userId === voiceUserId) ?? voices[0] ?? null;
+  const pendingOthers = voices.filter((voice) => voice.isPending && voice.userId !== user?.id);
+  const canManage = activeEvent ? canManageMemory(activeEvent, user?.id, isCapsuleAdmin) : false;
   const isGroup = activeCapsule?.type === "group";
   const pageTitle = isGroup ? "Shared Timeline" : "Our Timeline";
   // Custom artwork only shows in Custom; preset moods use their own artwork, everything else the original sunset.
@@ -80,9 +111,21 @@ export default function TimelinePage() {
     (isGroup ? groupHeroBg : COUPLE_BG);
   const capsuleBase = activeCapsule ? `/capsule/${activeCapsule.id}` : "/app/profile";
 
-  // Start each memory on its first photo.
+  // Open the memory a notification points to (?memory=<eventId>) once.
+  useEffect(() => {
+    if (!memoryParam || !events?.length || appliedMemoryRef.current === memoryParam) return;
+    const idx = events.findIndex((event) => event.id === memoryParam);
+    if (idx >= 0) {
+      appliedMemoryRef.current = memoryParam;
+      setActiveIndex(idx);
+    }
+  }, [memoryParam, events]);
+
+  // Start each memory on its first photo and first voice.
   useEffect(() => {
     setImageIndex(0);
+    setVoiceUserId(null);
+    setComposerOpen(false);
   }, [activeIndex]);
 
   // Keep the chosen memory centred in the strip.
@@ -98,16 +141,20 @@ export default function TimelinePage() {
     [sortedEvents.length],
   );
 
-  // Left and right arrow keys move between memories.
+  // Left and right arrow keys move between memories (unless you're typing or in an overlay).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (showSlideshow) return;
+      if (showSlideshow || composerOpen) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
       if (event.key === "ArrowLeft") goTo(activeIndex - 1);
       if (event.key === "ArrowRight") goTo(activeIndex + 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeIndex, goTo, showSlideshow]);
+  }, [activeIndex, composerOpen, goTo, showSlideshow]);
 
   const confirmDelete = () => {
     if (!deleteTarget) return;
@@ -119,6 +166,27 @@ export default function TimelinePage() {
       },
       onError: (err) => toast.error(err instanceof Error ? err.message : "Could not delete memory"),
     });
+  };
+
+  const handleNudge = () => {
+    if (!activeEvent || !activeCapsule || pendingOthers.length === 0) return;
+    nudgeMembers.mutate(
+      {
+        capsuleId: activeCapsule.id,
+        eventId: activeEvent.id,
+        userIds: pendingOthers.map((voice) => voice.userId),
+      },
+      {
+        onSuccess: () => toast.success(`Nudged ${pendingOthers.map((voice) => voice.name).join(", ")} ♡`),
+        onError: (err) =>
+          toast.error(err instanceof Error ? err.message : "Could not send a nudge"),
+      }
+    );
+  };
+
+  const handleVoiceClick = (voice: Voice) => {
+    setVoiceUserId(voice.userId);
+    if (voice.isPending && voice.userId === user?.id) setComposerOpen(true);
   };
 
   // "View All Memories" opens the capsule's home with every memory laid out as tiles.
@@ -279,8 +347,111 @@ export default function TimelinePage() {
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                {voices.length > 0 && (
+                  <div className="otc-tl-voices">
+                    <div className="otc-tl-voice-chips" role="group" aria-label="Voices in this memory">
+                      {voices.map((voice) => {
+                        const active = selectedVoice?.userId === voice.userId;
+                        const own = voice.userId === user?.id;
+                        return (
+                          <button
+                            key={voice.userId}
+                            type="button"
+                            className={`otc-tl-voice-chip${active ? " is-active" : ""}${
+                              voice.isPending ? " is-pending" : ""
+                            }`}
+                            aria-pressed={active}
+                            onClick={() => handleVoiceClick(voice)}
+                            title={
+                              voice.isCreator
+                                ? `${voice.name} started this memory`
+                                : voice.isPending
+                                  ? voice.userId === user?.id
+                                    ? "Add your side"
+                                    : `${voice.name} hasn't added their side yet`
+                                  : `${voice.name}'s side`
+                            }
+                          >
+                            <MemberAvatar
+                              person={voice.profile}
+                              name={voice.name}
+                              size="xs"
+                              pending={voice.isPending}
+                            />
+                            <span className="otc-tl-voice-name">{own ? "You" : voice.name}</span>
+                            {voice.isCreator && <Star className="otc-tl-voice-star" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {pendingOthers.length > 0 && (
+                      <button
+                        type="button"
+                        className="otc-tl-nudge"
+                        onClick={handleNudge}
+                        disabled={nudgeMembers.isPending}
+                        title={`Nudge ${pendingOthers.map((voice) => voice.name).join(", ")} to add their side`}
+                      >
+                        <BellRing aria-hidden="true" /> Nudge
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 <div className="otc-tl-body">
-                  {activeEvent.description && <p className="otc-tl-desc">{activeEvent.description}</p>}
+                  {selectedVoice && (
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={selectedVoice.userId}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.22 }}
+                        className="otc-tl-voice-story"
+                      >
+                        {selectedVoice.hasSide ? (
+                          <>
+                            <div className="otc-tl-voice-story-head">
+                              <span>
+                                {selectedVoice.isCreator
+                                  ? selectedVoice.userId === user?.id
+                                    ? "Started by you"
+                                    : `Started by ${selectedVoice.name}`
+                                  : selectedVoice.userId === user?.id
+                                    ? "Your side"
+                                    : `${selectedVoice.name}'s side`}
+                              </span>
+                              <EmotionChip emotion={selectedVoice.emotion} size="sm" />
+                            </div>
+                            {selectedVoice.story ? (
+                              <p className="otc-tl-desc">{selectedVoice.story}</p>
+                            ) : (
+                              <p className="otc-tl-voice-quiet">Shared a feeling, still finding the words.</p>
+                            )}
+                          </>
+                        ) : selectedVoice.userId === user?.id ? (
+                          <div className="otc-tl-pending">
+                            <p>How did this day feel for you? Your side is still waiting.</p>
+                            <button
+                              type="button"
+                              className="otc-tl-mini-btn"
+                              onClick={() => setComposerOpen(true)}
+                            >
+                              <PenLine aria-hidden="true" /> Add your side
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="otc-tl-voice-quiet">
+                            <strong>{selectedVoice.name}</strong> hasn&apos;t added their side yet.
+                          </p>
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
+                  )}
+                  {!selectedVoice && activeEvent.description && (
+                    <p className="otc-tl-desc">{activeEvent.description}</p>
+                  )}
                   {activeEvent.tags && activeEvent.tags.length > 0 && (
                     <div className="otc-tl-tags">
                       {activeEvent.tags.map((tag) => (
@@ -293,16 +464,33 @@ export default function TimelinePage() {
                   <Star />
                 </div>
                 <div className="otc-tl-actions">
-                  <Link to={`${capsuleBase}/edit/${activeEvent.id}`} className="otc-tl-pill otc-tl-pill-wide">
-                    <Edit2 className="h-4 w-4" aria-hidden="true" /> Edit
-                  </Link>
-                  <button
-                    type="button"
-                    className="otc-tl-pill otc-tl-pill-wide otc-tl-pill-danger"
-                    onClick={() => setDeleteTarget({ id: activeEvent.id, title: activeEvent.title })}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
-                  </button>
+                  {canManage && (
+                    <Link
+                      to={`${capsuleBase}/edit/${activeEvent.id}`}
+                      className="otc-tl-pill otc-tl-pill-wide"
+                    >
+                      <Edit2 className="h-4 w-4" aria-hidden="true" /> Edit
+                    </Link>
+                  )}
+                  {ownVoice && (
+                    <button
+                      type="button"
+                      className="otc-tl-pill otc-tl-pill-wide otc-tl-pill-side"
+                      onClick={() => setComposerOpen(true)}
+                    >
+                      <PenLine className="h-4 w-4" aria-hidden="true" />
+                      {ownVoice.hasSide ? "Edit your side" : "Add your side"}
+                    </button>
+                  )}
+                  {canManage && (
+                    <button
+                      type="button"
+                      className="otc-tl-pill otc-tl-pill-wide otc-tl-pill-danger"
+                      onClick={() => setDeleteTarget({ id: activeEvent.id, title: activeEvent.title })}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete
+                    </button>
+                  )}
                 </div>
               </motion.aside>
             )}
@@ -368,6 +556,19 @@ export default function TimelinePage() {
         )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {composerOpen && activeEvent && ownVoice && (
+          <PerspectiveComposer
+            key={`${activeEvent.id}-${ownVoice.userId}`}
+            event={activeEvent}
+            perspectiveId={ownPerspective?.id ?? null}
+            initialEmotion={selectedVoice?.userId === ownVoice.userId ? selectedVoice.emotion : ownVoice.emotion}
+            initialStory={selectedVoice?.userId === ownVoice.userId ? selectedVoice.story : ownVoice.story}
+            onClose={() => setComposerOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
       <AlertDialog
         open={!!deleteTarget}
         onOpenChange={(open) => {
@@ -381,7 +582,7 @@ export default function TimelinePage() {
               Delete this memory?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              “{deleteTarget?.title}” and all of its photos will be removed for everyone in this capsule. This cannot be undone.
+              “{deleteTarget?.title}”, everyone&apos;s sides of the story, and all of its photos will be removed for everyone in this capsule. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

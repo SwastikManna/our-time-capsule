@@ -1,0 +1,55 @@
+.otc-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 65%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 42%, #3a1e57),
+    color-mix(in srgb, var(--capsule-navbar-color, #46306e) 55%, #1b0d2c)
+  );
+  color: #fff7ea;
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+  user-select: none;
+}
+
+.otc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.otc-avatar.is-xs {
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.52rem;
+}
+
+.otc-avatar.is-sm {
+  width: 1.85rem;
+  height: 1.85rem;
+  font-size: 0.64rem;
+}
+
+.otc-avatar.is-md {
+  width: 2.35rem;
+  height: 2.35rem;
+  font-size: 0.78rem;
+}
+
+.otc-avatar.is-pending {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 48%, transparent);
+  background: rgba(18, 9, 32, 0.5);
+  color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 72%, transparent);
+  opacity: 0.78;
+  box-shadow: none;
+}

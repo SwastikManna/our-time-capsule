@@ -334,6 +334,86 @@
   margin-top: 0.75rem;
 }
 
+.otc-slide-voices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.otc-slide-voice-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.1rem;
+  scrollbar-width: none;
+}
+
+.otc-slide-voice-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.otc-slide-voice-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 10rem;
+  padding: 0.16rem 0.55rem 0.16rem 0.2rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--otc-slide-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--otc-slide-navbar) 28%, rgba(10, 5, 20, 0.45));
+  color: color-mix(in srgb, var(--otc-slide-text) 82%, transparent);
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.otc-slide-voice-chip span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otc-slide-voice-chip:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--otc-slide-accent) 65%, transparent);
+  color: var(--otc-slide-text);
+}
+
+.otc-slide-voice-chip.is-active {
+  border-color: var(--otc-slide-accent);
+  background: color-mix(in srgb, var(--otc-slide-accent) 18%, rgba(10, 5, 20, 0.45));
+  color: var(--otc-slide-text);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--otc-slide-accent) 24%, transparent);
+}
+
+.otc-slide-voice-chip.is-pending {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.otc-slide-voice-story {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.otc-slide-voice-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--otc-slide-accent);
+}
+
 .otc-slide-tags {
   display: flex;
   flex-wrap: wrap;

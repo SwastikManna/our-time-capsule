@@ -141,6 +141,9 @@ export default function Index() {
     [events],
   );
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const liveSelectedEvent = selectedEvent
+    ? (events ?? []).find((item) => item.id === selectedEvent.id) ?? selectedEvent
+    : null;
   const { capsuleId } = useParams<{ capsuleId: string }>();
   const openKey = `otc-capsule-open:${capsuleId ?? ""}`;
   const [showSlideshow, setShowSlideshow] = useState(false);
@@ -407,8 +410,8 @@ export default function Index() {
       )}
 
       <AnimatePresence>
-        {selectedEvent && (
-          <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+        {liveSelectedEvent && (
+          <EventDetailModal event={liveSelectedEvent} onClose={() => setSelectedEvent(null)} />
         )}
       </AnimatePresence>
     </div>

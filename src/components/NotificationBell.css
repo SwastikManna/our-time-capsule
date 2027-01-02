@@ -37,6 +37,25 @@
   box-shadow: 0 0 0 2px rgba(20, 11, 36, 0.95), 0 0 10px rgba(59, 155, 255, 0.8);
 }
 
+.otc-bell-count {
+  position: absolute;
+  top: 0.12em;
+  right: 0.08em;
+  min-width: 1.05em;
+  height: 1.05em;
+  padding: 0 0.22em;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #ff7a59;
+  color: #fff;
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.58em;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px rgba(20, 11, 36, 0.95), 0 0 10px rgba(255, 122, 89, 0.55);
+}
+
 /* The links' underline effect should not apply to the bell. */
 .lp-nav .otc-bell::after {
   display: none;

@@ -21,6 +21,11 @@
   border-color: hsl(var(--primary) / 0.35);
 }
 
+.otc-ping-unread {
+  border-color: color-mix(in srgb, var(--capsule-highlight-color, #ffd2a1) 45%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--capsule-highlight-color, #ffd2a1);
+}
+
 @media (max-width: 760px) {
   .otc-notif-feed {
     grid-template-columns: 1fr;

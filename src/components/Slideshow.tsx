@@ -1,13 +1,16 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Play, Pause, Heart, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import type { Event } from "@/hooks/useEvents";
 import { useAuth } from "@/hooks/useAuth";
+import { useCapsuleMembers } from "@/hooks/useCapsuleMembers";
 import { useMood } from "@/hooks/useMood";
 import { useCustomPageImage } from "@/hooks/useCustomPageImage";
+import { buildVoices } from "@/lib/voices";
 import EmotionChip from "@/components/EmotionChip";
+import MemberAvatar from "@/components/MemberAvatar";
 import groupHeroBg from "@/assets/group-hero.jpg";
 import { GROUP_PRESET_THEME_BACKGROUNDS, PRESET_THEME_BACKGROUNDS } from "@/lib/presetThemeBackgrounds";
 import "./Slideshow.css";
@@ -19,7 +22,8 @@ interface SlideshowProps {
 }
 
 export default function Slideshow({ events, startIndex = 0, onClose }: SlideshowProps) {
-  const { activeCapsule } = useAuth();
+  const { activeCapsule, user } = useAuth();
+  const { data: members } = useCapsuleMembers();
   const { mood } = useMood();
   const { pathname } = useLocation();
   const onTimeline = pathname.includes("/timeline");
@@ -27,6 +31,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
   const timelineImage = useCustomPageImage("timeline");
   const [autoPlay, setAutoPlay] = useState(true);
   const [direction, setDirection] = useState(1);
+  const [voiceUserId, setVoiceUserId] = useState<string | null>(null);
   const touchStart = useRef<number | null>(null);
 
   const isGroup = activeCapsule?.type === "group";
@@ -52,6 +57,7 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
             created_at: e.created_at,
             caption: null,
             emotion: null,
+            perspective_id: null,
             sort_order: 0,
           },
         ]
@@ -70,6 +76,15 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
   });
 
   const currentSlide = allSlides[slideIndex];
+  const currentVoices = useMemo(
+    () => (currentSlide ? buildVoices(currentSlide.event, members, user?.id) : []),
+    [currentSlide, members, user?.id]
+  );
+  const activeVoice =
+    currentVoices.find((voice) => voice.userId === voiceUserId && voice.hasSide) ??
+    currentVoices.find((voice) => voice.isCreator && voice.hasSide) ??
+    currentVoices.find((voice) => voice.hasSide) ??
+    null;
 
   const goNext = useCallback(() => {
     if (allSlides.length === 0) return;
@@ -232,13 +247,73 @@ export default function Slideshow({ events, startIndex = 0, onClose }: Slideshow
               </div>
               <h2 className="otc-slide-title">{currentSlide?.event.title}</h2>
               <span className="otc-slide-rule" aria-hidden="true" />
-              {currentSlide?.caption ? (
-                <>
-                  <p className="otc-slide-caption">{currentSlide.caption}</p>
-                  {currentSlide.event.description && (
-                    <p className="otc-slide-desc">{currentSlide.event.description}</p>
-                  )}
-                </>
+              {currentSlide?.caption && (
+                <p className="otc-slide-caption">{currentSlide.caption}</p>
+              )}
+
+              {currentVoices.length > 0 ? (
+                <div className="otc-slide-voices">
+                  <div className="otc-slide-voice-chips" role="group" aria-label="Whose side of the story">
+                    {currentVoices.map((voice) => {
+                      const active = activeVoice?.userId === voice.userId;
+                      const own = voice.userId === user?.id;
+                      return (
+                        <button
+                          key={voice.userId}
+                          type="button"
+                          className={`otc-slide-voice-chip${active ? " is-active" : ""}${
+                            voice.isPending ? " is-pending" : ""
+                          }`}
+                          aria-pressed={active}
+                          disabled={voice.isPending}
+                          title={
+                            voice.isPending
+                              ? `${voice.name} hasn't added their side yet`
+                              : `${voice.name}'s side`
+                          }
+                          onClick={() => {
+                            if (voice.hasSide) setVoiceUserId(voice.userId);
+                          }}
+                        >
+                          <MemberAvatar
+                            person={voice.profile}
+                            name={voice.name}
+                            size="xs"
+                            pending={voice.isPending}
+                          />
+                          <span>{own ? "You" : voice.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="otc-slide-voice-story">
+                    {activeVoice ? (
+                      <>
+                        <div className="otc-slide-voice-head">
+                          <span>
+                            {activeVoice.isCreator
+                              ? activeVoice.userId === user?.id
+                                ? "Started by you"
+                                : `Started by ${activeVoice.name}`
+                              : activeVoice.userId === user?.id
+                                ? "Your side"
+                                : `${activeVoice.name}'s side`}
+                          </span>
+                          <EmotionChip emotion={activeVoice.emotion} size="sm" />
+                        </div>
+                        {activeVoice.story ? (
+                          <p className="otc-slide-desc">{activeVoice.story}</p>
+                        ) : (
+                          <p className="otc-slide-desc">Shared a feeling, still finding the words.</p>
+                        )}
+                      </>
+                    ) : currentSlide?.event.description ? (
+                      <p className="otc-slide-desc">{currentSlide.event.description}</p>
+                    ) : (
+                      <p className="otc-slide-desc">No one has added their side yet.</p>
+                    )}
+                  </div>
+                </div>
               ) : (
                 currentSlide?.event.description && (
                   <p className="otc-slide-desc">{currentSlide.event.description}</p>

@@ -19,6 +19,7 @@ import {
 import { format } from "date-fns";
 import { toast } from "sonner";
 import type { Event, ExistingImageUpdate, UploadImageInput } from "@/hooks/useEvents";
+import { useAuth } from "@/hooks/useAuth";
 import { EMOTIONS } from "@/lib/emotions";
 import EmotionChip from "@/components/EmotionChip";
 import "./MemoryJourney.css";
@@ -41,6 +42,9 @@ export interface MemoryJourneySubmit {
   newImages: UploadImageInput[];
   existingImages: ExistingImageUpdate[];
   removedImageIds: string[];
+  /** The signed-in member's own feeling and side of the story. */
+  emotion: string;
+  story: string;
 }
 
 interface MemoryJourneyProps {
@@ -64,6 +68,7 @@ type SavedPhotoNote = { caption: string; emotion: string };
 type SavedDraft = {
   title?: string;
   description?: string;
+  emotion?: string;
   eventDate?: string;
   tags?: string[];
   tagInput?: string;
@@ -90,15 +95,30 @@ export default function MemoryJourney({
     return localDateString(d);
   }, []);
 
+  const { user } = useAuth();
+  const ownPerspective = useMemo(
+    () => initialData?.perspectives?.find((item) => item.user_id === user?.id) ?? null,
+    [initialData?.perspectives, user?.id]
+  );
+  const sharedInitialImages = useMemo(
+    () => (initialData?.images ?? []).filter((img) => !img.perspective_id),
+    [initialData?.images]
+  );
+
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [title, setTitle] = useState(initialData?.title ?? "");
-  const [description, setDescription] = useState(initialData?.description ?? "");
+  const [description, setDescription] = useState(
+    ownPerspective?.story ?? initialData?.description ?? ""
+  );
+  const [emotion, setEmotion] = useState(
+    ownPerspective?.emotion ?? sharedInitialImages[0]?.emotion ?? ""
+  );
   const [eventDate, setEventDate] = useState(initialData?.event_date ?? today);
   const [tags, setTags] = useState<string[]>(initialData?.tags ?? []);
   const [tagInput, setTagInput] = useState("");
   const [photos, setPhotos] = useState<PhotoDraft[]>(() =>
-    (initialData?.images ?? []).map((img) => ({
+    sharedInitialImages.map((img) => ({
       key: img.id,
       id: img.id,
       url: img.url,
@@ -127,6 +147,7 @@ export default function MemoryJourney({
       const draft = JSON.parse(rawDraft) as SavedDraft;
       setTitle((draft.title ?? "").slice(0, MAX_TITLE_LENGTH));
       setDescription(draft.description ?? "");
+      if (draft.emotion) setEmotion(draft.emotion);
       setEventDate(draft.eventDate || today);
       setTags(Array.isArray(draft.tags) ? draft.tags : []);
       setTagInput(draft.tagInput ?? "");
@@ -147,6 +168,7 @@ export default function MemoryJourney({
     const hasContent = !!(
       title.trim() ||
       description.trim() ||
+      emotion ||
       (eventDate && eventDate !== today) ||
       tags.length ||
       tagInput.trim() ||
@@ -159,13 +181,14 @@ export default function MemoryJourney({
     const draft: SavedDraft = {
       title,
       description,
+      emotion,
       eventDate,
       tags,
       tagInput,
       photoNotes,
     };
     localStorage.setItem(draftStorageKey, JSON.stringify(draft));
-  }, [description, draftStorageKey, eventDate, initialData, photos, tagInput, tags, title, today]);
+  }, [description, draftStorageKey, emotion, eventDate, initialData, photos, tagInput, tags, title, today]);
 
   useEffect(
     () => () => {
@@ -257,6 +280,9 @@ export default function MemoryJourney({
         if (!photo.emotion) return `Pick an emotion for photo ${i + 1}.`;
       }
     }
+    if (target === 2 && !emotion) {
+      return "Pick how this memory felt for you.";
+    }
     return null;
   };
 
@@ -336,7 +362,7 @@ export default function MemoryJourney({
         });
       }
     });
-    const removedImageIds = (initialData?.images ?? [])
+    const removedImageIds = sharedInitialImages
       .filter((image) => !keptIds.has(image.id))
       .map((image) => image.id);
 
@@ -348,6 +374,8 @@ export default function MemoryJourney({
       newImages,
       existingImages,
       removedImageIds,
+      emotion,
+      story: description.trim(),
     });
   };
 
@@ -668,16 +696,46 @@ export default function MemoryJourney({
                 <div className="otc-j-step otc-j-story">
                   <div className="otc-j-step-head">
                     <div>
-                      <h2 className="otc-j-heading">Tell the story behind the pictures.</h2>
-                      <p className="otc-j-sub">Write it like a letter to your future selves.</p>
+                      <h2 className="otc-j-heading">How did this day feel for you?</h2>
+                      <p className="otc-j-sub">
+                        Pick a feeling, then tell your side of the story like a letter to your future selves.
+                      </p>
                     </div>
+                  </div>
+                  <div className="otc-j-story-emo">
+                    <span className="otc-j-story-emo-label">Your feeling</span>
+                    <div
+                      className={`otc-j-emotions${showErrors && !emotion ? " has-error" : ""}`}
+                      role="group"
+                      aria-label="Your emotion"
+                    >
+                      {EMOTIONS.map((item) => {
+                        const Icon = item.icon;
+                        const active = emotion === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`otc-j-emo${active ? " is-on" : ""}`}
+                            aria-pressed={active}
+                            onClick={() => setEmotion(item.id)}
+                          >
+                            <Icon aria-hidden="true" />
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {showErrors && !emotion && (
+                      <p className="otc-j-card-error">Pick how this memory felt for you.</p>
+                    )}
                   </div>
                   <textarea
                     id="memory-description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="What do you want to remember about this day?"
-                    aria-label="Memory story"
+                    aria-label="Your side of the story"
                     className="otc-j-story-text"
                   />
                   <div className="otc-j-tags-block">
@@ -761,6 +819,12 @@ export default function MemoryJourney({
                         {previewDate ? format(previewDate, "MMMM d, yyyy") : "Pick a date"}
                       </p>
                       <h3>{title.trim() || "Untitled memory"}</h3>
+                      {emotion && (
+                        <div className="otc-j-preview-voice">
+                          <EmotionChip emotion={emotion} size="sm" />
+                          <span>Your side</span>
+                        </div>
+                      )}
                       {description.trim() && (
                         <p className="otc-j-preview-desc">{description.trim()}</p>
                       )}

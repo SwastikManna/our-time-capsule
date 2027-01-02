@@ -20,6 +20,9 @@ export default function CalendarPage() {
   const { mood } = useMood();
   const customImage = useCustomPageImage("timeline");
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const liveSelectedEvent = selectedEvent
+    ? (events ?? []).find((item) => item.id === selectedEvent.id) ?? selectedEvent
+    : null;
 
   if (!activeCapsule) return null;
 
@@ -66,8 +69,8 @@ export default function CalendarPage() {
       </div>
 
       <AnimatePresence>
-        {selectedEvent && (
-          <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+        {liveSelectedEvent && (
+          <EventDetailModal event={liveSelectedEvent} onClose={() => setSelectedEvent(null)} />
         )}
       </AnimatePresence>
     </div>

@@ -281,6 +281,42 @@
   backdrop-filter: blur(8px);
 }
 
+.otc-tile-voices {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.12rem 0.5rem 0.12rem 0.16rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(12, 5, 24, 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--otc-text);
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.otc-tile-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.otc-tile-avatars .otc-avatar + .otc-avatar {
+  margin-left: -0.38rem;
+}
+
+.otc-tile-waiting {
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--otc-accent) 88%, var(--otc-text));
+}
+
 .otc-tile-more {
   position: absolute;
   top: 0.5rem;

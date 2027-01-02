@@ -200,6 +200,7 @@ export type Database = {
           emotion: string | null
           event_id: string
           id: string
+          perspective_id: string | null
           sort_order: number
           storage_path: string
           url: string
@@ -210,6 +211,7 @@ export type Database = {
           emotion?: string | null
           event_id: string
           id?: string
+          perspective_id?: string | null
           sort_order?: number
           storage_path: string
           url: string
@@ -220,6 +222,7 @@ export type Database = {
           emotion?: string | null
           event_id?: string
           id?: string
+          perspective_id?: string | null
           sort_order?: number
           storage_path?: string
           url?: string
@@ -232,12 +235,127 @@ export type Database = {
             referencedRelation: "events"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "event_images_perspective_id_fkey"
+            columns: ["perspective_id"]
+            isOneToOne: false
+            referencedRelation: "event_perspectives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_perspectives: {
+        Row: {
+          created_at: string
+          emotion: string | null
+          event_id: string
+          id: string
+          story: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emotion?: string | null
+          event_id: string
+          id?: string
+          story?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emotion?: string | null
+          event_id?: string
+          id?: string
+          story?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_perspectives_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_perspectives_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          capsule_id: string
+          created_at: string
+          event_id: string | null
+          id: string
+          read_at: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          capsule_id: string
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          read_at?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          capsule_id?: string
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          read_at?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_capsule_id_fkey"
+            columns: ["capsule_id"]
+            isOneToOne: false
+            referencedRelation: "capsules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       events: {
         Row: {
           capsule_id: string
           created_at: string
+          created_by: string | null
           description: string | null
           event_date: string
           id: string
@@ -248,6 +366,7 @@ export type Database = {
         Insert: {
           capsule_id: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           event_date: string
           id?: string
@@ -258,6 +377,7 @@ export type Database = {
         Update: {
           capsule_id?: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           event_date?: string
           id?: string
@@ -271,6 +391,13 @@ export type Database = {
             columns: ["capsule_id"]
             isOneToOne: false
             referencedRelation: "capsules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

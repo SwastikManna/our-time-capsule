@@ -667,6 +667,22 @@
   gap: 0.55rem;
 }
 
+.otc-j-story-emo {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.otc-j-story-emo-label {
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--otc-accent);
+}
+
 .otc-j-story-text {
   flex: 1;
   min-height: 5.5rem;
@@ -914,6 +930,22 @@
   overflow-wrap: anywhere;
 }
 
+.otc-j-preview-voice {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+
+.otc-j-preview-voice > span:last-child {
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--otc-text) 60%, transparent);
+}
+
 .otc-j-preview-desc {
   margin: 0;
   font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
@@ -1105,6 +1137,15 @@
 
   .otc-j-photo-frame {
     height: clamp(6.6rem, 17vh, 9.2rem);
+  }
+
+  .otc-j-story-text {
+    min-height: 4rem;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .otc-j-story {
+    gap: 0.4rem;
   }
 
   .otc-j-footer {

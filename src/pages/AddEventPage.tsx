@@ -15,9 +15,14 @@ export default function AddEventPage() {
       <MemoryJourney
         isLoading={createEvent.isPending}
         draftStorageKey="time-capsule-new-memory-draft"
-        onSubmit={({ title, description, event_date, tags, newImages }) => {
+        onSubmit={({ title, description, event_date, tags, newImages, emotion, story }) => {
           createEvent.mutate(
-            { event: { title, description, event_date, tags }, files: newImages },
+            {
+              event: { title, description, event_date, tags },
+              files: newImages,
+              emotion,
+              story,
+            },
             {
               onSuccess: () => {
                 localStorage.removeItem("time-capsule-new-memory-draft");

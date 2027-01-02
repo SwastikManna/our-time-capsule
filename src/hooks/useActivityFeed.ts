@@ -67,7 +67,7 @@ export function useActivityFeed(refetchMs?: number) {
       const [eventsResult, membersResult] = await Promise.all([
         supabase
           .from("events")
-          .select("id, title, capsule_id, created_at")
+          .select("id, title, capsule_id, created_at, created_by")
           .in("capsule_id", capsuleIds)
           .order("created_at", { ascending: false })
           .limit(40),
@@ -91,7 +91,7 @@ export function useActivityFeed(refetchMs?: number) {
         capsuleName: capsuleNameMap.get(event.capsule_id) ?? "Capsule",
         title: event.title,
         at: event.created_at,
-        mine: false,
+        mine: event.created_by === user?.id,
       }));
 
       const memberItems: FeedItem[] = (membersResult.data ?? []).map((row) => ({

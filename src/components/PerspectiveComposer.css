@@ -1,0 +1,504 @@
+/* One-screen card for adding or editing your own side of a memory. */
+.otc-pc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.7rem, 2vw, 1.5rem);
+  background: rgba(8, 4, 18, 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.otc-pc-card {
+  --pc-accent: var(--capsule-highlight-color, #ffd2a1);
+  --pc-navbar: var(--capsule-navbar-color, #46306e);
+  --pc-text: #fdf4e7;
+  display: flex;
+  flex-direction: column;
+  width: min(58rem, 100%);
+  max-height: min(88svh, 36rem);
+  overflow: hidden;
+  border-radius: 1.6rem;
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 36%, transparent);
+  background:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--pc-navbar) 58%, rgba(14, 7, 28, 0.92)) 0%,
+      rgba(14, 7, 28, 0.96) 58%,
+      rgba(9, 4, 19, 0.98) 100%
+    );
+  color: var(--pc-text);
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  box-shadow:
+    0 40px 100px -34px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.otc-pc-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--pc-accent) 18%, transparent);
+}
+
+.otc-pc-head-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.otc-pc-head-text {
+  min-width: 0;
+}
+
+.otc-pc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--pc-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.otc-pc-kicker svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.otc-pc-head h2 {
+  margin: 0.1rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.otc-pc-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 30%, transparent);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--pc-text);
+  cursor: pointer;
+}
+
+.otc-pc-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.otc-pc-close:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pc-accent) 18%, transparent);
+  color: var(--pc-accent);
+}
+
+.otc-pc-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem);
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  overflow: hidden;
+}
+
+.otc-pc-form {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  scrollbar-width: none;
+}
+
+.otc-pc-form::-webkit-scrollbar {
+  display: none;
+}
+
+.otc-pc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  flex: none;
+}
+
+.otc-pc-story-field {
+  flex: 1;
+  min-height: 6.5rem;
+}
+
+.otc-pc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--pc-text);
+}
+
+.otc-pc-label svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--pc-accent);
+}
+
+.otc-pc-label em {
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--pc-text) 55%, transparent);
+}
+
+.otc-pc-emotions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.otc-pc-emotions.has-error {
+  padding: 0.22rem;
+  margin: -0.22rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px rgba(255, 140, 140, 0.65);
+}
+
+.otc-pc-emo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 28%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--pc-text) 78%, transparent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.otc-pc-emo svg {
+  width: 0.78rem;
+  height: 0.78rem;
+  flex: none;
+}
+
+.otc-pc-emo:hover {
+  border-color: color-mix(in srgb, var(--pc-accent) 65%, transparent);
+  color: var(--pc-text);
+  background: color-mix(in srgb, var(--pc-accent) 10%, transparent);
+}
+
+.otc-pc-emo.is-on {
+  border-color: var(--pc-accent);
+  background: color-mix(in srgb, var(--pc-accent) 24%, transparent);
+  color: var(--pc-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pc-accent) 25%, transparent);
+}
+
+.otc-pc-story {
+  flex: 1;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 34%, transparent);
+  background: rgba(10, 5, 20, 0.42);
+  color: var(--pc-text);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otc-pc-story::placeholder {
+  color: color-mix(in srgb, var(--pc-text) 44%, transparent);
+  font-style: italic;
+}
+
+.otc-pc-story:focus {
+  border-color: var(--pc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 18%, transparent);
+}
+
+.otc-pc-story.has-error {
+  border-color: #ff9a9a;
+}
+
+.otc-pc-error {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #ffb3b3;
+}
+
+.otc-pc-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.otc-pc-photo {
+  position: relative;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 32%, transparent);
+  background: rgba(10, 5, 20, 0.5);
+}
+
+.otc-pc-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.otc-pc-photo button {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(12, 5, 24, 0.78);
+  color: #fff;
+  cursor: pointer;
+}
+
+.otc-pc-photo button:hover {
+  background: rgba(190, 50, 66, 0.9);
+}
+
+.otc-pc-photo button svg {
+  width: 0.65rem;
+  height: 0.65rem;
+}
+
+.otc-pc-add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--pc-accent) 45%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--pc-text) 86%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.otc-pc-add:hover {
+  border-color: var(--pc-accent);
+  background: color-mix(in srgb, var(--pc-accent) 10%, transparent);
+  color: var(--pc-text);
+}
+
+.otc-pc-add svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--pc-accent);
+}
+
+.otc-pc-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border-radius: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 22%, transparent);
+  background: rgba(10, 5, 20, 0.35);
+}
+
+.otc-pc-cover {
+  flex: 1;
+  min-height: 5rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: rgba(10, 5, 20, 0.5);
+  color: color-mix(in srgb, var(--pc-accent) 65%, transparent);
+}
+
+.otc-pc-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.otc-pc-cover svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.otc-pc-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--pc-accent);
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 0.95rem;
+}
+
+.otc-pc-date svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
+.otc-pc-side-note {
+  margin: 0;
+  font-family: var(--capsule-font-display, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--pc-text) 72%, transparent);
+}
+
+.otc-pc-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.65rem 1.1rem 0.8rem;
+  border-top: 1px solid color-mix(in srgb, var(--pc-accent) 16%, transparent);
+}
+
+.otc-pc-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: color-mix(in srgb, var(--pc-text) 66%, transparent);
+}
+
+.otc-pc-hint svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--pc-accent);
+}
+
+.otc-pc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.otc-pc-cancel,
+.otc-pc-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 1.05rem;
+  border-radius: 999px;
+  font-family: var(--font-body, "Nunito", "Segoe UI", sans-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.otc-pc-cancel {
+  border: 1px solid color-mix(in srgb, var(--pc-accent) 30%, transparent);
+  background: transparent;
+  color: var(--pc-text);
+}
+
+.otc-pc-cancel:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.otc-pc-save {
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc-accent) 72%, white), var(--pc-accent));
+  color: #2a1530;
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--pc-accent) 85%, transparent);
+}
+
+.otc-pc-save:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.otc-pc-save:disabled,
+.otc-pc-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.otc-pc-save svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .otc-pc-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .otc-pc-side {
+    order: -1;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .otc-pc-cover {
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+    min-height: 0;
+  }
+
+  .otc-pc-side-note {
+    display: none;
+  }
+
+  .otc-pc-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otc-pc-save,
+  .otc-pc-emo,
+  .otc-pc-add {
+    transition: none;
+  }
+}
